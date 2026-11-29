@@ -11,6 +11,7 @@ import { findSeries, getState, replaceState, useStore } from './lib/store';
 import { catchSwipes } from './lib/swipe';
 import type { Series as SeriesT } from './lib/types';
 import { hasWebtoonList, importWebtoon, openWebtoonInBrowser } from './lib/webtoon';
+import { useWebtoonDrop } from './lib/webtoonDrop';
 import { Library } from './views/Library';
 import { browseScroll, Search } from './views/Search';
 import { Details } from './views/Details';
@@ -118,6 +119,7 @@ export function App() {
     clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setMessage((m) => ({ ...m, on: false })), 3200);
   }, []);
+  useWebtoonDrop(toast);
 
   const api: AppApi = useMemo(
     () => ({ navigate, goBack, toast, importBackup: () => fileRef.current?.click(), search, setSearch }),
