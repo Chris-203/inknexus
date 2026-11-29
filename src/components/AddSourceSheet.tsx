@@ -12,12 +12,22 @@ import { openWebtoonInBrowser } from '../lib/webtoon';
 import * as anilist from '../sources/anilist';
 import * as mangadex from '../sources/mangadex';
 
-/** Add a source to series `x`: bring back a hidden one, match it on MangaDex or AniList, or save a link. */
+/**
+ * Add a source to series `x`: bring back a hidden one, match it on MangaDex or AniList under its name or another one, or
+ * save a link.
+ */
 export function AddSourceSheet({ x, onClose }: { x: SeriesT; onClose: () => void }) {
   const { toast } = useApp();
   const sheet = useSheet(onClose);
   const [kind, setKind] = useState<'md' | 'al' | null>(null);
-  const res = useLoad(kind, () => (kind === 'md' ? mangadex.search(x.title) : anilist.search(x.title)));
+  // The name being typed, and the one last searched for.
+  const [name, setName] = useState(x.title);
+  const [term, setTerm] = useState(x.title);
+  const res = useLoad(kind && `${kind}|${term}`, () => (kind === 'md' ? mangadex.search(term) : anilist.search(term)));
+  const find = (k: 'md' | 'al') => {
+    setTerm(name.trim() || x.title);
+    setKind(k);
+  };
   const site = kind === 'md' ? 'MangaDex' : 'AniList';
   const hidden = sourcesOf(x).filter((q) => q.h);
   // A match whose cover or name differs from the series' waits here for the choice to use them or keep the series' own.
@@ -94,10 +104,20 @@ export function AddSourceSheet({ x, onClose }: { x: SeriesT; onClose: () => void
           <p className="hint">Or add a new one</p>
         </>
       )}
-      <button className={`btn${x.md ? ' ghost' : ''}`} onClick={() => setKind('md')}>
+      <form
+        className="stack"
+        onSubmit={(e) => {
+          e.preventDefault();
+          find(kind ?? 'al');
+        }}
+      >
+        <input value={name} onChange={(e) => setName(e.target.value)} aria-label="Name to search for" placeholder={x.title} enterKeyHint="search" />
+        <p className="hint">Not found? Webtoon often uses a different name from AniList and MangaDex. Try the original or an older one.</p>
+      </form>
+      <button className={`btn${x.md ? ' ghost' : ''}`} onClick={() => find('md')}>
         {x.md ? 'Change the MangaDex match' : 'Find it on MangaDex'}
       </button>
-      <button className="btn ghost" onClick={() => setKind('al')}>
+      <button className="btn ghost" onClick={() => find('al')}>
         {x.al === null ? 'Find official links (AniList)' : 'Change the AniList match'}
       </button>
       <div>
@@ -107,7 +127,11 @@ export function AddSourceSheet({ x, onClose }: { x: SeriesT; onClose: () => void
             Could not reach {site} ({res.error}).
           </p>
         )}
-        {res?.state === 'done' && !results.length && <p className="hint">No match on {site}.</p>}
+        {res?.state === 'done' && !results.length && (
+          <p className="hint">
+            No match on {site} for {term}. Try another name above.
+          </p>
+        )}
         {results.map((o) => (
           <ResultRow key={String(o.ref)} o={o} extra={kind === 'al' && <p>{plural(o.links?.length || 0, 'official link')}</p>}>
             <button className="btn sm" onClick={() => pick(o)}>
