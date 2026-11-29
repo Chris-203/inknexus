@@ -102,6 +102,9 @@ header .btn,header .ibtn{align-self:center}
 .lrow:last-child{border-bottom:1px solid var(--line)}
 .lmain{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:8px 0 8px 16px;background:none;border:0;color:inherit;font:inherit;text-align:left;position:relative;cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .lmain img,.lmain .thumb{width:56px;aspect-ratio:2/3;object-fit:cover;border-radius:var(--radius-sm);background:var(--surface);flex:none}
+/* a series with no cover shows its initials (components/NoCover.tsx) */
+.nocover{display:flex;align-items:center;justify-content:center;border:1px solid var(--line);color:var(--muted);font-family:var(--head);font-size:var(--font-xl);letter-spacing:.04em;user-select:none}
+.thumb.nocover{font-size:var(--font-lg)}
 .linfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .linfo b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .linfo span{color:var(--muted);font-size:var(--font-sm)}

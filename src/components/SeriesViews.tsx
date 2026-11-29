@@ -1,5 +1,6 @@
 import type { DOMAttributes } from 'react';
 import { CardFace } from './CardFace';
+import { NoCover } from './NoCover';
 import { RowContinue } from './RowContinue';
 import { ShelfCover } from './ShelfCover';
 import { daysAgo, fmt } from '../lib/format';
@@ -35,7 +36,7 @@ export function SeriesViews({
           return (
             <div key={x.id} className={`lrow${on ? ' on' : ''}`}>
               <button className="lmain" aria-pressed={picked ? on : undefined} {...press(x)}>
-                {x.cover ? <ShelfCover url={x.cover} /> : <span className="thumb" />}
+                {x.cover ? <ShelfCover url={x.cover} /> : <NoCover title={x.title} className="thumb" />}
                 <span className="linfo">
                   <b>{x.title}</b>
                   <span>

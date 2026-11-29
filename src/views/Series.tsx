@@ -9,6 +9,7 @@ import { MergeSheet } from '../components/MergeSheet';
 import { MoreInfo } from '../components/MoreInfo';
 import { MoreLikeThis } from '../components/MoreLikeThis';
 import { NamesSheet } from '../components/NamesSheet';
+import { NoCover } from '../components/NoCover';
 import { ReadButton } from '../components/ReadButton';
 import { SourceChips } from '../components/SourceChips';
 import { Trailer } from '../components/Trailer';
@@ -78,7 +79,7 @@ export function Series({ x, info }: { x: SeriesT; info?: boolean }) {
         )}
       </div>
       <div className="top">
-        {x.cover ? <img className="cover" src={imageSrc(x.cover)} referrerPolicy="same-origin" alt="" /> : <span className="cover" />}
+        {x.cover ? <img className="cover" src={imageSrc(x.cover)} referrerPolicy="same-origin" alt="" /> : <NoCover title={x.title} className="cover" />}
         <div className="info">
           <h2>
             {x.title}{' '}
