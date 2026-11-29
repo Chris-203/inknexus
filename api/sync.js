@@ -6,21 +6,15 @@
 // 409 with the current {"version", "library"}, for the app to merge and send again.
 // The library is kept as sent and never read here. It is stored under a hash of the code, never the code itself.
 
-const { createHash } = require('node:crypto');
 const { send, sameSite } = require('./_relay');
+const { COUNT, hash, store, run, bodyOf, rateKey, storeFailed } = require('./_store');
 
 const MAX_BYTES = 512 * 1024;
 const RATE_LIMIT = 60;
 const RATE_SECONDS = 60;
-const TIMEOUT_MS = 10000;
 
 // Each request is one script, so Redis runs it as a whole: no other device's save can land between the version check
 // and the save. Both scripts first count the request against its IP address (KEYS[1]); the library is KEYS[2].
-const COUNT = `
-local n = redis.call('INCR', KEYS[1])
-if n == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end
-if n > tonumber(ARGV[2]) then return {'limit', redis.call('TTL', KEYS[1])} end
-`;
 const LOAD = `${COUNT}
 local x = redis.call('HMGET', KEYS[2], 'v', 'data')
 return {'ok', tonumber(x[1] or 0), x[2]}
@@ -32,50 +26,9 @@ redis.call('HSET', KEYS[2], 'v', v + 1, 'data', ARGV[4])
 return {'ok', v + 1}
 `;
 
-function hash(s) {
-  return createHash('sha256').update(s).digest('hex');
-}
-
-// Where Upstash Redis is, from the variables its Vercel integration adds, or null before it is added.
-function store() {
-  const e = process.env;
-  const url = e.KV_REST_API_URL || e.UPSTASH_REDIS_REST_URL;
-  const token = e.KV_REST_API_TOKEN || e.UPSTASH_REDIS_REST_TOKEN;
-  return url && token ? { url, token } : null;
-}
-
-// Run a script in Upstash Redis over its REST API.
-async function run({ url, token }, script, keys, args) {
-  const r = await fetch(url, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(['EVAL', script, keys.length, ...keys, ...args]),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-  if (!r.ok) throw new Error(`Upstash answered HTTP ${r.status}: ${await r.text()}`);
-  return (await r.json()).result;
-}
-
-// The request body as text, or null when it is larger than MAX_BYTES.
-// Read from 'data' events, which Vercel's body helpers replay after reading the body themselves.
-function bodyOf(req) {
-  if (Number(req.headers['content-length']) > MAX_BYTES) return null;
-  return new Promise((resolve) => {
-    const parts = [];
-    let size = 0;
-    req.on('data', (c) => {
-      size += c.length;
-      if (size <= MAX_BYTES) parts.push(c);
-    });
-    req.on('end', () => resolve(size > MAX_BYTES ? null : Buffer.concat(parts).toString()));
-    // A body cut off part way fails as JSON below.
-    req.on('error', () => resolve(''));
-  });
-}
-
 // What a PUT asks to save: the version it was based on and the library as JSON text. Otherwise why it is refused.
 async function saveOf(req) {
-  const text = await bodyOf(req);
+  const text = await bodyOf(req, MAX_BYTES);
   if (text === null) return { status: 413, error: `Library too large: sync holds up to ${MAX_BYTES / 1024} KB` };
   let b;
   try {
@@ -101,23 +54,14 @@ module.exports = async function handler(req, res) {
   const at = store();
   if (!at) return send(res, 503, 'Sync is not set up: add Upstash Redis to the Vercel project under Storage, connected to this environment');
 
-  // Vercel sets these headers itself, so a page cannot pick its own address.
-  const ip = String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '')
-    .split(',')[0]
-    .trim();
-  const keys = [`rate:${hash(ip)}`, `sync:${hash(code)}`];
+  const keys = [rateKey(req), `sync:${hash(code)}`];
   const limits = [RATE_SECONDS, RATE_LIMIT];
   let state, v, data;
   try {
     [state, v, data] = await (save ? run(at, SAVE, keys, [...limits, save.version, save.data]) : run(at, LOAD, keys, limits));
   } catch (e) {
     console.error('sync:', e);
-    const timeout = e && (e.name === 'TimeoutError' || e.name === 'AbortError');
-    return send(
-      res,
-      timeout ? 504 : 502,
-      timeout ? 'The sync store did not answer in time, try again later' : 'Could not reach the sync store, try again later',
-    );
+    return send(res, ...storeFailed(e));
   }
 
   if (state === 'limit') return send(res, 429, 'Too many sync requests: wait a minute and try again', { 'Retry-After': String(Math.max(1, v)) });
