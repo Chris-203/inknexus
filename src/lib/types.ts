@@ -37,6 +37,9 @@ export interface Series {
   shelf?: Shelf;
   /** AniList ranking kept with the series, with the AniList id it is for and when it was loaded. */
   info?: SavedRanking;
+  /** Its genre and author from the Webtoon import, shown while AniList and MangaDex have nothing on it. */
+  genre?: string;
+  author?: string;
 }
 
 /** How a series stands on AniList. */

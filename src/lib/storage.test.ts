@@ -1,4 +1,4 @@
-import { loadState, newSeries, parseBackup, saveState, STORAGE_KEY, writeJson } from './storage';
+import { loadState, newSeries, parseBackup, saveState, STORAGE_KEY, toState, writeJson } from './storage';
 
 const MDID = '32d76d19-8a05-4db0-9fc2-e0b0648fe9d0';
 
@@ -68,6 +68,19 @@ describe('storage', () => {
     expect(s.lib[1]).toMatchObject({ title: 'No links field', links: [], last: 0 });
     expect(s.lib[1]!.id).toBeTruthy();
   });
+  it('keeps a Webtoon genre and author as short text, and drops anything else', () => {
+    const lib = [
+      { id: 'a', title: 'A', genre: ' Drama ', author: 'Some Author' },
+      { id: 'b', title: 'B', genre: 7, author: '   ' },
+      { id: 'c', title: 'C', genre: 'x'.repeat(300) },
+    ];
+    expect(toState({ lib })!.lib.map((x) => [x.genre, x.author])).toEqual([
+      ['Drama', 'Some Author'],
+      [undefined, undefined],
+      ['x'.repeat(100), undefined],
+    ]);
+  });
+
   it('keeps a known shelf from saved data and drops anything else', () => {
     const shelves = ['plan', 'done', 'drop', 'reading', 'archived', 3];
     const s = parseBackup(JSON.stringify({ lib: shelves.map((shelf, i) => ({ id: String(i), title: 'T', shelf })) }));

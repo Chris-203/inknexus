@@ -9,20 +9,25 @@ import type { Link, SearchResult, Series } from './types';
 import * as anilist from '../sources/anilist';
 import * as mangadex from '../sources/mangadex';
 
-/** One Webtoon series from the list the bookmarklet sends: its series page, the last episode's page, and that episode number. */
+/**
+ * One Webtoon series from the list the bookmarklet sends: its series page, the last episode's page, that episode number,
+ * and its genre and author where the list shows them ('' where not).
+ */
 export interface WebtoonItem {
   title: string;
   url: string;
   resume: string;
   n: number;
+  genre: string;
+  author: string;
 }
 
 const HASH = '#webtoon=';
 
 /**
  * The bookmarklet, run on webtoons.com. It scrolls the page until no more titles load, collects every link to a series
- * or episode with its title and the text of its list item, then shows a bar whose button copies the list and opens `app`
- * with it. Everything it uses is inside it, since it runs on webtoons.com as source text, and it spells # as a character
+ * or episode with its title, the text of its list item and the genre and author the item shows, then shows a bar whose
+ * button copies the list and opens `app` with it. Everything it uses is inside it, since it runs on webtoons.com as source text, and it spells # as a character
  * code because a bookmark address can lose what follows a #.
  */
 function sendToInkNexus(app: string) {
@@ -31,7 +36,10 @@ function sendToInkNexus(app: string) {
   const grab = () => {
     document.querySelectorAll<HTMLAnchorElement>('a[href*="title_no="], a[href*="titleNo="]').forEach((a) => {
       const title = clean(a.querySelector('.subject, .subj, .title, strong, h3')?.textContent) || clean(a.querySelector('img')?.alt) || clean(a.textContent);
-      if (!seen.has(a.href) && title) seen.set(a.href, [a.href, title, clean((a.closest('li') || a).textContent)]);
+      const item = a.closest('li') || a;
+      const genre = clean(item.querySelector('.genre')?.textContent);
+      const author = clean(item.querySelector('.author, .writer')?.textContent);
+      if (!seen.has(a.href) && title) seen.set(a.href, [a.href, title, clean(item.textContent), genre, author]);
     });
   };
   const bar = document.createElement('div');
@@ -79,6 +87,18 @@ export function bookmarklet(app: string): string {
   return `javascript:void((${sendToInkNexus.toString().replace(/\s*\n\s*/g, ' ')})(${JSON.stringify(app)}))`;
 }
 
+/** A string from the list, trimmed and kept short, or '' for anything else. */
+function text(v: unknown): string {
+  return typeof v === 'string' ? v.trim().slice(0, 100) : '';
+}
+
+/** The genre in a series path such as /en/slice-of-life/a-story, as Webtoon names it: 'Slice of life'. '' for a path with none. */
+function genreOf(path: string[]): string {
+  const slug = path.length > 3 ? path[2]! : '';
+  const name = slug === 'sf' ? 'sci-fi' : slug.replace(/-/g, ' ');
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
 /** The series in a list the bookmarklet sent, in the list's order: one per title, at the furthest episode it links to. Series with no episode read, such as suggestions on the page, are left out. */
 export function parseWebtoonList(raw: unknown): WebtoonItem[] {
   const byTitle = new Map<string, WebtoonItem>();
@@ -100,10 +120,18 @@ export function parseWebtoonList(raw: unknown): WebtoonItem[] {
       url: series.length > 1 ? `${base}${series.join('/')}/list?title_no=${no}` : `${base}/episodeList?titleNo=${no}`,
       resume: page === 'viewer' && n ? base + u.pathname + u.search : '',
       n,
+      genre: text(v[3]) || genreOf(series),
+      author: text(v[4]),
     };
     const had = byTitle.get(no);
     if (!had) byTitle.set(no, item);
-    else byTitle.set(no, { ...(item.n > had.n ? item : had), title: had.title || item.title });
+    else
+      byTitle.set(no, {
+        ...(item.n > had.n ? item : had),
+        title: had.title || item.title,
+        genre: had.genre || item.genre,
+        author: had.author || item.author,
+      });
   }
   return [...byTitle.values()].filter((w) => w.title && w.n);
 }
@@ -129,6 +157,11 @@ export function openWebtoonInBrowser(links: Link[]) {
   for (const site of new Set(links.filter((l) => isWebtoon(l.url)).map((l) => host(l.url)))) if (!opensInBrowser(site)) setOpensInBrowser(site, true);
 }
 
+/** The genre and author from the list that `x` does not have yet. */
+function aboutFrom(x: Pick<Series, 'genre' | 'author'>, w: Pick<Series, 'genre' | 'author'>): Pick<Series, 'genre' | 'author'> {
+  return { ...(!x.genre && w.genre && { genre: w.genre }), ...(!x.author && w.author && { author: w.author }) };
+}
+
 /** A Webtoon link source, with the episode pattern read from its last episode's link so Continue follows the chapter number. */
 function linkOf(w: WebtoonItem): Link {
   return { label: 'Webtoon', url: w.url, tpl: parseChUrl(w.resume)?.tpl || '', resume: w.resume, rn: w.n };
@@ -139,6 +172,8 @@ function linkOf(w: WebtoonItem): Link {
  * Webtoon link yet. A Webtoon link from before links had a pattern gets the pattern either way.
  */
 function mergeOne(mine: Series, theirs: Series): Series {
+  const about = aboutFrom(mine, theirs);
+  if (Object.keys(about).length) mine = { ...mine, ...about };
   const l = theirs.links[0]!;
   const i = mine.links.findIndex((m) => isWebtoon(m.url));
   const ahead = theirs.last > mine.last;
@@ -154,7 +189,7 @@ function mergeOne(mine: Series, theirs: Series): Series {
  * when the app closed, so importing the list again looks them up.
  */
 export function mergeWebtoon(lib: Series[], items: WebtoonItem[], now = Date.now()) {
-  const incoming = items.map((w, i) => ({ ...newSeries({ title: w.title, links: [linkOf(w)], last: w.n }), t: now - i }));
+  const incoming = items.map((w, i) => ({ ...newSeries({ title: w.title, links: [linkOf(w)], last: w.n }), ...aboutFrom({}, w), t: now - i }));
   const { fresh, dupes } = planImport(lib, incoming);
   const merged = new Map(dupes.map((d) => [d.mine.id, mergeOne(d.mine, d.theirs)]));
   const next = [...lib.map((x) => merged.get(x.id) ?? x), ...fresh];

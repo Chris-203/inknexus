@@ -86,6 +86,10 @@ function toSeries(v: unknown): Series | null {
   if (v.shelf === 'plan' || v.shelf === 'done' || v.shelf === 'drop') s.shelf = v.shelf;
   const info = toInfo(v.info);
   if (info) s.info = info;
+  for (const k of ['genre', 'author'] as const) {
+    const t = str(v[k]).trim().slice(0, 100);
+    if (t) s[k] = t;
+  }
   return s;
 }
 
