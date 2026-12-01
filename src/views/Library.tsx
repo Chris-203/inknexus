@@ -15,6 +15,7 @@ import { loadChapters, prefetchChapters } from '../lib/chapters';
 import { keepCovers } from '../lib/covers';
 import { useDownloads } from '../lib/downloads';
 import { titleHas } from '../lib/format';
+import { haptic } from '../lib/haptic';
 import { useHold } from '../lib/hold';
 import { SHELVES, setLibraryShelf, type LibraryTab, shelfName, shelfOf, useLibraryShelf, useLibraryView } from '../lib/libraryView';
 import { setShowsReadingUpdates, useShowsReadingUpdates } from '../lib/readingUpdates';
@@ -65,7 +66,7 @@ export function Library() {
   const onHold = (x: SeriesT, el: HTMLElement) => {
     if (view === 'cards') setMenu({ x, at: el.getBoundingClientRect() });
     else setPicked([x.id]);
-    navigator.vibrate?.(10);
+    haptic();
   };
   // What pressing a series does, in either view: a tap opens it, or picks it while selecting; holding opens its menu or starts selecting.
   const press = (x: SeriesT) => ({

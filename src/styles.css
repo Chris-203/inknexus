@@ -45,11 +45,11 @@ header .btn,header .ibtn{align-self:center}
 /* holding a card opens its menu, so iOS shows no image menu or text selection there */
 .card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .card img,.cover{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:var(--radius-sm);background:var(--surface);display:block}
-/* a held card's menu (HoldMenu in views/Library.tsx): the card lifts over the blurred shelf; reaching below the screen like #modal keeps iPhone Safari's bars in the theme color */
+/* a held card's menu (HoldMenu in views/Library.tsx): the card lifts with a small pulse, past its size and back like iPhone's context menus, over the blurred shelf; reaching below the screen like #modal keeps iPhone Safari's bars in the theme color */
 #hold{position:fixed;inset:0 0 -50vh;z-index:10;background:color-mix(in srgb,var(--bg) 40%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);touch-action:none;animation:fade-in .2s ease-out}
 .held{position:fixed;display:flex;flex-direction:column;align-items:flex-start;gap:16px}
 .held:focus{outline:none}
-.held .card{width:100%;cursor:default;transform:scale(1.08);animation:lift .25s cubic-bezier(.2,.8,.2,1)}
+.held .card{width:100%;cursor:default;transform:scale(1.08);animation:lift .3s cubic-bezier(.2,.8,.2,1)}
 .held .card img,.held .cover{box-shadow:0 12px 32px rgba(0,0,0,.5)}
 .hmenu{min-width:220px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.4);animation:fade-in .2s ease-out}
 .hmenu.end{align-self:flex-end}
@@ -399,7 +399,7 @@ html:has(#rcover) :is(.rtrack,#totop){visibility:hidden}
 #toast.on{opacity:1}
 @keyframes fade-in{from{opacity:0}}
 @keyframes fade-out{to{opacity:0}}
-@keyframes lift{from{transform:none}}
+@keyframes lift{from{transform:none}60%{transform:scale(1.12)}}
 @keyframes slide-up{from{transform:translateY(100%)}}
 @keyframes slide-down{to{transform:translateY(100%)}}
 @keyframes slide-in{from{transform:translateX(100%)}}
