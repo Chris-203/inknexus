@@ -96,12 +96,21 @@ describe('webtoonListIn', () => {
 describe('mergeWebtoon', () => {
   const w = (title: string, n: number) => ({ title, n, url: `https://www.webtoons.com/en/x/${title}/list?title_no=1`, resume: '' });
 
-  it('adds new series as Webtoon link sources, keeping the list order', () => {
+  it('adds new series as Webtoon link sources on Plan to read, keeping the list order', () => {
     const r = mergeWebtoon([], [w('First', 5), w('Second', 2)], 1000);
     expect(r.fresh).toHaveLength(2);
-    expect(r.lib.map((x) => [x.title, x.last, x.t, x.links[0]!.label, x.links[0]!.rn])).toEqual([
-      ['First', 5, 1000, 'Webtoon', 5],
-      ['Second', 2, 999, 'Webtoon', 2],
+    expect(r.lib.map((x) => [x.title, x.last, x.t, x.shelf, x.links[0]!.label, x.links[0]!.rn])).toEqual([
+      ['First', 5, 1000, 'plan', 'Webtoon', 5],
+      ['Second', 2, 999, 'plan', 'Webtoon', 2],
+    ]);
+  });
+
+  it('leaves series already in the library on their shelves', () => {
+    const lib = [s({ id: 'a', title: 'Done', last: 3, shelf: 'done' }), s({ id: 'b', title: 'Reading', last: 3 })];
+    const r = mergeWebtoon(lib, [w('Done', 9), w('Reading', 9)], 1000);
+    expect(r.lib.map((x) => [x.id, x.last, x.shelf])).toEqual([
+      ['a', 9, 'done'],
+      ['b', 9, undefined],
     ]);
   });
 
@@ -192,6 +201,12 @@ describe('addMatches', () => {
     expect(out.lib[0]!.links).toEqual([site, x.links[0]]);
   });
 
+  it('keeps the shelf of the series it merges into', () => {
+    const mine = s({ id: 'm', md: 'm1', shelf: 'drop' });
+    const out = addMatches([mine, s({ id: 'x', shelf: 'plan', links: [wt(9)] })], 'x', null, r('md', 'm1'));
+    expect(out.lib).toMatchObject([{ id: 'm', shelf: 'drop' }]);
+  });
+
   it('merges by the AniList match too, and gives a series with no Webtoon link one, keeping its place and progress when ahead', () => {
     const mine = s({ id: 'm', al: 7, md: 'm0', last: 20 });
     const x = s({ id: 'x', last: 9, links: [wt(9)] });
@@ -230,7 +245,10 @@ describe('importWebtoon', () => {
   it('adds the series, then the exact matches as sources with the Webtoon link still selected', async () => {
     stub({ data: [{ id: 'm1', attributes: { title: { en: 'Other' } } }] });
     const said = await run(link('Known', 'Other', 'Unknown'));
-    expect(said).toEqual(['Webtoon list imported: 3 added. Looking up covers on AniList and MangaDex…', 'Found 2 of 3 Webtoon series on AniList or MangaDex']);
+    expect(said).toEqual([
+      'Webtoon list imported: 3 added to Plan to read. Looking up covers on AniList and MangaDex…',
+      'Found 2 of 3 Webtoon series on AniList or MangaDex',
+    ]);
     expect(getState().lib.map((x) => [x.title, x.al, x.md, x.src])).toEqual([
       ['Known', 9, null, undefined],
       ['Other', null, 'm1', 'l0'],

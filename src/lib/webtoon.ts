@@ -149,12 +149,13 @@ function mergeOne(mine: Series, theirs: Series): Series {
 }
 
 /**
- * The library with a Webtoon list merged in. New series keep the list's order, most recent first. `bare` is the series
- * from the list already in the library with no AniList or MangaDex source, such as ones whose look-up was cut short
- * when the app closed, so importing the list again looks them up.
+ * The library with a Webtoon list merged in. New series go to Plan to read, in the list's order, most recent first; series
+ * already in the library stay on their shelves. `bare` is the series from the list already in the library with no AniList
+ * or MangaDex source, such as ones whose look-up was cut short when the app closed, so importing the list again looks
+ * them up.
  */
 export function mergeWebtoon(lib: Series[], items: WebtoonItem[], now = Date.now()) {
-  const incoming = items.map((w, i) => ({ ...newSeries({ title: w.title, links: [linkOf(w)], last: w.n }), t: now - i }));
+  const incoming = items.map((w, i): Series => ({ ...newSeries({ title: w.title, links: [linkOf(w)], last: w.n }), shelf: 'plan', t: now - i }));
   const { fresh, dupes } = planImport(lib, incoming);
   const merged = new Map(dupes.map((d) => [d.mine.id, mergeOne(d.mine, d.theirs)]));
   const next = [...lib.map((x) => merged.get(x.id) ?? x), ...fresh];
@@ -237,7 +238,7 @@ export function importWebtoon(text: string, toast: (m: string) => void) {
   const r = mergeWebtoon(getState().lib, items);
   replaceState({ ...getState(), lib: r.lib });
   openWebtoonInBrowser(items.map(linkOf));
-  const parts = [r.fresh.length && `${r.fresh.length} added`, r.updated && `${r.updated} updated`].filter(Boolean);
+  const parts = [r.fresh.length && `${r.fresh.length} added to Plan to read`, r.updated && `${r.updated} updated`].filter(Boolean);
   const look = [...r.fresh, ...r.bare];
   if (!parts.length && !look.length) return toast('Webtoon list imported. Nothing changed');
   toast(`Webtoon list imported${parts.length ? `: ${parts.join(', ')}` : ''}${look.length ? '. Looking up covers on AniList and MangaDex…' : ''}`);
