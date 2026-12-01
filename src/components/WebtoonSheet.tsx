@@ -1,15 +1,26 @@
 import { useApp } from '../context';
 import { Sheet, useSheet } from './Sheet';
+import { useSync } from '../lib/deviceSync';
 import { pastedText } from '../lib/pasteLink';
+import { useLoad } from '../lib/useLoad';
 import { bookmarklet, importWebtoon } from '../lib/webtoon';
+import { dropCode } from '../lib/webtoonDrop';
 
-/** How to bring a Webtoon reading list in with the bookmarklet, and Paste for when the list was copied into a Home Screen app. */
+/**
+ * How to bring a Webtoon reading list in with the bookmarklet. With sync on, the bookmarklet carries this library's drop
+ * code and its list comes in on the next visit; without, it opens InkNexus with the list, and Paste brings in a list
+ * copied for a Home Screen app.
+ */
 export function WebtoonSheet({ onClose }: { onClose: () => void }) {
   const { toast } = useApp();
   const sheet = useSheet(onClose);
+  const { code } = useSync();
+  // Made before Copy is tapped: iPhone Safari only lets a tap copy before anything is waited for.
+  const drop = useLoad(code || null, () => dropCode(code));
+  const ready = !code || drop?.state === 'done';
 
   const copy = () =>
-    navigator.clipboard.writeText(bookmarklet(location.origin)).then(
+    navigator.clipboard.writeText(bookmarklet(location.origin, drop?.state === 'done' ? drop.value : '')).then(
       () => toast('Bookmarklet copied'),
       () => toast('Could not copy. Allow clipboard access for InkNexus, then tap Copy again'),
     );
@@ -25,15 +36,26 @@ export function WebtoonSheet({ onClose }: { onClose: () => void }) {
       <ol className="steps">
         <li>
           Copy the bookmarklet.
-          <button className="btn ghost sm" onClick={() => void copy()}>
+          <button className="btn ghost sm" disabled={!ready} onClick={() => void copy()}>
             Copy bookmarklet
           </button>
         </li>
         <li>In Safari, bookmark any page. Edit the bookmark: name it Send to InkNexus and paste over its address.</li>
         <li>Sign in on webtoons.com in Safari, open your Recent list, and tap the bookmark. It scrolls until every title has loaded.</li>
-        <li>Tap Send to InkNexus on the bar that appears. InkNexus opens with your list.</li>
+        {code ? (
+          <li>Tap Send to InkNexus on the bar that appears, then open InkNexus. Your list comes in, from your Home Screen too.</li>
+        ) : (
+          <li>Tap Send to InkNexus on the bar that appears. InkNexus opens with your list.</li>
+        )}
       </ol>
-      <p className="hint">Using InkNexus from your Home Screen? The list is copied too: open InkNexus there and tap Paste list.</p>
+      {code ? (
+        <p className="hint">Sync is on, so the list goes straight to My Series. Changed your sync code? Copy the bookmarklet again.</p>
+      ) : (
+        <p className="hint">
+          Using InkNexus from your Home Screen? The list is copied too: open InkNexus there and tap Paste list. Or turn on sync in Settings and copy the
+          bookmarklet again, and the list comes straight in.
+        </p>
+      )}
       <div className="stack">
         <button className="btn" onClick={() => void paste()}>
           Paste list

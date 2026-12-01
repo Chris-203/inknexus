@@ -1,3 +1,4 @@
+import { NoCover } from './NoCover';
 import { ShelfCover } from './ShelfCover';
 import { fmt } from '../lib/format';
 import type { Series } from '../lib/types';
@@ -9,7 +10,7 @@ export function CardFace({ x }: { x: Series }) {
   const fresh = freshOf(x);
   return (
     <>
-      {x.cover ? <ShelfCover url={x.cover} /> : <span className="cover" />}
+      {x.cover ? <ShelfCover url={x.cover} /> : <NoCover title={x.title} className="cover" />}
       <span className="badges">
         {last > 0 && <span className="badge">Ch. {fmt(last)}</span>}
         {fresh?.n ? (

@@ -15,6 +15,14 @@ export function shortDate(iso: string): string {
   return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
+/** The first letters of a title's first two words, for a series with no cover: 'The Long Saga' is 'TL'. */
+export function initials(title: string): string {
+  return (title.match(/[\p{L}\p{N}]+/gu) ?? [])
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join('');
+}
+
 /** `n` and the word, plural unless n is 1: plural(3, 'chapter') is '3 chapters'. */
 export function plural(n: number, word: string): string {
   return `${n} ${word}${n === 1 ? '' : 's'}`;

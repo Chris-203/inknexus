@@ -1,4 +1,4 @@
-import { ago, chapterNote, daysAgo, fileSize, fmt, norm, plural, shortDate, titleHas } from './format';
+import { ago, chapterNote, daysAgo, fileSize, fmt, initials, norm, plural, shortDate, titleHas } from './format';
 
 describe('format', () => {
   it('fmt shows whole and one-decimal chapters', () => {
@@ -68,5 +68,17 @@ describe('titleHas', () => {
   });
   it('trims the query', () => {
     expect(titleHas('Solo Leveling', '  solo ')).toBe(true);
+  });
+});
+
+describe('initials', () => {
+  it('takes the first letter of the first two words, skipping marks and spaces', () => {
+    expect(initials('The Long Placeholder Saga')).toBe('TL');
+    expect(initials('  sample: story')).toBe('SS');
+    expect(initials('Solo')).toBe('S');
+    expect(initials('2nd Life')).toBe('2L');
+    expect(initials('éclair Ünder')).toBe('ÉÜ');
+    expect(initials('나 혼자')).toBe('나혼');
+    expect(initials('— !')).toBe('');
   });
 });
