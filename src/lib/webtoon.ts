@@ -21,11 +21,12 @@ const HASH = '#webtoon=';
 
 /**
  * The bookmarklet, run on webtoons.com. It scrolls the page until no more titles load, collects every link to a series
- * or episode with its title and the text of its list item, then shows a bar whose button copies the list and opens `app`
- * with it. Everything it uses is inside it, since it runs on webtoons.com as source text, and it spells # as a character
- * code because a bookmark address can lose what follows a #.
+ * or episode with its title and the text of its list item, then shows a bar whose button copies the list and, with a
+ * `drop` code, leaves it in the drop box (api/webtoon.js) for InkNexus to take on its next visit. Without one, or when
+ * the drop box refuses it, it opens `app` with the list. Everything it uses is inside it, since it runs on webtoons.com
+ * as source text, and it spells # as a character code because a bookmark address can lose what follows a #.
  */
-function sendToInkNexus(app: string) {
+function sendToInkNexus(app: string, drop: string) {
   const seen = new Map<string, string[]>();
   const clean = (s: string | null | undefined) => (s || '').replace(/\s+/g, ' ').trim().slice(0, 200);
   const grab = () => {
@@ -54,7 +55,8 @@ function sendToInkNexus(app: string) {
       bar.textContent = 'No Webtoon series on this page. Open your Recent list on webtoons.com, then tap the bookmark again.';
       return;
     }
-    const url = app + '/' + String.fromCharCode(35) + 'webtoon=' + encodeURIComponent(JSON.stringify([...seen.values()]));
+    const list = JSON.stringify([...seen.values()]);
+    const url = app + '/' + String.fromCharCode(35) + 'webtoon=' + encodeURIComponent(list);
     const go = document.createElement('button');
     go.textContent = 'Send to InkNexus';
     go.style.cssText = 'min-height:44px;padding:0 16px;border:0;border-radius:10px;background:white;color:black;font:inherit;font-weight:700';
@@ -65,7 +67,20 @@ function sendToInkNexus(app: string) {
       t.select();
       document.execCommand('copy');
       t.remove();
-      location.href = url;
+      if (!drop) return void (location.href = url);
+      go.remove();
+      bar.textContent = 'Sending…';
+      const fail = (why: string) => {
+        bar.textContent = `Could not send the list (${why}). Opening InkNexus with it instead…`;
+        setTimeout(() => (location.href = url), 2500);
+      };
+      fetch(app + '/api/webtoon', { method: 'POST', headers: { Authorization: 'Bearer ' + drop, 'Content-Type': 'application/json' }, body: list }).then(
+        async (r) => {
+          if (r.ok) bar.textContent = `Sent ${titles.size} series. Open InkNexus and they come in.`;
+          else fail(await r.text());
+        },
+        () => fail('no connection'),
+      );
     };
     const titles = new Set([...seen.keys()].map((h) => h.match(/title_?no=(\d+)/i)?.[1]));
     bar.textContent = `${titles.size} series ready. `;
@@ -74,9 +89,9 @@ function sendToInkNexus(app: string) {
   step();
 }
 
-/** The bookmarklet as a bookmark address that sends the list to the InkNexus at `app` (its origin). */
-export function bookmarklet(app: string): string {
-  return `javascript:void((${sendToInkNexus.toString().replace(/\s*\n\s*/g, ' ')})(${JSON.stringify(app)}))`;
+/** The bookmarklet as a bookmark address that sends the list to the InkNexus at `app` (its origin), through the drop box when given a `drop` code. */
+export function bookmarklet(app: string, drop = ''): string {
+  return `javascript:void((${sendToInkNexus.toString().replace(/\s*\n\s*/g, ' ')})(${JSON.stringify(app)},${JSON.stringify(drop)}))`;
 }
 
 /** The series in a list the bookmarklet sent, in the list's order: one per title, at the furthest episode it links to. Series with no episode read, such as suggestions on the page, are left out. */
@@ -226,7 +241,7 @@ async function lookUp(ids: string[], toast: (m: string) => void) {
   toast(`Found ${found.size} of ${ids.length} Webtoon series on AniList or MangaDex${same}`);
 }
 
-/** Import the Webtoon list in `text` into the library and say how it went, then look up the new and still bare series on AniList and MangaDex. */
+/** Import the Webtoon list in `text`, a link the bookmarklet made, as importWebtoonList() does. */
 export function importWebtoon(text: string, toast: (m: string) => void) {
   let items: WebtoonItem[];
   try {
@@ -234,6 +249,11 @@ export function importWebtoon(text: string, toast: (m: string) => void) {
   } catch {
     return toast('No Webtoon list found. On webtoons.com, tap the bookmark, then Send to InkNexus');
   }
+  importWebtoonList(items, toast);
+}
+
+/** Import a Webtoon list into the library and say how it went, then look up the new and still bare series on AniList and MangaDex. */
+export function importWebtoonList(items: WebtoonItem[], toast: (m: string) => void) {
   if (!items.length) return toast('That Webtoon list has no series. Open your Recent list on webtoons.com and tap the bookmark there');
   const r = mergeWebtoon(getState().lib, items);
   replaceState({ ...getState(), lib: r.lib });

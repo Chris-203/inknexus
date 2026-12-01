@@ -150,6 +150,14 @@ describe('bookmarklet', () => {
     expect(b).toContain('"https://app.example"');
     expect(() => new Function(b.slice('javascript:'.length))).not.toThrow();
   });
+
+  it('carries the drop code when sync is on, and an empty one when it is off', () => {
+    const b = bookmarklet('https://app.example', '0123456789abcdef0123456789abcdef');
+    expect(b).toContain('"https://app.example","0123456789abcdef0123456789abcdef"');
+    expect(b).not.toMatch(/[\n#%]/);
+    expect(() => new Function(b.slice('javascript:'.length))).not.toThrow();
+    expect(bookmarklet('https://app.example')).toContain('"https://app.example",""');
+  });
 });
 
 describe('withMatches', () => {
