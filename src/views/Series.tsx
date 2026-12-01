@@ -118,6 +118,14 @@ export function Series({ x, info }: { x: SeriesT; info?: boolean }) {
       {cur === 'md' && chs?.status === 'ready' && chs.list.chapters.length > 0 && !next && <p className="hint">You're caught up on this source.</p>}
       {l && <LinkOpen x={x} l={l} i={i} shown={shown} />}
       <SourceChips x={x} onAdd={() => setSheet('addsrc')} />
+      {!x.md && x.al === null && more?.state === 'done' && !more.value && (
+        <div className="pad">
+          <p className="hint">AniList and MangaDex have nothing under this name, so there is no cover or synopsis yet. Webtoon often uses another name.</p>
+          <button className="btn ghost" onClick={() => setSheet('addsrc')}>
+            Search under another name
+          </button>
+        </div>
+      )}
       <MoreInfo r={rank} open={info}>
         <About d={more} english={!!x.md} />
         <Trailer al={al} />
