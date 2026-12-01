@@ -24,6 +24,8 @@ describe('parseWebtoonList', () => {
         url: 'https://www.webtoons.com/en/fantasy/a-story/list?title_no=95',
         resume: 'https://www.webtoons.com/en/fantasy/a-story/episode-12/viewer?title_no=95&episode_no=12',
         n: 12,
+        genre: 'Fantasy',
+        author: '',
       },
     ]);
   });
@@ -50,7 +52,25 @@ describe('parseWebtoonList', () => {
         url: 'https://www.webtoons.com/episodeList?titleNo=6135',
         resume: 'https://www.webtoons.com/viewer?titleNo=6135&episodeNo=7',
         n: 7,
+        genre: '',
+        author: '',
       },
+    ]);
+  });
+
+  it('takes the genre and author the list shows, else the genre in the link, and keeps the first ones found for a series', () => {
+    const list = parseWebtoonList([
+      [viewer(95, 3), 'A Story', '', 'Romance', 'Some Author'],
+      [viewer(95, 9), 'A Story', ''],
+      ['https://www.webtoons.com/en/slice-of-life/b/list?title_no=5', 'B', 'B Ep. 2'],
+      ['https://www.webtoons.com/en/sf/c/list?title_no=6', 'C', 'C Ep. 2', 7, { no: 1 }],
+      ['https://m.webtoons.com/viewer?titleNo=8&episodeNo=1', 'D', '', '  ' + 'x'.repeat(200)],
+    ]);
+    expect(list.map((w) => [w.title, w.n, w.genre, w.author])).toEqual([
+      ['A Story', 9, 'Romance', 'Some Author'],
+      ['B', 2, 'Slice of life', ''],
+      ['C', 2, 'Sci-fi', ''],
+      ['D', 1, 'x'.repeat(100), ''],
     ]);
   });
 
@@ -94,7 +114,7 @@ describe('webtoonListIn', () => {
 });
 
 describe('mergeWebtoon', () => {
-  const w = (title: string, n: number) => ({ title, n, url: `https://www.webtoons.com/en/x/${title}/list?title_no=1`, resume: '' });
+  const w = (title: string, n: number) => ({ title, n, url: `https://www.webtoons.com/en/x/${title}/list?title_no=1`, resume: '', genre: '', author: '' });
 
   it('adds new series as Webtoon link sources on Plan to read, keeping the list order', () => {
     const r = mergeWebtoon([], [w('First', 5), w('Second', 2)], 1000);
@@ -128,6 +148,18 @@ describe('mergeWebtoon', () => {
     expect(r.lib[1]).toBe(lib[1]);
     // A series with no Webtoon link gains one, at the end so its other sources keep their places.
     expect(r.lib[2]).toMatchObject({ last: 1, t: 0, md: 'm', links: [{ label: 'Webtoon' }] });
+  });
+
+  it('brings the genre and author to new series, and to series already in the library that have none', () => {
+    const about = (title: string, n: number) => ({ ...w(title, n), genre: 'Drama', author: 'Some Author' });
+    const lib = [s({ id: 'a', title: 'Mine', last: 9, genre: 'Action' }), s({ id: 'b', title: 'Bare', last: 9 })];
+    const r = mergeWebtoon(lib, [about('New', 1), about('Mine', 2), about('Bare', 2)], 1000);
+    expect(r.lib.map((x) => [x.title, x.genre, x.author, x.last])).toEqual([
+      ['Mine', 'Action', 'Some Author', 9],
+      ['Bare', 'Drama', 'Some Author', 9],
+      ['New', 'Drama', 'Some Author', 1],
+    ]);
+    expect(mergeWebtoon([], [w('Plain', 1)]).lib[0]).not.toHaveProperty('genre');
   });
 
   it('gives Webtoon links the episode pattern, so Continue follows the chapter number', () => {
@@ -296,14 +328,19 @@ describe('importWebtoon', () => {
   it('says when there is no list, and looks nothing up when nothing was added and every series has a source', async () => {
     expect(await run('hello')).toEqual(['No Webtoon list found. On webtoons.com, tap the bookmark, then Send to InkNexus']);
     const wt = { label: 'Webtoon', url: 'https://www.webtoons.com/en/x/k/list?title_no=1', tpl: 'https://www.webtoons.com/viewer?titleNo=1&episodeNo={n}' };
-    replaceState({ lib: [s({ title: 'Known', al: 9, last: 9, links: [wt] })] });
+    replaceState({ lib: [s({ title: 'Known', al: 9, last: 9, genre: 'Fantasy', links: [wt] })] });
     expect(await run(link('Known'))).toEqual(['Webtoon list imported. Nothing changed']);
   });
 
   it('looks up series from the list already in the library with no source, such as ones whose look-up was cut short', async () => {
     stub({ data: [{ id: 'm1', attributes: { title: { en: 'Other' } } }] });
     const wt = { label: 'Webtoon', url: 'https://www.webtoons.com/en/x/o/list?title_no=1', tpl: 'https://www.webtoons.com/viewer?titleNo=1&episodeNo={n}' };
-    replaceState({ lib: [s({ id: 'o', title: 'Other', last: 9, links: [wt] }), s({ id: 'k', title: 'Known', md: 'm0', last: 9, links: [wt] })] });
+    replaceState({
+      lib: [
+        s({ id: 'o', title: 'Other', last: 9, genre: 'Fantasy', links: [wt] }),
+        s({ id: 'k', title: 'Known', md: 'm0', last: 9, genre: 'Fantasy', links: [wt] }),
+      ],
+    });
     const said = await run(link('Other', 'Known'));
     expect(said).toEqual(['Webtoon list imported. Looking up covers on AniList and MangaDex…', 'Found 1 of 1 Webtoon series on AniList or MangaDex']);
     expect(getState().lib.map((x) => [x.id, x.md, x.al])).toEqual([

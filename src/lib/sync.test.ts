@@ -7,7 +7,7 @@ const EMPTY: SyncLog = { changed: {}, removed: {} };
 const side = (lib: Series[], log: Partial<SyncLog> = {}): Synced => ({ lib, log: { ...EMPTY, ...log } });
 const MD1 = '11111111-1111-1111-1111-111111111111';
 const MD2 = '22222222-2222-2222-2222-222222222222';
-const ALL = { last: 5, shelf: 5, title: 5, cover: 5, sources: 5 };
+const ALL = { last: 5, shelf: 5, title: 5, cover: 5, sources: 5, webtoon: 5 };
 const byId = (lib: Series[]) => [...lib].sort((a, b) => a.id.localeCompare(b.id));
 
 describe('noteChanges', () => {
@@ -43,7 +43,7 @@ describe('noteChanges', () => {
     const a = s({ id: 'a' });
     const gone = noteChanges({ changed: { a: { last: 1 } }, removed: {} }, [a], [], 5);
     expect(gone).toEqual({ changed: {}, removed: { a: 5 } });
-    expect(noteChanges(gone, [], [a], 6)).toEqual({ changed: { a: { last: 6, shelf: 6, title: 6, cover: 6, sources: 6 } }, removed: {} });
+    expect(noteChanges(gone, [], [a], 6)).toEqual({ changed: { a: { last: 6, shelf: 6, title: 6, cover: 6, sources: 6, webtoon: 6 } }, removed: {} });
   });
 
   it('does not change the log it was given', () => {

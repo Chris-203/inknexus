@@ -14,6 +14,7 @@ const PARTS = {
   title: ['title'],
   cover: ['cover'],
   sources: ['md', 'mdh', 'al', 'links', 'src'],
+  webtoon: ['genre', 'author'],
 } as const satisfies Record<string, readonly (keyof Series)[]>;
 
 type Part = keyof typeof PARTS;
