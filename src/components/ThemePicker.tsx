@@ -1,7 +1,7 @@
 import { saveTheme, setTheme, THEMES, useDefaultTheme, useTheme } from '../lib/theme';
 
 /** A card per color theme with a small preview drawn in its colors, dark themes in the left column and light in the right; the one on show is outlined.
- * A tapped theme is only tried until Make default is checked. */
+ * A tapped theme is only tried until Make default is on. */
 export function ThemePicker() {
   const theme = useTheme();
   const saved = useDefaultTheme();
@@ -27,8 +27,8 @@ export function ThemePicker() {
         </div>
         <div className="pad">
           <label className="opt">
-            <input type="checkbox" checked={theme === saved} disabled={theme === saved} onChange={saveTheme} />
             Make default
+            <input type="checkbox" role="switch" checked={theme === saved} disabled={theme === saved} onChange={saveTheme} />
           </label>
         </div>
       </div>
