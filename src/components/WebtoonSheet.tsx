@@ -22,7 +22,7 @@ export function WebtoonSheet({ onClose }: { onClose: () => void }) {
   const copy = () =>
     navigator.clipboard.writeText(bookmarklet(location.origin, drop?.state === 'done' ? drop.value : '')).then(
       () => toast('Bookmarklet copied'),
-      () => toast('Could not copy. Allow clipboard access for InkNexus, then tap Copy again'),
+      () => toast('Could not copy. Allow clipboard access for InkNexus, then tap Copy again', 'error'),
     );
 
   const paste = async () => importWebtoon(await pastedText('Paste the list copied from webtoons.com'), toast);

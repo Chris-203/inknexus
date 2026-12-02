@@ -72,7 +72,7 @@ export function AddSourceSheet({ x, onClose }: { x: SeriesT; onClose: () => void
     e.preventDefault();
     const d = new FormData(e.currentTarget);
     const made = linkFrom(String(d.get('url') || ''), String(d.get('label') || ''));
-    if (!made) return toast(NOT_WEB);
+    if (!made) return toast(NOT_WEB, 'error');
     updateSeries(x.id, (s) => ({ links: [...s.links, made.link], src: 'l' + s.links.length }));
     openWebtoonInBrowser([made.link]);
     if (made.r && made.r.num > (x.last || 0)) {

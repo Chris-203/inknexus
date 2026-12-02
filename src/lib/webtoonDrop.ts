@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import type { Toast } from '../context';
 import { why } from './api';
 import { useSync } from './deviceSync';
 import { importWebtoonList, parseWebtoonList } from './webtoon';
@@ -32,7 +33,7 @@ export async function takeDrop(code: string): Promise<unknown> {
 }
 
 /** While sync is on, import a Webtoon list from the drop box when the app opens and each time it comes back. */
-export function useWebtoonDrop(toast: (m: string) => void) {
+export function useWebtoonDrop(toast: Toast) {
   const { code } = useSync();
   useEffect(() => {
     if (!code) return;
@@ -42,7 +43,7 @@ export function useWebtoonDrop(toast: (m: string) => void) {
       taking = true;
       takeDrop(code)
         .then((list) => list && importWebtoonList(parseWebtoonList(list), toast))
-        .catch((e) => toast(`Could not check for a list sent from webtoons.com (${why(e)})`))
+        .catch((e) => toast(`Could not check for a list sent from webtoons.com (${why(e)})`, 'error'))
         .finally(() => (taking = false));
     };
     check();

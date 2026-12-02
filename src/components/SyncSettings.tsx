@@ -33,7 +33,7 @@ export function SyncSettings() {
   const copy = () =>
     navigator.clipboard.writeText(sync.code).then(
       () => toast('Copied the sync code'),
-      () => toast('Could not copy. Allow clipboard access for InkNexus, or type the code on the other device'),
+      () => toast('Could not copy. Allow clipboard access for InkNexus, or type the code on the other device', 'error'),
     );
 
   if (!sync.code)
