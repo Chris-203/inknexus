@@ -304,8 +304,12 @@ iframe.frame{--fz:1;position:absolute;top:0;left:0;width:calc(100% / var(--fz));
 .rbar.unzoom{transition:opacity .2s,visibility .2s}
 /* hidden at once while the browser's zoom is changing, so they do not lag behind the fingers; faded back in when it stops */
 .rbar.moving,#unzoom.moving{opacity:0;pointer-events:none;transition:none}
-.opt{display:flex;gap:10px;align-items:center;min-height:44px;font-size:var(--font-sm);color:var(--muted);cursor:pointer}
-.opt input{width:22px;height:22px;flex:none;margin:0;box-shadow:none;accent-color:var(--accent)}
+/* an on/off setting: its text, then an iPhone-style switch at the right in the theme's accent */
+.opt{display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:44px;font-size:var(--font-sm);color:var(--muted);cursor:pointer}
+.opt input{appearance:none;-webkit-appearance:none;position:relative;width:51px;height:31px;flex:none;margin:0;padding:0;border:0;border-radius:var(--radius-full);background:color-mix(in srgb,var(--muted) 35%,transparent);box-shadow:none;cursor:inherit;transition:background-color .2s}
+.opt input::before{content:'';position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.3);transition:transform .2s}
+.opt input:checked{background:var(--accent)}
+.opt input:checked::before{transform:translateX(20px)}
 .opt:has(input:disabled){opacity:.5;cursor:default}
 .presets{display:flex;flex-wrap:wrap;margin:-4px}
 /* theme cards: data-theme on .tprev gives the preview that theme's colors; --ring keeps the app's own accent for the outline */
@@ -405,4 +409,4 @@ html:has(#rcover) :is(.rtrack,#totop){visibility:hidden}
 @keyframes slide-in{from{transform:translateX(100%)}}
 @keyframes slide-out{to{transform:translateX(100%)}}
 /* sheets still run a near-instant animation so closing finishes */
-@media (prefers-reduced-motion:reduce){.chcredit.long span{flex:initial;min-width:0;margin:0 10px;padding:0;animation:none}.chcredit [aria-hidden]{display:none}#toast,.rbar,#unzoom,#strip,.navpill,details.info summary::before{transition:none}#showbar{animation:none}#modal.on,#modal.on .sheet,#modal.closing,#modal.closing .sheet,#rcover.out,#hold,.held .card,.hmenu{animation-duration:1ms}}
+@media (prefers-reduced-motion:reduce){.chcredit.long span{flex:initial;min-width:0;margin:0 10px;padding:0;animation:none}.chcredit [aria-hidden]{display:none}#toast,.rbar,#unzoom,#strip,.navpill,details.info summary::before,.opt input,.opt input::before{transition:none}#showbar{animation:none}#modal.on,#modal.on .sheet,#modal.closing,#modal.closing .sheet,#rcover.out,#hold,.held .card,.hmenu{animation-duration:1ms}}

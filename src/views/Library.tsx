@@ -357,8 +357,8 @@ function SettingsSheet({ onClose, onWebtoon }: { onClose: () => void; onWebtoon:
       <ThemePicker />
       <div className="pad">
         <label className="opt">
-          <input type="checkbox" checked={updates} onChange={(e) => setShowsReadingUpdates(e.target.checked)} />
           Show reading updates, like "Chapter 5 marked read" and "Zoom 150%"
+          <input type="checkbox" role="switch" checked={updates} onChange={(e) => setShowsReadingUpdates(e.target.checked)} />
         </label>
       </div>
       <SyncSettings />
