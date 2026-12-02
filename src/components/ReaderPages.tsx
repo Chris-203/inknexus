@@ -40,15 +40,13 @@ export function ReaderPages({
               onLoad={(e) => onLoad(e.currentTarget, i)}
               onError={(e) => onError(e.currentTarget, i, u)}
             />
-            {shown[i] === 'failed' ? (
+            {shown[i] === 'failed' && (
               <div className="pgmsg">
                 <p>Page {i + 1} failed to load.</p>
                 <a className="btn" href={mangadex.chapterUrl(c.id)} target="_blank" rel="noopener noreferrer">
                   Read on MangaDex ↗
                 </a>
               </div>
-            ) : (
-              shown[i] !== 'done' && <p className="pgmsg">Loading page {i + 1}…</p>
             )}
           </div>
         ))}

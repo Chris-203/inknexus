@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Skeleton } from './Skeleton';
 import { useApp } from '../context';
 import { imageSrc } from '../lib/api';
 import type { SearchResult } from '../lib/types';
@@ -28,7 +29,7 @@ export function CardShelf({ title, what, load, note }: { title: string; what: st
           ))}
         </div>
       ) : (
-        <p className="hint">Loading…</p>
+        <Skeleton kind="cards" label={`Loading ${what}…`} />
       )}
       {note}
     </section>

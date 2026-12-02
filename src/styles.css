@@ -337,6 +337,18 @@ iframe.frame{--fz:1;position:absolute;top:0;left:0;width:calc(100% / var(--fz));
 .pg.failed img{visibility:hidden;aspect-ratio:auto}
 .pgmsg{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;margin:0;padding:16px;text-align:center;color:var(--muted);font-size:var(--font-sm)}
 .pgmsg p{margin:0}
+.sk i,#pages .pg:not(.done,.failed) img{background:linear-gradient(100deg,var(--surface) 40%,var(--line) 50%,var(--surface) 60%) var(--surface);background-size:300% 100%;animation:shimmer 1.6s linear infinite}
+.sk i{display:block;height:12px;margin:6px 0;border-radius:var(--radius-sm)}
+.sk .res > i{width:52px;height:auto;aspect-ratio:2/3;margin:0;flex:none}
+.sk .res div i:first-child{height:16px;width:60%}
+.sk .res div i:last-child{width:80%}
+.sk .card > i:first-child{height:auto;aspect-ratio:2/3;margin:0}
+.sk .card > i:last-child{width:75%;margin-top:8px}
+.sk .ch{cursor:default}
+.sk .chtxt i:first-child{height:16px;width:64px}
+.sk .chtxt i:last-child{width:55%}
+.sk .ch > i{width:70px;height:32px;margin:0;border-radius:var(--radius-full);flex:none}
+.sk > i{height:140vw;max-height:1100px;margin:0 0 2px;border-radius:0}
 .pg.failed .pgmsg{color:var(--danger)}
 /* a page still loading keeps its message where it was before the page took the loaded pages' shape: in its top 240px */
 p.pgmsg{max-height:240px}
@@ -404,5 +416,6 @@ html:has(#rcover) :is(.rtrack,#totop){visibility:hidden}
 @keyframes slide-down{to{transform:translateY(100%)}}
 @keyframes slide-in{from{transform:translateX(100%)}}
 @keyframes slide-out{to{transform:translateX(100%)}}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:0 0}}
 /* sheets still run a near-instant animation so closing finishes */
-@media (prefers-reduced-motion:reduce){.chcredit.long span{flex:initial;min-width:0;margin:0 10px;padding:0;animation:none}.chcredit [aria-hidden]{display:none}#toast,.rbar,#unzoom,#strip,.navpill,details.info summary::before{transition:none}#showbar{animation:none}#modal.on,#modal.on .sheet,#modal.closing,#modal.closing .sheet,#rcover.out,#hold,.held .card,.hmenu{animation-duration:1ms}}
+@media (prefers-reduced-motion:reduce){.chcredit.long span{flex:initial;min-width:0;margin:0 10px;padding:0;animation:none}.chcredit [aria-hidden]{display:none}#toast,.rbar,#unzoom,#strip,.navpill,details.info summary::before{transition:none}#showbar,.sk i,#pages img{animation:none}#modal.on,#modal.on .sheet,#modal.closing,#modal.closing .sheet,#rcover.out,#hold,.held .card,.hmenu{animation-duration:1ms}}
