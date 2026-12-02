@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useApp } from '../context';
 import { why } from '../lib/api';
+import { confirmStep } from '../lib/ask';
 import { joinSync, startSync, stopSync, syncNow, syncStatus, useSync } from '../lib/deviceSync';
 
 /**
@@ -94,13 +95,17 @@ export function SyncSettings() {
       </button>
       <button
         className="btn ghost"
-        onClick={() => confirm('Change the sync code? Your other devices stop syncing until you enter the new code on them.') && startSync()}
+        onClick={async () =>
+          (await confirmStep('Change the sync code?', 'Your other devices stop syncing until you enter the new code on them.', 'Change code')) && startSync()
+        }
       >
         New code
       </button>
       <button
         className="btn danger"
-        onClick={() => confirm('Turn sync off on this device? Your library stays here, and your other devices keep syncing.') && stopSync()}
+        onClick={async () =>
+          (await confirmStep('Turn off sync on this device?', 'Your library stays here, and your other devices keep syncing.', 'Turn off sync')) && stopSync()
+        }
       >
         Turn off sync
       </button>

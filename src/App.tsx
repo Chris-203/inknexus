@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties } from 'react';
 import { AppContext, type AppApi, type SearchState, type View } from './context';
+import { AskSheet } from './components/AskSheet';
 import { ImportSheet } from './components/ImportSheet';
 import { TabBar } from './components/TabBar';
+import { useAsk } from './lib/ask';
 import { movedTo } from './lib/deviceSync';
 import { chaptersDiffer, mergeImport, planImport, type Duplicate } from './lib/importBackup';
 import { showsReadingUpdates } from './lib/readingUpdates';
@@ -51,6 +53,7 @@ export function App() {
   const [search, setSearch] = useState<SearchState>({ q: '', res: null, tag: null, sort: 'follows', filter: {} });
   const [message, setMessage] = useState({ text: '', on: false });
   const [importing, setImporting] = useState<ReturnType<typeof planImport> | null>(null);
+  const asking = useAsk();
   const toastTimer = useRef(0);
   const fileRef = useRef<HTMLInputElement>(null);
   useStore(); // re-render when the library changes
@@ -196,6 +199,7 @@ export function App() {
           onClose={() => setImporting(null)}
         />
       )}
+      {asking && <AskSheet q={asking} />}
     </AppContext.Provider>
   );
 }

@@ -14,6 +14,7 @@ import { ReadButton } from '../components/ReadButton';
 import { SourceChips } from '../components/SourceChips';
 import { Trailer } from '../components/Trailer';
 import { imageSrc } from '../lib/api';
+import { confirmStep } from '../lib/ask';
 import { useChapters } from '../lib/chapters';
 import { seriesDetails } from '../lib/details';
 import { fmt } from '../lib/format';
@@ -139,8 +140,8 @@ export function Series({ x, info }: { x: SeriesT; info?: boolean }) {
         </button>
         <button
           className="btn danger sm"
-          onClick={() => {
-            if (confirm('Remove this series from My Series?')) removeSeries(x.id);
+          onClick={async () => {
+            if (await confirmStep('Remove this series from My Series?', 'The chapter you were on is removed with it.', 'Remove')) removeSeries(x.id);
           }}
         >
           Remove from My Series
