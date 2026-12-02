@@ -161,8 +161,14 @@ details.more summary{padding:12px 14px;min-height:44px;cursor:pointer;font-weigh
 details.more .pad{padding:0 12px 12px}
 details.info .pad{align-items:flex-start}
 details.info .pad p{margin:0}
-.empty{text-align:center;padding:60px 24px;color:var(--muted)}
-.empty .restore{max-width:34ch;margin:28px auto 12px;font-size:var(--font-sm)}
+.welcome{display:flex;flex-direction:column;align-items:center;text-align:center;padding:48px 24px;color:var(--muted)}
+.welcome>svg{width:72px;height:72px;padding:18px;box-sizing:border-box;border-radius:var(--radius-full);background:color-mix(in srgb,var(--accent) 14%,transparent);fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linejoin:round}
+.welcome h2{margin-top:20px;font-size:var(--font-xl);color:var(--text)}
+.welcome p{max-width:30ch;margin:8px 0 24px}
+.welcome>.btn{width:100%;max-width:320px}
+.welcome h3{margin:40px 0 12px;font-size:var(--font-sm);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.welcome .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:320px}
+.welcome .restore{max-width:34ch;margin:12px 0 0;font-size:var(--font-xs)}
 /* the tab bar floats over the page as a translucent pill, with the page scrolling under it */
 #nav{position:fixed;left:0;right:0;bottom:var(--nav-gap);width:min(480px,calc(100% - 42px));margin:0 auto;padding:4px;gap:4px;background:color-mix(in srgb,var(--surface) 80%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border:1px solid var(--line);border-radius:var(--radius-full);box-shadow:0 6px 24px rgba(0,0,0,.25);display:flex;z-index:5;touch-action:none;-webkit-user-select:none;user-select:none}
 /* the current tab's highlight, one tab wide (TabBar.tsx): it slides to a tapped tab, and follows a finger dragging it (--x) */
@@ -329,7 +335,8 @@ iframe.frame{--fz:1;position:absolute;top:0;left:0;width:calc(100% / var(--fz));
 .tprev i:nth-child(2){left:12px;top:26px;width:30px;height:38px;background:var(--surface);border:1px solid var(--line)}
 .tprev i:nth-child(3){left:50px;top:10px;width:34px;height:8px;border-radius:var(--radius-full);background:var(--accent)}
 .presets .chip{padding:0 10px;font-size:var(--font-sm)}
-.ren{background:none;border:0;color:var(--muted);font-size:var(--font-base);cursor:pointer;min-width:44px;min-height:44px;padding:0;vertical-align:middle}
+.ren{background:none;border:0;color:var(--muted);cursor:pointer;min-width:44px;min-height:44px;padding:0;vertical-align:middle;display:inline-flex;align-items:center;justify-content:center}
+.ren svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ch b.nm{font-weight:600;overflow-wrap:anywhere}
 .tag{font-size:var(--font-xs);white-space:nowrap;color:var(--accent);border:1px solid var(--line);border-radius:var(--radius-full);padding:0 7px;margin-left:6px;vertical-align:middle;font-weight:400}
 /* room at the top for the floating controls over the first page */
@@ -346,6 +353,18 @@ iframe.frame{--fz:1;position:absolute;top:0;left:0;width:calc(100% / var(--fz));
 .pg.failed img{visibility:hidden;aspect-ratio:auto}
 .pgmsg{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;margin:0;padding:16px;text-align:center;color:var(--muted);font-size:var(--font-sm)}
 .pgmsg p{margin:0}
+.sk i,#pages .pg:not(.done,.failed) img{background:linear-gradient(100deg,var(--surface) 40%,var(--line) 50%,var(--surface) 60%) var(--surface);background-size:300% 100%;animation:shimmer 1.6s linear infinite}
+.sk i{display:block;height:12px;margin:6px 0;border-radius:var(--radius-sm)}
+.sk .res > i{width:52px;height:auto;aspect-ratio:2/3;margin:0;flex:none}
+.sk .res div i:first-child{height:16px;width:60%}
+.sk .res div i:last-child{width:80%}
+.sk .card > i:first-child{height:auto;aspect-ratio:2/3;margin:0}
+.sk .card > i:last-child{width:75%;margin-top:8px}
+.sk .ch{cursor:default}
+.sk .chtxt i:first-child{height:16px;width:64px}
+.sk .chtxt i:last-child{width:55%}
+.sk .ch > i{width:70px;height:32px;margin:0;border-radius:var(--radius-full);flex:none}
+.sk > i{height:140vw;max-height:1100px;margin:0 0 2px;border-radius:0}
 .pg.failed .pgmsg{color:var(--danger)}
 /* a page still loading keeps its message where it was before the page took the loaded pages' shape: in its top 240px */
 p.pgmsg{max-height:240px}
@@ -416,5 +435,6 @@ html:has(#rcover) :is(.rtrack,#totop){visibility:hidden}
 @keyframes slide-down{to{transform:translateY(100%)}}
 @keyframes slide-in{from{transform:translateX(100%)}}
 @keyframes slide-out{to{transform:translateX(100%)}}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:0 0}}
 /* sheets still run a near-instant animation so closing finishes */
-@media (prefers-reduced-motion:reduce){.chcredit.long span{flex:initial;min-width:0;margin:0 10px;padding:0;animation:none}.chcredit [aria-hidden]{display:none}#toast,.rbar,#unzoom,#strip,.navpill,details.info summary::before,.opt input,.opt input::before{transition:none}#showbar{animation:none}#modal.on,#modal.on .sheet,#modal.closing,#modal.closing .sheet,#rcover.out,#hold,.held .card,.hmenu,body{animation-duration:1ms}}
+@media (prefers-reduced-motion:reduce){.chcredit.long span{flex:initial;min-width:0;margin:0 10px;padding:0;animation:none}.chcredit [aria-hidden]{display:none}#toast,.rbar,#unzoom,#strip,.navpill,details.info summary::before,.opt input,.opt input::before{transition:none}#showbar,.sk i,#pages img{animation:none}#modal.on,#modal.on .sheet,#modal.closing,#modal.closing .sheet,#rcover.out,#hold,.held .card,.hmenu,body{animation-duration:1ms}}

@@ -4,21 +4,27 @@ import { useApp } from '../context';
 export function LibraryWelcome({ onWebtoon }: { onWebtoon: () => void }) {
   const { navigate, importBackup } = useApp();
   return (
-    <div className="empty">
-      <p>No series yet.</p>
+    <div className="welcome">
+      {/* an open book */}
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 6.5C10.3 5 7.8 4.5 4 4.5v13c3.8 0 6.3.5 8 2 1.7-1.5 4.2-2 8-2v-13c-3.8 0-6.3.5-8 2z" />
+        <path d="M12 6.5v13" />
+      </svg>
+      <h2>Start your shelf</h2>
+      <p>Find a series in Browse and add it to keep track of where you are.</p>
       <button className="btn" onClick={() => navigate({ name: 'search' })}>
         Browse series
       </button>
-      <p className="restore">
-        Used InkNexus before, in another browser or on another device? Each one keeps its own list. Import the backup file you exported there.
-      </p>
-      <button className="btn ghost" onClick={importBackup}>
-        Import backup
-      </button>
-      <p className="restore">Reading on Webtoon? Bring in every series from your Recent list.</p>
-      <button className="btn ghost" onClick={onWebtoon}>
-        Import from Webtoon
-      </button>
+      <h3>Bring your list over</h3>
+      <div className="pair">
+        <button className="btn ghost" onClick={importBackup}>
+          Import backup
+        </button>
+        <button className="btn ghost" onClick={onWebtoon}>
+          From Webtoon
+        </button>
+      </div>
+      <p className="restore">Each browser keeps its own list. Import the backup file you saved in another one, or every series in your Webtoon Recent list.</p>
     </div>
   );
 }

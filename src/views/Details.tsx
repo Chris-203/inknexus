@@ -5,6 +5,7 @@ import { ChapterRows } from '../components/ChapterRows';
 import { MoreLikeThis } from '../components/MoreLikeThis';
 import { MoreInfo } from '../components/MoreInfo';
 import { useReadChapter } from '../components/ReadButton';
+import { Skeleton } from '../components/Skeleton';
 import { Trailer } from '../components/Trailer';
 import { imageSrc } from '../lib/api';
 import { retryChapters, useChapters } from '../lib/chapters';
@@ -74,7 +75,7 @@ export function Details({ o }: { o: SearchResult }) {
   const readChapter = async (c: Chapter) => read((ex ?? (await add())).id, c);
 
   let chapters: ReactNode = null;
-  if (chs?.status === 'loading') chapters = <p className="hint">Loading chapters…</p>;
+  if (chs?.status === 'loading') chapters = <Skeleton kind="chapters" label="Loading chapters…" />;
   else if (chs?.status === 'error')
     chapters = (
       <>
