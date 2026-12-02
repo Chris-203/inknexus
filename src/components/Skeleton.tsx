@@ -33,7 +33,6 @@ const KINDS: Record<Kind, [number, string, ReactNode]> = {
           <i />
           <i />
         </span>
-        <i />
       </div>
     </div>,
   ],

@@ -5,7 +5,7 @@ import type { Chapter } from '../lib/types';
 
 /**
  * A loaded MangaDex chapter list under a header that stays in view with its count and sort button, oldest or newest
- * first as the library sorts. Each row shows the chapter with its title, group and date, and Read; chapters up to
+ * first as the library sorts. Each row shows the chapter with its title, group and date, and a › to open it; chapters up to
  * `shown` look read, and those `saved` for offline have a check. `tools` adds buttons to the header, before the sort.
  */
 export function ChapterRows({
@@ -43,7 +43,9 @@ export function ChapterRows({
         <div key={c.id} className="chrow">
           <button className={`ch${c.num <= shown ? ' read' : ''}`} disabled={disabled} onClick={() => open(c)}>
             {chapterText(c, saved?.(c))}
-            <span className="pill">Read</span>
+            <span className="chev" aria-hidden="true">
+              ›
+            </span>
           </button>
         </div>
       ))}
