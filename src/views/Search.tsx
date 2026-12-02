@@ -55,7 +55,7 @@ export function Search({ on }: { on: boolean }) {
     } catch (e) {
       if (id !== seq.current) return;
       // A failed reload keeps the results already shown.
-      if (saved) return toast(`Could not reload MangaDex (${why(e)}). Showing results from earlier.`);
+      if (saved) return toast(`Could not reload MangaDex (${why(e)}). Showing results from earlier.`, 'error');
       setError(why(e));
       setStatus('failed');
     }
