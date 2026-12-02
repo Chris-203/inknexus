@@ -80,7 +80,7 @@ export function Details({ o }: { o: SearchResult }) {
     chapters = (
       <>
         <p className="hint">Could not load chapters from MangaDex ({chs.error}).</p>
-        <div className="pad">
+        <div className="pad acts">
           <button className="btn ghost" onClick={() => retryChapters(String(o.ref))}>
             Try again
           </button>
@@ -102,7 +102,7 @@ export function Details({ o }: { o: SearchResult }) {
         </button>
       </div>
       <div className="hero">{o.cover ? <img className="cover" src={imageSrc(o.cover)} referrerPolicy="same-origin" alt="" /> : <span className="cover" />}</div>
-      <div className="dtl">
+      <div className="dtl acts">
         <h2>{o.title}</h2>
         {/* A row keeps only the start of the synopsis; the details have all of it. */}
         <About desc={d?.desc || o.desc} d={more} on={o.src === 'md' ? 'On MangaDex' : 'On AniList'} english={o.src === 'md'} />

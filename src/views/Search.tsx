@@ -153,7 +153,7 @@ export function Search({ on }: { on: boolean }) {
         </div>
       </form>
       {pasted && (
-        <div className="row">
+        <div className="row acts">
           <button className="btn ghost" aria-expanded={linkOpen} onClick={() => setLinkOpen(true)}>
             Add the series from this link
           </button>
@@ -203,7 +203,7 @@ export function Search({ on }: { on: boolean }) {
       </div>
       <div id="res">{results}</div>
       {!browsing && (status === 'failed' || search.res?.length === 0) && (
-        <div className="row">
+        <div className="row acts">
           <button className="btn ghost" aria-expanded={linkOpen} onClick={() => setLinkOpen(true)}>
             Add by link
           </button>
