@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties } from 'react';
-import { AppContext, type AppApi, type SearchState, type View } from './context';
+import { AppContext, type AppApi, type SearchState, type Toast, type View } from './context';
 import { ImportSheet } from './components/ImportSheet';
 import { TabBar } from './components/TabBar';
 import { movedTo } from './lib/deviceSync';
@@ -49,7 +49,7 @@ function seriesFor(view: View): SeriesT | undefined {
 export function App() {
   const [view, setView] = useState<View>(() => viewOf(history.state) || { name: 'library' });
   const [search, setSearch] = useState<SearchState>({ q: '', res: null, tag: null, sort: 'follows', filter: {} });
-  const [message, setMessage] = useState({ text: '', on: false });
+  const [message, setMessage] = useState({ text: '', on: false, error: false });
   const [importing, setImporting] = useState<ReturnType<typeof planImport> | null>(null);
   const toastTimer = useRef(0);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -113,9 +113,9 @@ export function App() {
     [navigate],
   );
 
-  const toast = useCallback((text: string, update = false) => {
-    if (update && !showsReadingUpdates()) return;
-    setMessage({ text, on: true });
+  const toast: Toast = useCallback((text, kind) => {
+    if (kind === 'update' && !showsReadingUpdates()) return;
+    setMessage({ text, on: true, error: kind === 'error' });
     clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setMessage((m) => ({ ...m, on: false })), 3200);
   }, []);
@@ -149,7 +149,7 @@ export function App() {
         if (plan.dupes.some(chaptersDiffer)) setImporting(plan);
         else finishImport(plan, []);
       })
-      .catch(() => toast('That file is not an InkNexus backup'));
+      .catch(() => toast('That file is not an InkNexus backup', 'error'));
   };
 
   const tab = view.name === 'search' || view.name === 'details' ? 'search' : 'library';
@@ -184,7 +184,7 @@ export function App() {
         {x && view.name === 'frame' && <Frame key={`${x.id}:${view.i}:${view.url}`} x={x} view={view} />}
       </div>
       <TabBar tab={tab} hidden={full || info} go={(t) => view.name !== t && navigate({ name: t })} />
-      <div id="toast" role="status" className={message.on ? 'on' : ''}>
+      <div id="toast" role="status" className={`${message.on ? 'on' : ''}${message.error ? ' error' : ''}`}>
         {message.text}
       </div>
       <input ref={fileRef} type="file" accept="application/json" hidden onChange={onImport} />

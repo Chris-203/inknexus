@@ -6,6 +6,7 @@ import { opensInBrowser, setOpensInBrowser } from './siteSettings';
 import { newSeries } from './storage';
 import { findSeries, getState, replaceState, sourceFrom } from './store';
 import type { Link, SearchResult, Series } from './types';
+import type { Toast } from '../context';
 import * as anilist from '../sources/anilist';
 import * as mangadex from '../sources/mangadex';
 
@@ -245,7 +246,7 @@ export function addMatches(lib: Series[], id: string, al: SearchResult | null, m
 const BATCH = 10;
 
 /** Look up newly imported series on AniList and MangaDex, a batch at a time, and add the exact title matches as sources. */
-async function lookUp(ids: string[], toast: (m: string) => void) {
+async function lookUp(ids: string[], toast: Toast) {
   const found = new Set<string>();
   let merged = 0;
   const add = (x: Series, al: SearchResult | null, md: SearchResult | null) => {
@@ -273,26 +274,26 @@ async function lookUp(ids: string[], toast: (m: string) => void) {
       }
     }
   } catch (e) {
-    return toast(`Stopped looking up series on AniList and MangaDex (${why(e)}). ${found.size} matched; add the rest from a series with + Source`);
+    return toast(`Stopped looking up series on AniList and MangaDex (${why(e)}). ${found.size} matched; add the rest from a series with + Source`, 'error');
   }
   const same = merged ? `, ${merged} already in My Series` : '';
   toast(`Found ${found.size} of ${ids.length} Webtoon series on AniList or MangaDex${same}`);
 }
 
 /** Import the Webtoon list in `text`, a link the bookmarklet made, as importWebtoonList() does. */
-export function importWebtoon(text: string, toast: (m: string) => void) {
+export function importWebtoon(text: string, toast: Toast) {
   let items: WebtoonItem[];
   try {
     items = webtoonListIn(text);
   } catch {
-    return toast('No Webtoon list found. On webtoons.com, tap the bookmark, then Send to InkNexus');
+    return toast('No Webtoon list found. On webtoons.com, tap the bookmark, then Send to InkNexus', 'error');
   }
   importWebtoonList(items, toast);
 }
 
 /** Import a Webtoon list into the library and say how it went, then look up the new and still bare series on AniList and MangaDex. */
-export function importWebtoonList(items: WebtoonItem[], toast: (m: string) => void) {
-  if (!items.length) return toast('That Webtoon list has no series. Open your Recent list on webtoons.com and tap the bookmark there');
+export function importWebtoonList(items: WebtoonItem[], toast: Toast) {
+  if (!items.length) return toast('That Webtoon list has no series. Open your Recent list on webtoons.com and tap the bookmark there', 'error');
   const r = mergeWebtoon(getState().lib, items);
   replaceState({ ...getState(), lib: r.lib });
   openWebtoonInBrowser(items.map(linkOf));

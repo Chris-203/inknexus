@@ -22,13 +22,17 @@ export interface SearchState {
   filter: Filter;
 }
 
+/** What `toast()` shows: a routine reading update, an error, or (left out) a confirmation or notice. */
+export type ToastKind = 'update' | 'error';
+export type Toast = (message: string, kind?: ToastKind) => void;
+
 export interface AppApi {
   /** Go to a view. `replace` swaps the current history entry, for moving chapter to chapter. */
   navigate: (v: View, replace?: boolean) => void;
   /** The in-app back button: step back through history when there is an app view behind, otherwise go to `fallback`. */
   goBack: (fallback: View) => void;
-  /** Show a message for a moment. `update` marks a routine reading update, which Settings can turn off; errors and confirmations never pass it. */
-  toast: (message: string, update?: boolean) => void;
+  /** Show a message for a moment. `'update'` marks a routine reading update, which Settings can turn off; `'error'` marks a failure, shown apart from other messages. */
+  toast: Toast;
   /** Open the file picker to import a backup. */
   importBackup: () => void;
   /** Search or browse results, kept while you open a series and come back. */
