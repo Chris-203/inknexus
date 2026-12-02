@@ -21,9 +21,6 @@ export function ChaptersSheet({ x, list, n, onClose }: { x: Series; list: Chapte
           <span>{chapterNote(c)}</span>
         </ReadButton>
       ))}
-      <button className="btn ghost" onClick={sheet.close}>
-        Close
-      </button>
     </Sheet>
   );
 }
