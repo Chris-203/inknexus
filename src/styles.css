@@ -55,17 +55,17 @@ header .btn,header .ibtn{align-self:center}
 .held .card img,.held .cover{box-shadow:0 12px 32px rgba(0,0,0,.5)}
 .hmenu{min-width:220px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.4);animation:fade-in .2s ease-out}
 .hmenu.end{align-self:flex-end}
-.hmenu button,.rows button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:48px;padding:0 16px;background:none;border:0;border-top:1px solid var(--line);color:var(--text);font:700 var(--font-base) var(--body);text-align:left;cursor:pointer}
+.hmenu button,.rows>*{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:48px;padding:0 16px;background:none;border:0;border-top:1px solid var(--line);color:var(--text);font:700 var(--font-base) var(--body);text-align:left;text-decoration:none;cursor:pointer}
 .hmenu button:first-child{border-top:0}
-.hmenu button:focus-visible,.rows button:focus-visible{outline-offset:-2px}
+.hmenu button:focus-visible,.rows>:focus-visible{outline-offset:-2px}
 .rows{margin-top:6px}
 .group .rows{margin-bottom:-6px}
-.rows button{font-weight:400}
-.rows button::after{content:'›';color:var(--muted);font-size:var(--font-lg);line-height:1}
+.rows>*{font-weight:400}
+.rows>::after{content:'›';color:var(--muted);font-size:var(--font-lg);line-height:1}
 .rows .main{color:var(--accent);font-weight:700}
 .rows .danger{color:var(--danger)}
 .rows .danger::after{content:none}
-.rows button:disabled{opacity:.5;cursor:default}
+.rows>:disabled{opacity:.5;cursor:default}
 .hmenu svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .badges{position:absolute;top:6px;left:6px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .badge{background:var(--text);color:var(--bg);font-size:var(--font-xs);font-weight:700;padding:1px 7px;border-radius:var(--radius-full)}
