@@ -56,9 +56,6 @@ export function MergeSheet({ x, i, onClose }: { x: SeriesT; i?: number; onClose:
           </button>
         </ResultRow>
       ))}
-      <button className="btn ghost" onClick={sheet.close}>
-        Close
-      </button>
     </Sheet>
   );
 }

@@ -144,9 +144,6 @@ export function AddSourceSheet({ x, onClose }: { x: SeriesT; onClose: () => void
         <LinkFields urlPlaceholder="Series or chapter link" />
         <button className="btn">Save link</button>
       </form>
-      <button className="btn ghost" onClick={sheet.close}>
-        Close
-      </button>
     </Sheet>
   );
 }

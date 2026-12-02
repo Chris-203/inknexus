@@ -148,7 +148,7 @@ header .ibtn.plain{color:var(--text)}
 input{background:var(--surface);border:solid transparent;border-width:2px 0;background-clip:padding-box;box-shadow:inset 0 0 0 1px var(--line);border-radius:var(--radius-md)/calc(var(--radius-md) + 2px);padding:0 12px;height:44px;width:100%;font-size:var(--font-base)}
 input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* the focus ring hugs the drawn box, not the transparent border around it */
-:is(.ibtn,.chip,.seg button,.step input,#nav button):focus-visible{outline-offset:-2px}
+:is(.ibtn,.chip,.seg button,.step input,#nav button,.grab):focus-visible{outline-offset:-2px}
 .stack{display:flex;flex-direction:column;gap:8px;padding:8px 16px 16px}
 .res{display:flex;gap:12px;padding:10px 16px;border-top:1px solid var(--line);align-items:center;position:relative}
 .res img,.res .thumb{width:52px;aspect-ratio:2/3;object-fit:cover;border-radius:var(--radius-sm);background:var(--surface);flex:none}
@@ -413,6 +413,10 @@ html:has(#rcover) :is(.rtrack,#totop){visibility:hidden}
 #modal .sheet.drawer{width:min-content;max-width:var(--drawer);max-height:none;border-top:0;border-left:1px solid var(--line);border-radius:var(--radius-lg) 0 0 var(--radius-lg);padding-top:calc(18px + env(safe-area-inset-top,0px));animation-name:slide-in;box-shadow:-4px 0 24px rgba(0,0,0,.3)}
 #modal.closing .sheet.drawer{animation-name:slide-out}
 #modal .sheet:focus{outline:none}
+/* a bottom sheet's grabber (Sheet in components/Sheet.tsx): it stays at the top while the sheet scrolls, so it reaches up over the sheet's top padding, which sticky positions count; pull it down, or tap it, to close the sheet */
+#modal .grabbar{position:sticky;top:-18px;z-index:1;display:flex;justify-content:center;margin-top:-18px;background:var(--bg)}
+.grab{width:88px;height:44px;padding:0;background:none;border:0;border-radius:var(--radius-md);cursor:grab}
+.grab::before{content:'';display:block;width:36px;height:5px;margin:auto;border-radius:var(--radius-full);background:var(--muted);opacity:.5}
 #modal h2{padding:0 16px 10px;font-size:var(--font-lg)}
 #modal .btn{margin:0 16px 6px;display:flex;width:calc(100% - 32px)}
 #modal form .btn{margin:0;width:100%}

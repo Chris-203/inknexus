@@ -25,7 +25,7 @@ const SETTLE = 350;
 const targets: Swipe[] = [];
 let unpeek = 0;
 
-/** Where a sideways swipe that ends at `dx` (px), moving at `v` (px/ms), takes the page: `dir` when it went far or fast enough, otherwise 0. */
+/** Where a swipe that ends at `dx` (px) along `width`, moving at `v` (px/ms), takes the page or sheet: `dir` when it went far or fast enough, otherwise 0. */
 export function swipeEnd(dx: number, v: number, width: number): Dir | 0 {
   const dir: Dir = dx > 0 ? 1 : -1;
   return Math.abs(dx) > width / 4 || dir * v > 0.5 ? dir : 0;

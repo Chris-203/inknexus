@@ -35,9 +35,6 @@ export function AddByLinkSheet({ url, onClose }: { url?: string; onClose: () => 
         <input name="ch" type="number" step="any" min="0" aria-label="Chapter you're on" placeholder="Chapter you're on (optional if the link has one)" />
         <button className="btn">Add to My Series</button>
       </form>
-      <button className="btn ghost" onClick={sheet.close}>
-        Close
-      </button>
     </Sheet>
   );
 }

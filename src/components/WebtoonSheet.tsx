@@ -63,9 +63,6 @@ export function WebtoonSheet({ onClose }: { onClose: () => void }) {
         <button className="btn" onClick={() => void paste()}>
           Paste list
         </button>
-        <button className="btn ghost" onClick={sheet.close}>
-          Close
-        </button>
       </div>
     </Sheet>
   );
