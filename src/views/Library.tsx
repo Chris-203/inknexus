@@ -283,11 +283,11 @@ export function Library() {
       {f.length > 0 && (
         <div className="pad">
           <p className="hint">
-            Could not check {f.length === 1 ? f[0]!.title : `${f.length} series`} for new chapters ({f[0]!.error}).
+            Could not check {f.length === 1 ? f[0]!.title : `${f.length} series`} for new chapters ({f[0]!.error}).{' '}
+            <button className="linkbtn" onClick={() => checkUpdates(lib, true)}>
+              Check again
+            </button>
           </p>
-          <button className="btn ghost sm" onClick={() => checkUpdates(lib, true)}>
-            Check again
-          </button>
         </div>
       )}
       {sheets}
