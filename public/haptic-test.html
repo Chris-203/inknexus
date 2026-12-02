@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Haptic test</title>
+    <style>
+      body { margin: 0; padding: 20px 16px 40px; font: 17px/1.4 -apple-system, system-ui, sans-serif; background: #111; color: #eee; }
+      h1 { font-size: 22px; margin: 0 0 4px; }
+      p { margin: 0 0 16px; color: #aaa; font-size: 15px; }
+      button { display: block; width: 100%; min-height: 56px; margin: 0 0 12px; padding: 8px 14px; border: 1px solid #444; border-radius: 14px; background: #222; color: #eee; font: 600 17px -apple-system, system-ui, sans-serif; text-align: left; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+      button b { display: inline-block; width: 28px; color: #9b8cff; }
+      label.real { display: flex; align-items: center; gap: 12px; min-height: 56px; margin: 0 0 12px; padding: 0 14px; border: 1px solid #444; border-radius: 14px; background: #222; font-weight: 600; }
+      #log { white-space: pre-wrap; font: 13px ui-monospace, monospace; color: #8f8; }
+    </style>
+  </head>
+  <body>
+    <h1>Haptic test</h1>
+    <p>Try each one and note which numbers you feel. For the holds, keep your finger down until the text says it fired.</p>
+
+    <label class="real"><input type="checkbox" switch /> 1. Flip this real switch</label>
+    <button id="t2"><b>2.</b>Tap (on click)</button>
+    <button id="t3"><b>3.</b>Tap (on finger down)</button>
+    <button id="t4"><b>4.</b>Tap (on finger up)</button>
+    <button id="t5"><b>5.</b>Hold half a second (fires while held)</button>
+    <button id="t6"><b>6.</b>Hold half a second (fires on release)</button>
+    <button id="t7"><b>7.</b>Tap, switch kept in the page body</button>
+
+    <div id="log"></div>
+
+    <script>
+      const log = (s) => (document.getElementById('log').textContent = s + '\n' + document.getElementById('log').textContent);
+      log('vibrate: ' + ('vibrate' in navigator) + ' · ' + navigator.userAgent);
+
+      // What the app's haptic() does: a hidden switch in <head>, flipped through its label.
+      function haptic(where = document.head) {
+        const label = document.createElement('label');
+        label.hidden = true;
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.setAttribute('switch', '');
+        label.append(input);
+        where.append(label);
+        label.click();
+        label.remove();
+      }
+      const on = (id, type, f) => document.getElementById(id).addEventListener(type, f);
+
+      on('t2', 'click', () => (haptic(), log('2 fired')));
+      on('t3', 'pointerdown', () => (haptic(), log('3 fired')));
+      on('t4', 'touchend', () => (haptic(), log('4 fired')));
+      on('t7', 'click', () => (haptic(document.body), log('7 fired')));
+
+      let timer, held;
+      on('t5', 'pointerdown', () => (timer = setTimeout(() => (haptic(), log('5 fired')), 500)));
+      on('t6', 'pointerdown', () => {
+        held = false;
+        timer = setTimeout(() => ((held = true), log('6 held, now let go')), 500);
+      });
+      on('t6', 'touchend', () => held && (haptic(), log('6 fired')));
+      for (const id of ['t5', 't6']) for (const t of ['pointerup', 'pointercancel']) on(id, t, () => clearTimeout(timer));
+      document.querySelector('label.real input').addEventListener('change', () => log('1 flipped'));
+    </script>
+  </body>
