@@ -381,28 +381,28 @@ function BackupSettings({ close, onWebtoon }: { close: () => void; onWebtoon: ()
         <p className="credit" aria-live="polite">
           {backupStatus(state, at)}
         </p>
-        <button className="btn" onClick={() => saveBackup(state)}>
-          Export backup
-        </button>
-        <button
-          className="btn ghost"
-          onClick={() => {
-            importBackup();
-            // The import's choices open in a sheet of their own.
-            close();
-          }}
-        >
-          Import backup
-        </button>
-        <button
-          className="btn ghost"
-          onClick={() => {
-            onWebtoon();
-            close();
-          }}
-        >
-          Import from Webtoon
-        </button>
+        <div className="rows">
+          <button className="main" onClick={() => saveBackup(state)}>
+            Export backup
+          </button>
+          <button
+            onClick={() => {
+              importBackup();
+              // The import's choices open in a sheet of their own.
+              close();
+            }}
+          >
+            Import backup
+          </button>
+          <button
+            onClick={() => {
+              onWebtoon();
+              close();
+            }}
+          >
+            Import from Webtoon
+          </button>
+        </div>
       </div>
     </>
   );
