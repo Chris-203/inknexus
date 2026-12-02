@@ -331,7 +331,8 @@ iframe.frame{--fz:1;position:absolute;top:0;left:0;width:calc(100% / var(--fz));
 .tprev i:nth-child(2){left:12px;top:26px;width:30px;height:38px;background:var(--surface);border:1px solid var(--line)}
 .tprev i:nth-child(3){left:50px;top:10px;width:34px;height:8px;border-radius:var(--radius-full);background:var(--accent)}
 .presets .chip{padding:0 10px;font-size:var(--font-sm)}
-.ren{background:none;border:0;color:var(--muted);font-size:var(--font-base);cursor:pointer;min-width:44px;min-height:44px;padding:0;vertical-align:middle}
+.ren{background:none;border:0;color:var(--muted);cursor:pointer;min-width:44px;min-height:44px;padding:0;vertical-align:middle;display:inline-flex;align-items:center;justify-content:center}
+.ren svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ch b.nm{font-weight:600;overflow-wrap:anywhere}
 .tag{font-size:var(--font-xs);white-space:nowrap;color:var(--accent);border:1px solid var(--line);border-radius:var(--radius-full);padding:0 7px;margin-left:6px;vertical-align:middle;font-weight:400}
 /* room at the top for the floating controls over the first page */
