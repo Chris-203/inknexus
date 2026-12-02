@@ -83,6 +83,18 @@ describe('parseWebtoonList', () => {
     expect(parseWebtoonList([['https://www.webtoons.com/en/romance/b/list?title_no=5', 'B', 'B Romance']])).toEqual([]);
   });
 
+  it('keeps series with no episode read when they come from the Subscribed list', () => {
+    const list = parseWebtoonList([
+      ['https://www.webtoons.com/en/romance/b/list?title_no=5', 'B', 'B Romance', '', '', 'subscribed'],
+      ['https://www.webtoons.com/en/romance/c/list?title_no=6', 'C', 'C Romance', '', '', ''],
+      [viewer(95, 4), 'A Story', '', '', '', 'subscribed'],
+    ]);
+    expect(list.map((w) => [w.title, w.n, w.url])).toEqual([
+      ['B', 0, 'https://www.webtoons.com/en/romance/b/list?title_no=5'],
+      ['A Story', 4, 'https://www.webtoons.com/en/fantasy/a-story/list?title_no=95'],
+    ]);
+  });
+
   it('drops links to other sites, other Webtoon pages, untitled series and anything that is not a link', () => {
     expect(
       parseWebtoonList([
@@ -122,6 +134,14 @@ describe('mergeWebtoon', () => {
     expect(r.lib.map((x) => [x.title, x.last, x.t, x.shelf, x.links[0]!.label, x.links[0]!.rn])).toEqual([
       ['First', 5, 1000, 'plan', 'Webtoon', 5],
       ['Second', 2, 999, 'plan', 'Webtoon', 2],
+    ]);
+  });
+
+  it('adds a subscribed series with no episode read at chapter 0, and never moves a series back to it', () => {
+    const r = mergeWebtoon([s({ id: 'a', title: 'Read', last: 7 })], [w('New', 0), w('Read', 0)], 1000);
+    expect(r.lib.map((x) => [x.title, x.last, x.shelf])).toEqual([
+      ['Read', 7, undefined],
+      ['New', 0, 'plan'],
     ]);
   });
 

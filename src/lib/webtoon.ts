@@ -27,7 +27,8 @@ const HASH = '#webtoon=';
 
 /**
  * The bookmarklet, run on webtoons.com. It scrolls the page until no more titles load, collects every link to a series
- * or episode with its title, the text of its list item and the genre and author the item shows, then shows a bar whose
+ * or episode with its title, the text of its list item, the genre and author the item shows and whether the page is the
+ * Subscribed list, then shows a bar whose
  * button copies the list and, with a `drop` code, leaves it in the drop box (api/webtoon.js) for InkNexus to take on its
  * next visit. Without one, or when the drop box refuses it, it opens `app` with the list. Everything it uses is inside
  * it, since it runs on webtoons.com as source text, and it spells # as a character code because a bookmark address can
@@ -36,13 +37,14 @@ const HASH = '#webtoon=';
 function sendToInkNexus(app: string, drop: string) {
   const seen = new Map<string, string[]>();
   const clean = (s: string | null | undefined) => (s || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  const subscribed = location.pathname.includes('/favorite') ? 'subscribed' : '';
   const grab = () => {
     document.querySelectorAll<HTMLAnchorElement>('a[href*="title_no="], a[href*="titleNo="]').forEach((a) => {
       const title = clean(a.querySelector('.subject, .subj, .title, strong, h3')?.textContent) || clean(a.querySelector('img')?.alt) || clean(a.textContent);
       const item = a.closest('li') || a;
       const genre = clean(item.querySelector('.genre')?.textContent);
       const author = clean(item.querySelector('.author, .writer')?.textContent);
-      if (!seen.has(a.href) && title) seen.set(a.href, [a.href, title, clean(item.textContent), genre, author]);
+      if (!seen.has(a.href) && title) seen.set(a.href, [a.href, title, clean(item.textContent), genre, author, subscribed]);
     });
   };
   const bar = document.createElement('div');
@@ -62,7 +64,7 @@ function sendToInkNexus(app: string, drop: string) {
       return;
     }
     if (!seen.size) {
-      bar.textContent = 'No Webtoon series on this page. Open your Recent list on webtoons.com, then tap the bookmark again.';
+      bar.textContent = 'No Webtoon series on this page. Open your Recent or Subscribed list on webtoons.com, then tap the bookmark again.';
       return;
     }
     const list = JSON.stringify([...seen.values()]);
@@ -119,6 +121,9 @@ function genreOf(path: string[]): string {
 /** The series in a list the bookmarklet sent, in the list's order: one per title, at the furthest episode it links to. Series with no episode read, such as suggestions on the page, are left out. */
 export function parseWebtoonList(raw: unknown): WebtoonItem[] {
   const byTitle = new Map<string, WebtoonItem>();
+  // Every series on the Subscribed list is one the reader follows, even with no episode read; elsewhere a series with no
+  // episode is a suggestion.
+  const subscribed = new Set<string>();
   for (const v of Array.isArray(raw) ? raw : []) {
     const no = Array.isArray(v) && typeof v[0] === 'string' ? webtoonNo(v[0]) : '';
     if (!no) continue;
@@ -127,6 +132,7 @@ export function parseWebtoonList(raw: unknown): WebtoonItem[] {
     const parts = u.pathname.split('/');
     const page = parts.pop();
     if (!['viewer', 'list', 'episodeList'].includes(page!)) continue;
+    if (v[5] === 'subscribed') subscribed.add(no);
     const ep = q.get('episode_no') || q.get('episodeNo') || String(v[2] ?? '').match(/(?:ep(?:isode)?\.?|#)\s*(\d+)/i)?.[1];
     const n = Number(ep) || 0;
     // Links are either /en/genre/series/(episode/viewer|list)?title_no= or, on the Recent list, /viewer?titleNo=&episodeNo=.
@@ -150,7 +156,7 @@ export function parseWebtoonList(raw: unknown): WebtoonItem[] {
         author: had.author || item.author,
       });
   }
-  return [...byTitle.values()].filter((w) => w.title && w.n);
+  return [...byTitle].filter(([no, w]) => w.title && (w.n || subscribed.has(no))).map(([, w]) => w);
 }
 
 /** The list in a link the bookmarklet made, opened or pasted. Throws when there is none. */
@@ -293,7 +299,7 @@ export function importWebtoon(text: string, toast: Toast) {
 
 /** Import a Webtoon list into the library and say how it went, then look up the new and still bare series on AniList and MangaDex. */
 export function importWebtoonList(items: WebtoonItem[], toast: Toast) {
-  if (!items.length) return toast('That Webtoon list has no series. Open your Recent list on webtoons.com and tap the bookmark there', 'error');
+  if (!items.length) return toast('That Webtoon list has no series. Open your Recent or Subscribed list on webtoons.com and tap the bookmark there', 'error');
   const r = mergeWebtoon(getState().lib, items);
   replaceState({ ...getState(), lib: r.lib });
   openWebtoonInBrowser(items.map(linkOf));
