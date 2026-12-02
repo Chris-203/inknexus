@@ -17,7 +17,7 @@ export function AddByLinkSheet({ url, onClose }: { url?: string; onClose: () => 
     const d = new FormData(e.currentTarget);
     const field = (k: string) => String(d.get(k) || '').trim();
     const made = linkFrom(field('url'), field('label'));
-    if (!made) return toast(NOT_WEB);
+    if (!made) return toast(NOT_WEB, 'error');
     const given = parseFloat(field('ch'));
     openWebtoonInBrowser([made.link]);
     const n = addSeries({ title: field('title'), links: [made.link], last: given || made.r?.num || 0 });

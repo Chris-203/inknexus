@@ -135,7 +135,7 @@ export function Reader({ x, n }: { x: Series; n: number }) {
       if (saved) removeDownload(saved.c.id);
       if (n > (findSeries(x.id)?.last || 0)) {
         setLast(x.id, n);
-        toast(`Chapter ${fmt(n)} marked read`, true);
+        toast(`Chapter ${fmt(n)} marked read`, 'update');
       }
     };
     const later = () => {
@@ -203,7 +203,7 @@ export function Reader({ x, n }: { x: Series; n: number }) {
     const z = zoom.current?.zoomBy(d);
     // Zooming scrolls to keep the middle in place; that is not the reader scrolling on.
     base.current = scrollY;
-    if (z) toast(`Zoom ${Math.round(z * 100)}%`, true);
+    if (z) toast(`Zoom ${Math.round(z * 100)}%`, 'update');
   };
 
   let content: ReactNode;

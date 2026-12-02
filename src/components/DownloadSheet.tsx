@@ -30,8 +30,8 @@ export function DownloadSheet({ x, all, onClose }: { x: SeriesT; all: Chapter[];
   const download = () => {
     for (const c of list.filter((c) => picked.includes(c.id)))
       saveChapter(x, c).then(
-        (done) => done && toast(`Saved ch. ${fmt(c.num)} for reading offline`, true),
-        (e) => toast(`Could not save ch. ${fmt(c.num)} for offline (${why(e)}). Choose it in Download to try again.`),
+        (done) => done && toast(`Saved ch. ${fmt(c.num)} for reading offline`, 'update'),
+        (e) => toast(`Could not save ch. ${fmt(c.num)} for offline (${why(e)}). Choose it in Download to try again.`, 'error'),
       );
     toast(`Saving ${plural(picked.length, 'chapter')}. Find them in My Series under Downloaded.`);
     sheet.close();
