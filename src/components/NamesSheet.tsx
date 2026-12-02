@@ -50,9 +50,6 @@ export function NamesSheet({ x, onClose }: { x: SeriesT; onClose: () => void }) 
         <input name="title" value={text} onChange={(e) => setText(e.target.value)} required aria-label="Name" />
         <button className="btn">Save this name</button>
       </form>
-      <button className="btn ghost" onClick={sheet.close}>
-        Close
-      </button>
     </Sheet>
   );
 }

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useApp, type SearchState } from '../context';
 import { AddByLinkSheet } from '../components/AddByLinkSheet';
 import { ResultRow } from '../components/ResultRow';
+import { Skeleton } from '../components/Skeleton';
 import { why } from '../lib/api';
 import { isWebUrl } from '../lib/links';
 import { browseKey, isFresh, loadBrowse, loadSearch, savedResults, searchKey, type Filter, type Sort } from '../lib/searchResults';
@@ -39,7 +40,7 @@ export function Search({ on }: { on: boolean }) {
   const browsing = !search.q;
   const pasted = isWebUrl(q.trim());
 
-  /** Show the results saved under `key` at once, or "Loading…" without them, then load them unless they are fresh enough to keep. */
+  /** Show the results saved under `key` at once, or placeholders without them, then load them unless they are fresh enough to keep. */
   const show = async (key: string, next: Omit<SearchState, 'res'>, load: () => Promise<SearchResult[]>) => {
     const id = ++seq.current;
     const saved = savedResults(key);
@@ -54,7 +55,7 @@ export function Search({ on }: { on: boolean }) {
     } catch (e) {
       if (id !== seq.current) return;
       // A failed reload keeps the results already shown.
-      if (saved) return toast(`Could not reload MangaDex (${why(e)}). Showing results from earlier.`);
+      if (saved) return toast(`Could not reload MangaDex (${why(e)}). Showing results from earlier.`, 'error');
       setError(why(e));
       setStatus('failed');
     }
@@ -89,7 +90,7 @@ export function Search({ on }: { on: boolean }) {
   };
 
   let results;
-  if (status === 'busy') results = <p className="hint">{browsing ? 'Loading…' : 'Searching…'}</p>;
+  if (status === 'busy') results = <Skeleton kind="rows" label={browsing ? 'Loading…' : 'Searching…'} />;
   else if (status === 'failed')
     results = (
       <p className="hint">

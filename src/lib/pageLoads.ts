@@ -64,7 +64,7 @@ export function usePageLoads(pagesRef: RefObject<HTMLDivElement | null>, c: Chap
     mark(i, 'failed');
     if (!failedOnce.current) {
       failedOnce.current = true;
-      toast('Some pages failed to load. Try again later, or read this chapter on MangaDex.');
+      toast('Some pages failed to load. Try again later, or read this chapter on MangaDex.', 'error');
     }
   };
 

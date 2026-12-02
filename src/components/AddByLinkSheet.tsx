@@ -17,7 +17,7 @@ export function AddByLinkSheet({ url, onClose }: { url?: string; onClose: () => 
     const d = new FormData(e.currentTarget);
     const field = (k: string) => String(d.get(k) || '').trim();
     const made = linkFrom(field('url'), field('label'));
-    if (!made) return toast(NOT_WEB);
+    if (!made) return toast(NOT_WEB, 'error');
     const given = parseFloat(field('ch'));
     openWebtoonInBrowser([made.link]);
     const n = addSeries({ title: field('title'), links: [made.link], last: given || made.r?.num || 0 });
@@ -35,9 +35,6 @@ export function AddByLinkSheet({ url, onClose }: { url?: string; onClose: () => 
         <input name="ch" type="number" step="any" min="0" aria-label="Chapter you're on" placeholder="Chapter you're on (optional if the link has one)" />
         <button className="btn">Add to My Series</button>
       </form>
-      <button className="btn ghost" onClick={sheet.close}>
-        Close
-      </button>
     </Sheet>
   );
 }
