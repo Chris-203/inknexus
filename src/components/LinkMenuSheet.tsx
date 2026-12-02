@@ -26,24 +26,40 @@ export function LinkMenuSheet({ x, l, i, onMove, onClose }: { x: SeriesT; l: Lin
   return (
     <Sheet label={`More for ${linkName(l)}`} sheet={sheet}>
       <h2>{linkName(l)}</h2>
-      {!l.tpl && (
+      <div className="rows">
+        {!l.tpl && (
+          <button
+            className="main"
+            onClick={() => {
+              // The clipboard is read while the tap still counts as one, which iPhone Safari requires.
+              void pasteChapterLink(x.id, i, toast);
+              sheet.close();
+            }}
+          >
+            Update chapter from a copied link
+          </button>
+        )}
+        <a href={l.url} target="_blank" rel="noopener noreferrer">
+          Open in browser
+        </a>
+        <button onClick={() => closeThen(onMove)}>Move to another series</button>
         <button
-          className="btn"
-          onClick={() => {
-            // The clipboard is read while the tap still counts as one, which iPhone Safari requires.
-            void pasteChapterLink(x.id, i, toast);
-            sheet.close();
-          }}
+          className="danger"
+          onClick={() =>
+            closeThen(() => {
+              onClose();
+              updateSeries(x.id, (s) => ({ links: s.links.filter((_, k) => k !== i), src: '' }));
+            })
+          }
         >
-          Update chapter from a link
+          Remove this source
         </button>
+      </div>
+      {!l.tpl && (
+        <p className="hint">
+          Copy a chapter link on the site first. InkNexus reads its chapter number and, where it can, learns the pattern so Continue works.
+        </p>
       )}
-      <p className="hint">
-        {!l.tpl &&
-          "Copy a chapter link from the site, then tap Update. InkNexus reads the chapter number and, where the site's links allow it, learns the pattern so Continue works. "}
-        If the in-app view is blank, shows a warning, or zooms the whole app when you pinch it (iPhone), turn on Open in the browser
-        {ob ? `. After reading there, come back and tap +${l.tpl ? '' : ' or Update'}` : ''}.
-      </p>
       <div className="pad">
         <label className="opt">
           Open {site} in the browser instead of in the app
@@ -58,23 +74,10 @@ export function LinkMenuSheet({ x, l, i, onMove, onClose }: { x: SeriesT; l: Lin
           />
         </label>
       </div>
-      <a className="btn ghost" href={l.url} target="_blank" rel="noopener noreferrer">
-        Open in browser
-      </a>
-      <button className="btn ghost" onClick={() => closeThen(onMove)}>
-        Move to another series
-      </button>
-      <button
-        className="btn danger sm"
-        onClick={() =>
-          closeThen(() => {
-            onClose();
-            updateSeries(x.id, (s) => ({ links: s.links.filter((_, k) => k !== i), src: '' }));
-          })
-        }
-      >
-        Remove this source
-      </button>
+      <p className="hint">
+        Turn this on if the in-app view is blank, shows a warning, or zooms the whole app when you pinch it (iPhone)
+        {ob ? `. After reading there, come back and tap +${l.tpl ? '' : ' or Update'}` : ''}.
+      </p>
     </Sheet>
   );
 }

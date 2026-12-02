@@ -60,6 +60,7 @@ header .btn,header .ibtn{align-self:center}
 .hmenu button:focus-visible,.rows>:focus-visible{outline-offset:-2px}
 .rows{margin-top:6px}
 .group .rows{margin-bottom:-6px}
+.sheet>.rows{border-bottom:1px solid var(--line)}
 .rows>*{font-weight:400}
 .rows>::after{content:'›';color:var(--muted);font-size:var(--font-lg);line-height:1}
 .rows .main{color:var(--accent);font-weight:700}
