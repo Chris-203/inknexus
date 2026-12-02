@@ -161,8 +161,14 @@ details.more summary{padding:12px 14px;min-height:44px;cursor:pointer;font-weigh
 details.more .pad{padding:0 12px 12px}
 details.info .pad{align-items:flex-start}
 details.info .pad p{margin:0}
-.empty{text-align:center;padding:60px 24px;color:var(--muted)}
-.empty .restore{max-width:34ch;margin:28px auto 12px;font-size:var(--font-sm)}
+.welcome{display:flex;flex-direction:column;align-items:center;text-align:center;padding:48px 24px;color:var(--muted)}
+.welcome>svg{width:72px;height:72px;padding:18px;box-sizing:border-box;border-radius:var(--radius-full);background:color-mix(in srgb,var(--accent) 14%,transparent);fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linejoin:round}
+.welcome h2{margin-top:20px;font-size:var(--font-xl);color:var(--text)}
+.welcome p{max-width:30ch;margin:8px 0 24px}
+.welcome>.btn{width:100%;max-width:320px}
+.welcome h3{margin:40px 0 12px;font-size:var(--font-sm);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.welcome .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:320px}
+.welcome .restore{max-width:34ch;margin:12px 0 0;font-size:var(--font-xs)}
 /* the tab bar floats over the page as a translucent pill, with the page scrolling under it */
 #nav{position:fixed;left:0;right:0;bottom:var(--nav-gap);width:min(480px,calc(100% - 42px));margin:0 auto;padding:4px;gap:4px;background:color-mix(in srgb,var(--surface) 80%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border:1px solid var(--line);border-radius:var(--radius-full);box-shadow:0 6px 24px rgba(0,0,0,.25);display:flex;z-index:5;touch-action:none;-webkit-user-select:none;user-select:none}
 /* the current tab's highlight, one tab wide (TabBar.tsx): it slides to a tapped tab, and follows a finger dragging it (--x) */
