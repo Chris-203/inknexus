@@ -1,5 +1,6 @@
-// Renders the iPhone launch images in public/splash/ from public/favicon.svg: the icon in the middle of Sumi Ink's
-// background, the default theme, for each iPhone screen size. Run it again after changing the icon or the default theme:
+// Renders the iPhone launch images in public/splash/ from public/favicon.svg: the icon's mark, without its tile, in the
+// middle of Sumi Ink's background, the default theme, for each iPhone screen size. Run it again after changing the icon
+// or the default theme:
 //
 //   node scripts/splash.mjs
 //
@@ -26,7 +27,8 @@ const SCREENS = [
   [320, 568, 2],
 ];
 
-const svg = await readFile('public/favicon.svg', 'utf8');
+// The icon's tile is a slightly different dark than the background, so only the mark goes on the launch screen.
+const svg = (await readFile('public/favicon.svg', 'utf8')).replace(/<rect[^>]*\/>/, '');
 const html = `<body style="margin:0;height:100vh;display:grid;place-items:center;background:${BG}"><img width="${ICON}" src="data:image/svg+xml,${encodeURIComponent(svg)}">`;
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' });
 await mkdir('public/splash', { recursive: true });
