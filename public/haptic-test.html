@@ -25,6 +25,12 @@
     <button id="t5"><b>5.</b>Hold half a second (fires while held)</button>
     <button id="t6"><b>6.</b>Hold half a second (fires on release)</button>
     <button id="t7"><b>7.</b>Tap, switch kept in the page body</button>
+    <button id="t8"><b>8.</b>Tap, switch on screen but see-through (label)</button>
+    <button id="t9"><b>9.</b>Tap, switch on screen but see-through (switch itself)</button>
+    <button id="t10"><b>10.</b>Tap, see-through switch that stays in the page</button>
+    <label class="real" id="t11lab"><input type="checkbox" switch id="t11in" style="opacity:0;position:absolute" /> 11. Tap this row (a see-through switch under your finger)</label>
+    <button id="t12"><b>12.</b>Hold half a second, see-through switch (fires while held)</button>
+    <button id="t13"><b>13.</b>Hold half a second, see-through switch (fires on release)</button>
 
     <div id="log"></div>
 
@@ -44,6 +50,22 @@
         label.click();
         label.remove();
       }
+      // A switch that is laid out on screen, but see-through, so iOS may treat it as a real control.
+      function seeThrough(viaInput) {
+        const label = document.createElement('label');
+        label.style.cssText = 'position:fixed;left:0;bottom:0;width:52px;height:32px;opacity:0.01;pointer-events:none';
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.setAttribute('switch', '');
+        label.append(input);
+        document.body.append(label);
+        (viaInput ? input : label).click();
+        label.remove();
+      }
+      const kept = document.createElement('label');
+      kept.style.cssText = 'position:fixed;left:0;bottom:0;width:52px;height:32px;opacity:0.01;pointer-events:none';
+      kept.innerHTML = '<input type="checkbox" switch>';
+      document.body.append(kept);
       const on = (id, type, f) => document.getElementById(id).addEventListener(type, f);
 
       on('t2', 'click', () => (haptic(), log('2 fired')));
@@ -51,6 +73,17 @@
       on('t4', 'touchend', () => (haptic(), log('4 fired')));
       on('t7', 'click', () => (haptic(document.body), log('7 fired')));
 
+      on('t8', 'click', () => (seeThrough(false), log('8 fired')));
+      on('t9', 'click', () => (seeThrough(true), log('9 fired')));
+      on('t10', 'click', () => (kept.click(), log('10 fired')));
+      document.getElementById('t11in').addEventListener('change', () => log('11 flipped'));
+      on('t12', 'pointerdown', () => (timer = setTimeout(() => (seeThrough(false), log('12 fired')), 500)));
+      on('t13', 'pointerdown', () => {
+        held = false;
+        timer = setTimeout(() => ((held = true), log('13 held, now let go')), 500);
+      });
+      on('t13', 'touchend', () => held && (seeThrough(false), log('13 fired')));
+      for (const id of ['t12', 't13']) for (const t of ['pointerup', 'pointercancel']) on(id, t, () => clearTimeout(timer));
       let timer, held;
       on('t5', 'pointerdown', () => (timer = setTimeout(() => (haptic(), log('5 fired')), 500)));
       on('t6', 'pointerdown', () => {
