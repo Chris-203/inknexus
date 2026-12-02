@@ -9,7 +9,7 @@ export function LinkOpen({ x, l, i, shown }: { x: SeriesT; l: Link; i: number; s
   const ob = useOpensInBrowser(host(l.url));
   const open = useOpenLink(x, l, i, shown);
   return (
-    <div className="pad">
+    <div className="pad acts">
       {l.tpl && (
         <button className="btn" onClick={() => open('cont')}>
           Continue with ch. {nextWhole(shown)}
@@ -17,11 +17,11 @@ export function LinkOpen({ x, l, i, shown }: { x: SeriesT; l: Link; i: number; s
       )}
       {!l.tpl && l.resume && (
         <button className="btn" onClick={() => open('resume')}>
-          Resume ch. {fmt(l.rn || 0)} (saved link)
+          Resume ch. {fmt(l.rn || 0)}
         </button>
       )}
       <button className={`btn${l.tpl || l.resume ? ' ghost' : ''}`} onClick={() => open('page')}>
-        Open the series page{ob ? ' ↗' : ' in app'}
+        Series page{ob ? ' ↗' : ''}
       </button>
     </div>
   );
