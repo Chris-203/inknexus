@@ -41,7 +41,10 @@ export function WebtoonSheet({ onClose }: { onClose: () => void }) {
           </button>
         </li>
         <li>In Safari, bookmark any page. Edit the bookmark: name it Send to InkNexus and paste over its address.</li>
-        <li>Sign in on webtoons.com in Safari, open your Recent list, and tap the bookmark. It scrolls until every title has loaded.</li>
+        <li>
+          Sign in on webtoons.com in Safari, open your Recent list (or Subscribed, if Recent is empty), and tap the bookmark. It scrolls until every title has
+          loaded.
+        </li>
         {code ? (
           <li>Tap Send to InkNexus on the bar that appears, then open InkNexus. Your list comes in, from your Home Screen too.</li>
         ) : (
