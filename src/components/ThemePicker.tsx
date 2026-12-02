@@ -7,28 +7,30 @@ export function ThemePicker() {
   const saved = useDefaultTheme();
   return (
     <>
-      <p className="hint">Theme</p>
-      <div className="themes">
-        {[true, false].map((dark) => (
-          <div key={String(dark)} className="tcol">
-            {THEMES.filter((t) => t.dark === dark).map((t) => (
-              <button key={t.id} className="theme" aria-pressed={theme === t.id} onClick={() => setTheme(t.id)}>
-                <span className="tprev" data-theme={t.id} aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                {t.name}
-              </button>
-            ))}
-          </div>
-        ))}
-      </div>
-      <div className="pad">
-        <label className="opt">
-          <input type="checkbox" checked={theme === saved} disabled={theme === saved} onChange={saveTheme} />
-          Make default
-        </label>
+      <h3 className="ghead">Theme</h3>
+      <div className="group">
+        <div className="themes">
+          {[true, false].map((dark) => (
+            <div key={String(dark)} className="tcol">
+              {THEMES.filter((t) => t.dark === dark).map((t) => (
+                <button key={t.id} className="theme" aria-pressed={theme === t.id} onClick={() => setTheme(t.id)}>
+                  <span className="tprev" data-theme={t.id} aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  {t.name}
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+        <div className="pad">
+          <label className="opt">
+            <input type="checkbox" checked={theme === saved} disabled={theme === saved} onChange={saveTheme} />
+            Make default
+          </label>
+        </div>
       </div>
     </>
   );
