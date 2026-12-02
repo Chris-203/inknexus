@@ -14,13 +14,13 @@
 [data-theme=mist]{color-scheme:light;--bg:#F7F7FA;--surface:#FFFFFF;--line:#E2E2E9;--text:#17171C;--muted:#71717D;--accent:#5B4AE0;--on-accent:#FFFFFF;--danger:#C42F2F}
 [data-theme=matcha]{color-scheme:dark;--bg:#0F1210;--surface:#161A16;--line:#252C25;--text:#EAF0E8;--muted:#9CA89A;--accent:#A3E635;--on-accent:#0F1210;--danger:#FF8A80}
 [data-theme=sencha]{color-scheme:light;--bg:#F5F7EF;--surface:#FFFFFF;--line:#DFE4D2;--text:#20261C;--muted:#6B7263;--accent:#4D7C0F;--on-accent:#FFFFFF;--danger:#B3261E}
-/* the floating tab bar's distance from the bottom edge: 12px into the iPhone home indicator's safe area, so it sits just above the indicator like the tab bars in iOS apps */
-:root{--nav-gap:max(12px,env(safe-area-inset-bottom,0px) - 12px)}
+/* the floating tab bar's distance from the bottom edge, clear of the iPhone home indicator */
+:root{--nav-gap:max(12px,env(safe-area-inset-bottom,0px))}
 *,*::before,*::after{box-sizing:border-box}
 /* the app never zooms as a whole, like a native app (see lockPageZoom in lib/zoom.ts); only the reader's pages have their own zoom */
 html{background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px);touch-action:pan-x pan-y;overscroll-behavior-x:none}
 html.pagezoom{touch-action:auto}
-body{margin:0;background:var(--bg);color:var(--text);font:var(--font-base)/1.45 var(--body);padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(77px + var(--nav-gap));-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font:var(--font-base)/1.45 var(--body);padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(84px + var(--nav-gap));-webkit-tap-highlight-color:transparent}
 body.nonav{padding-bottom:0}
 body.info{padding-bottom:env(safe-area-inset-bottom,0px)}
 /* a view or shelf that a swipe moves sideways (lib/swipe.ts) never makes the page scroll sideways */
@@ -162,12 +162,12 @@ details.info .pad p{margin:0}
 .empty{text-align:center;padding:60px 24px;color:var(--muted)}
 .empty .restore{max-width:34ch;margin:28px auto 12px;font-size:var(--font-sm)}
 /* the tab bar floats over the page as a translucent pill, with the page scrolling under it */
-#nav{position:fixed;left:0;right:0;bottom:var(--nav-gap);width:min(480px,calc(100% - 42px));margin:0 auto;padding:4px;gap:4px;background:color-mix(in srgb,var(--surface) 80%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border:1px solid var(--line);border-radius:var(--radius-full);box-shadow:0 6px 24px rgba(0,0,0,.25);display:flex;z-index:5;touch-action:none;-webkit-user-select:none;user-select:none}
+#nav{position:fixed;left:0;right:0;bottom:var(--nav-gap);width:min(480px,calc(100% - 24px));margin:0 auto;padding:4px;gap:4px;background:color-mix(in srgb,var(--surface) 80%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border:1px solid var(--line);border-radius:var(--radius-full);box-shadow:0 6px 24px rgba(0,0,0,.25);display:flex;z-index:5;touch-action:none;-webkit-user-select:none;user-select:none}
 /* the current tab's highlight, one tab wide (TabBar.tsx): it slides to a tapped tab, and follows a finger dragging it (--x) */
 .navpill{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 4px) / 2 - 4px);border-radius:var(--radius-full);background:color-mix(in srgb,var(--accent) 16%,transparent);transform:translateX(var(--x,calc(var(--at) * (100% + 4px))));transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 #nav.dragging .navpill{transition:none}
 #nav[hidden]{display:none}
-#nav button{position:relative;flex:1;min-height:51px;background:none;border:0;border-radius:var(--radius-full);padding:2px 4px;color:var(--muted);font-size:var(--font-sm);font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#nav button{position:relative;flex:1;min-height:56px;background:none;border:0;border-radius:var(--radius-full);padding:6px 4px;color:var(--muted);font-size:var(--font-sm);font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 /* icons drawn in the app (the tabs, the settings gear), stroked in the button's color */
 #nav svg,.ibtn svg,.lbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ibtn svg.dots{fill:currentColor;stroke:none}
@@ -395,7 +395,7 @@ html:has(#rcover) :is(.rtrack,#totop){visibility:hidden}
 .dup-opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:44px;padding:10px;text-align:left;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:var(--radius-md);cursor:pointer}
 .dup-opt.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .dup-opt span{font-size:var(--font-sm);color:var(--muted);overflow-wrap:anywhere}
-#toast{position:fixed;left:50%;bottom:calc(71px + var(--nav-gap));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:var(--radius-full);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90%;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(78px + var(--nav-gap));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:var(--radius-full);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90%;text-align:center}
 #toast.on{opacity:1}
 @keyframes fade-in{from{opacity:0}}
 @keyframes fade-out{to{opacity:0}}
