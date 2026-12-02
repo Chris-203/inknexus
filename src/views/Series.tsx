@@ -85,7 +85,10 @@ export function Series({ x, info }: { x: SeriesT; info?: boolean }) {
           <h2>
             {x.title}{' '}
             <button className="ren" aria-label="Change name" onClick={() => setSheet('names')}>
-              ✎
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" />
+                <path d="m13.5 6.5 4 4" />
+              </svg>
             </button>
           </h2>
           <div className="sub">Last chapter read</div>

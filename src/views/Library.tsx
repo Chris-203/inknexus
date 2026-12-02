@@ -356,10 +356,10 @@ function SettingsSheet({ onClose, onWebtoon }: { onClose: () => void; onWebtoon:
     <Sheet label="Settings" sheet={sheet} drawer>
       <h2>Settings</h2>
       <ThemePicker />
-      <div className="pad">
+      <div className="group pad">
         <label className="opt">
-          <input type="checkbox" checked={updates} onChange={(e) => setShowsReadingUpdates(e.target.checked)} />
           Show reading updates, like "Chapter 5 marked read" and "Zoom 150%"
+          <input type="checkbox" role="switch" checked={updates} onChange={(e) => setShowsReadingUpdates(e.target.checked)} />
         </label>
       </div>
       <SyncSettings />
@@ -375,33 +375,35 @@ function BackupSettings({ close, onWebtoon }: { close: () => void; onWebtoon: ()
   const at = useLastBackup();
   return (
     <>
-      <p className="hint">Backup</p>
-      <p className="credit">Each browser keeps its own library. Export a backup file to keep your reading safe or move it to another phone.</p>
-      <p className="credit" aria-live="polite">
-        {backupStatus(state, at)}
-      </p>
-      <button className="btn" onClick={() => saveBackup(state)}>
-        Export backup
-      </button>
-      <button
-        className="btn ghost"
-        onClick={() => {
-          importBackup();
-          // The import's choices open in a sheet of their own.
-          close();
-        }}
-      >
-        Import backup
-      </button>
-      <button
-        className="btn ghost"
-        onClick={() => {
-          onWebtoon();
-          close();
-        }}
-      >
-        Import from Webtoon
-      </button>
+      <h3 className="ghead">Backup</h3>
+      <div className="group">
+        <p className="credit">Each browser keeps its own library. Export a backup file to keep your reading safe or move it to another phone.</p>
+        <p className="credit" aria-live="polite">
+          {backupStatus(state, at)}
+        </p>
+        <button className="btn" onClick={() => saveBackup(state)}>
+          Export backup
+        </button>
+        <button
+          className="btn ghost"
+          onClick={() => {
+            importBackup();
+            // The import's choices open in a sheet of their own.
+            close();
+          }}
+        >
+          Import backup
+        </button>
+        <button
+          className="btn ghost"
+          onClick={() => {
+            onWebtoon();
+            close();
+          }}
+        >
+          Import from Webtoon
+        </button>
+      </div>
     </>
   );
 }

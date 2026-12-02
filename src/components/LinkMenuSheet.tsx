@@ -44,17 +44,20 @@ export function LinkMenuSheet({ x, l, i, onMove, onClose }: { x: SeriesT; l: Lin
         If the in-app view is blank, shows a warning, or zooms the whole app when you pinch it (iPhone), turn on Open in the browser
         {ob ? `. After reading there, come back and tap +${l.tpl ? '' : ' or Update'}` : ''}.
       </p>
-      <label className="opt">
-        <input
-          type="checkbox"
-          checked={ob}
-          onChange={(e) => {
-            setOpensInBrowser(site, e.target.checked);
-            toast(e.target.checked ? `${site} will open in the browser` : `${site} will open in the app`);
-          }}
-        />
-        Open {site} in the browser instead of in the app
-      </label>
+      <div className="pad">
+        <label className="opt">
+          Open {site} in the browser instead of in the app
+          <input
+            type="checkbox"
+            role="switch"
+            checked={ob}
+            onChange={(e) => {
+              setOpensInBrowser(site, e.target.checked);
+              toast(e.target.checked ? `${site} will open in the browser` : `${site} will open in the app`);
+            }}
+          />
+        </label>
+      </div>
       <a className="btn ghost" href={l.url} target="_blank" rel="noopener noreferrer">
         Open in browser
       </a>

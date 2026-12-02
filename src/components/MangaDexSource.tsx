@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { ChapterRows } from './ChapterRows';
 import { DownloadSheet } from './DownloadSheet';
 import { useReadChapter } from './ReadButton';
+import { Skeleton } from './Skeleton';
 import { retryChapters, type ChaptersState } from '../lib/chapters';
 import { useDownloads } from '../lib/downloads';
 import { plural } from '../lib/format';
@@ -14,7 +15,7 @@ export function MangaDexSource({ x, chs, shown }: { x: SeriesT; chs: ChaptersSta
   const read = useReadChapter();
   const [picking, setPicking] = useState(false);
   let list: ReactNode;
-  if (!chs || chs.status === 'loading') list = <p className="hint">Loading chapters…</p>;
+  if (!chs || chs.status === 'loading') list = <Skeleton kind="chapters" label="Loading chapters…" />;
   else if (chs.status === 'error')
     list = (
       <>

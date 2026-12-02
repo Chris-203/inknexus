@@ -6,6 +6,7 @@ import { ChaptersSheet } from '../components/ChaptersSheet';
 import { PullNext } from '../components/PullNext';
 import { ReaderPages } from '../components/ReaderPages';
 import { ReaderTools } from '../components/ReaderTools';
+import { Skeleton } from '../components/Skeleton';
 import { TopBar } from '../components/TopBar';
 import { tapAction } from '../lib/autoScroll';
 import { useChapters } from '../lib/chapters';
@@ -135,7 +136,7 @@ export function Reader({ x, n }: { x: Series; n: number }) {
       if (saved) removeDownload(saved.c.id);
       if (n > (findSeries(x.id)?.last || 0)) {
         setLast(x.id, n);
-        toast(`Chapter ${fmt(n)} marked read`, true);
+        toast(`Chapter ${fmt(n)} marked read`, 'update');
       }
     };
     const later = () => {
@@ -203,7 +204,7 @@ export function Reader({ x, n }: { x: Series; n: number }) {
     const z = zoom.current?.zoomBy(d);
     // Zooming scrolls to keep the middle in place; that is not the reader scrolling on.
     base.current = scrollY;
-    if (z) toast(`Zoom ${Math.round(z * 100)}%`, true);
+    if (z) toast(`Zoom ${Math.round(z * 100)}%`, 'update');
   };
 
   let content: ReactNode;
@@ -211,7 +212,7 @@ export function Reader({ x, n }: { x: Series; n: number }) {
   else if (chs?.status === 'ready' && !readable)
     content = <p className="hint">Chapter {fmt(n)} can't be read here. Go back and pick another chapter or source.</p>;
   else if (pages?.state === 'error') content = <p className="hint">Could not load this chapter ({pages.error}). Try again, or switch to a different source.</p>;
-  else if (!readable || pages?.state !== 'done') content = <p className="hint">Loading pages…</p>;
+  else if (!readable || pages?.state !== 'done') content = <Skeleton kind="pages" label="Loading pages…" />;
   else {
     content = (
       <>
