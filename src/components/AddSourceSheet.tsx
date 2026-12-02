@@ -89,18 +89,19 @@ export function AddSourceSheet({ x, onClose }: { x: SeriesT; onClose: () => void
       {hidden.length > 0 && (
         <>
           <p className="hint">Hidden sources</p>
-          {hidden.map((q) => (
-            <button
-              key={q.k}
-              className="btn ghost"
-              onClick={() => {
-                setHidden(x.id, q.k, false);
-                sheet.close();
-              }}
-            >
-              Show {q.n}
-            </button>
-          ))}
+          <div className="rows">
+            {hidden.map((q) => (
+              <button
+                key={q.k}
+                onClick={() => {
+                  setHidden(x.id, q.k, false);
+                  sheet.close();
+                }}
+              >
+                Show {q.n}
+              </button>
+            ))}
+          </div>
           <p className="hint">Or add a new one</p>
         </>
       )}
@@ -114,12 +115,12 @@ export function AddSourceSheet({ x, onClose }: { x: SeriesT; onClose: () => void
         <input value={name} onChange={(e) => setName(e.target.value)} aria-label="Name to search for" placeholder={x.title} enterKeyHint="search" />
         <p className="hint">Not found? Webtoon often uses a different name from AniList and MangaDex. Try the original or an older one.</p>
       </form>
-      <button className={`btn${x.md ? ' ghost' : ''}`} onClick={() => find('md')}>
-        {x.md ? 'Change the MangaDex match' : 'Find it on MangaDex'}
-      </button>
-      <button className="btn ghost" onClick={() => find('al')}>
-        {x.al === null ? 'Find official links (AniList)' : 'Change the AniList match'}
-      </button>
+      <div className="rows">
+        <button className={x.md ? undefined : 'main'} onClick={() => find('md')}>
+          {x.md ? 'Change the MangaDex match' : 'Find it on MangaDex'}
+        </button>
+        <button onClick={() => find('al')}>{x.al === null ? 'Find official links (AniList)' : 'Change the AniList match'}</button>
+      </div>
       <div>
         {res?.state === 'busy' && <p className="hint">Searching…</p>}
         {res?.state === 'error' && (
