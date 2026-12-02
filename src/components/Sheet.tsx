@@ -7,7 +7,7 @@ export function useSheet(onClose: () => void) {
   return { closing, close: () => setClosing(true), onClose };
 }
 
-/** For a dialog: focus moves into `ref` when it opens and back to what opened it when it closes, and Escape calls `onClose`. */
+/** For a dialog: focus moves into `ref` when it opens and back to what opened it when it closes, and Escape calls `onClose` while focus is in it. */
 export function useDialogFocus(ref: RefObject<HTMLElement | null>, onClose: () => void) {
   const close = useRef(onClose);
   close.current = onClose;
@@ -15,7 +15,8 @@ export function useDialogFocus(ref: RefObject<HTMLElement | null>, onClose: () =
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
     ref.current?.focus();
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && close.current();
+    // Only the dialog with focus closes, so Escape on a sheet over the Settings drawer leaves the drawer open.
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && ref.current?.contains(document.activeElement) && close.current();
     addEventListener('keydown', k);
     return () => {
       removeEventListener('keydown', k);

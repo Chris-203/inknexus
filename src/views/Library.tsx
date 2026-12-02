@@ -10,6 +10,7 @@ import { Sheet, useDialogFocus, useSheet } from '../components/Sheet';
 import { SyncSettings } from '../components/SyncSettings';
 import { ThemePicker } from '../components/ThemePicker';
 import { WebtoonSheet } from '../components/WebtoonSheet';
+import { confirmStep } from '../lib/ask';
 import { backupStatus, saveBackup, useLastBackup } from '../lib/backup';
 import { loadChapters, prefetchChapters } from '../lib/chapters';
 import { keepCovers } from '../lib/covers';
@@ -94,8 +95,8 @@ export function Library() {
   });
 
   const toggle = (id: string) => setPicked((p) => p && (p.includes(id) ? p.filter((k) => k !== id) : [...p, id]));
-  const remove = (ids: string[]) => {
-    if (!confirm(`Remove ${ids.length} series from My Series?`)) return;
+  const remove = async (ids: string[]) => {
+    if (!(await confirmStep(`Remove ${ids.length} series from My Series?`, 'The chapter you were on in each is removed with it.', 'Remove'))) return;
     removeSeries(...ids);
     setPicked(null);
     toast(`Removed ${ids.length} series`);

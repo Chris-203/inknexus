@@ -120,6 +120,7 @@ header .btn,header .ibtn{align-self:center}
 .btn.ghost{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
 .btn.sm{padding:5px 10px;font-size:var(--font-sm)}
 .btn.danger{background:transparent;color:var(--danger);box-shadow:inset 0 0 0 1px currentColor}
+.btn.danger.fill{background:var(--danger);color:var(--bg);box-shadow:none}
 .btn:disabled{opacity:.5;cursor:default}
 .ibtn{background:var(--surface);color:var(--text);border:4px solid transparent;background-clip:padding-box;box-shadow:inset 0 0 0 1px var(--line);border-radius:calc(var(--radius-md) + 4px);min-width:44px;height:44px;padding:0 6px;font-size:var(--font-lg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;flex:none}
 /* a bare chevron, like a list row's disclosure arrow, still 44px to tap */

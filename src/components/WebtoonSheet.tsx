@@ -25,7 +25,7 @@ export function WebtoonSheet({ onClose }: { onClose: () => void }) {
       () => toast('Could not copy. Allow clipboard access for InkNexus, then tap Copy again', 'error'),
     );
 
-  const paste = async () => importWebtoon(await pastedText('Paste the list copied from webtoons.com'), toast);
+  const paste = async () => importWebtoon(await pastedText('Paste the list copied from webtoons.com', 'Webtoon list'), toast);
 
   return (
     <Sheet label="Import from Webtoon" sheet={sheet}>

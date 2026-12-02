@@ -1,3 +1,4 @@
+import { confirmStep } from '../lib/ask';
 import { removeAllDownloads, removeDownload, useDownloads } from '../lib/downloads';
 import { fileSize, fmt, plural } from '../lib/format';
 
@@ -29,7 +30,13 @@ export function OfflineChapters() {
           They are kept on this device only. On iPhone, add InkNexus to the Home Screen: Safari can clear a site's data after a week without a visit.
         </p>
         {saved.length > 0 && (
-          <button className="btn danger sm" disabled={!!saving} onClick={() => confirm('Remove all offline chapters?') && removeAllDownloads()}>
+          <button
+            className="btn danger sm"
+            disabled={!!saving}
+            onClick={async () =>
+              (await confirmStep('Remove all offline chapters?', 'Their pages are deleted from this device.', 'Remove all')) && removeAllDownloads()
+            }
+          >
             Remove all
           </button>
         )}
