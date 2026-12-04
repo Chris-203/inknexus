@@ -1,6 +1,6 @@
-import { previewLength, previewSeries } from './preview';
+import { previewChapter, previewLength, previewSeries } from './preview';
 import { findSeries, fromResult, getState, replaceState } from './store';
-import type { SearchResult } from './types';
+import type { Chapter, SearchResult } from './types';
 
 const md: SearchResult = { src: 'md', ref: 'abc', title: 'Tower', desc: '', cover: 'c.jpg', al: 7, links: [{ label: 'Site', url: 'https://example.com' }] };
 
@@ -13,6 +13,31 @@ describe('previewLength', () => {
   });
   it('shows a one-page chapter whole', () => {
     expect(previewLength(1)).toBe(1);
+  });
+});
+
+describe('previewChapter', () => {
+  const ch = (num: number, ext = ''): Chapter => ({ id: `c${num}`, num, title: '', ext, grp: '' });
+  it('previews chapter 1', () => {
+    expect(previewChapter([ch(1), ch(2)])?.num).toBe(1);
+  });
+  it('previews a chapter 0, such as a prologue', () => {
+    expect(previewChapter([ch(0), ch(1)])?.num).toBe(0);
+  });
+  it('previews a chapter between 0 and 1', () => {
+    expect(previewChapter([ch(0.5), ch(1)])?.num).toBe(0.5);
+  });
+  it('has no preview when the list starts later', () => {
+    expect(previewChapter([ch(50), ch(51)])).toBeUndefined();
+  });
+  it('has no preview with no chapters', () => {
+    expect(previewChapter([])).toBeUndefined();
+  });
+  it('skips a first chapter on an official site for one readable here', () => {
+    expect(previewChapter([ch(0, 'https://example.com/0'), ch(1)])?.num).toBe(1);
+  });
+  it('has no preview when the first chapter readable here is later', () => {
+    expect(previewChapter([ch(1, 'https://example.com/1'), ch(2)])).toBeUndefined();
   });
 });
 

@@ -203,7 +203,6 @@ details.info .pad p{margin:0}
 .dtl{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:0 16px 16px}
 .dtl h2{font-size:var(--font-xl);line-height:1.1}
 .dtl .btn{margin-top:8px}
-.dacts{display:flex;flex-wrap:wrap;gap:8px}
 .trailer{align-self:stretch;margin-top:8px}
 .trailer h3{font-size:var(--font-base);margin:0}
 .trailer .sub{margin:2px 0 0}
@@ -396,6 +395,9 @@ html.touching:has(.pullnext){overscroll-behavior-y:none}
 .endbar:has(+ .pullnext){padding-bottom:0}
 .pullnext{padding:8px 16px calc(32px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--muted);font-size:var(--font-sm)}
 #strip.pulling{transition:none}
+/* a Browse result's Preview tab rises with a pull like the reader's pages */
+.pvstrip{transition:transform .2s ease-out}
+.pvstrip.pulling{transition:none}
 .pullnext svg{width:36px;height:36px;fill:none;stroke:var(--line);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .pullnext .ring{stroke:var(--accent);stroke-dasharray:1;transform:rotate(-90deg);transform-origin:center}
 .pullnext path{stroke:var(--text);stroke-width:2.5}
@@ -464,4 +466,4 @@ html:has(#rcover) :is(.rtrack,#totop){visibility:hidden}
 @keyframes slide-out{to{transform:translateX(100%)}}
 @keyframes shimmer{from{background-position:100% 0}to{background-position:0 0}}
 /* sheets still run a near-instant animation so closing finishes */
-@media (prefers-reduced-motion:reduce){.chcredit.long span{flex:initial;min-width:0;margin:0 10px;padding:0;animation:none}.chcredit [aria-hidden]{display:none}#toast,.rbar,#unzoom,#strip,.navpill,details.info summary::before,.opt input,.opt input::before{transition:none}#showbar,.sk i,#pages img{animation:none}#modal.on,#modal.on .sheet,#modal.closing,#modal.closing .sheet,#rcover.out,#hold,.held .card,.hmenu,body{animation-duration:1ms}}
+@media (prefers-reduced-motion:reduce){.chcredit.long span{flex:initial;min-width:0;margin:0 10px;padding:0;animation:none}.chcredit [aria-hidden]{display:none}#toast,.rbar,#unzoom,#strip,.pvstrip,.navpill,details.info summary::before,.opt input,.opt input::before{transition:none}#showbar,.sk i,#pages img{animation:none}#modal.on,#modal.on .sheet,#modal.closing,#modal.closing .sheet,#rcover.out,#hold,.held .card,.hmenu,body{animation-duration:1ms}}

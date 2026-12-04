@@ -3,6 +3,7 @@ import { useApp } from '../context';
 import { AutoScrollBar } from '../components/AutoScrollBar';
 import { ChapterCredit } from '../components/ChapterCredit';
 import { ChaptersSheet } from '../components/ChaptersSheet';
+import { PreviewEnd } from '../components/PreviewEnd';
 import { PullNext } from '../components/PullNext';
 import { ReaderPages } from '../components/ReaderPages';
 import { ReaderTools } from '../components/ReaderTools';
@@ -14,12 +15,12 @@ import { removeDownload, savedChapter } from '../lib/downloads';
 import { fmt } from '../lib/format';
 import { usePageLoads } from '../lib/pageLoads';
 import { nextChapter, preloadChapter } from '../lib/preload';
-import { previewLength } from '../lib/preview';
+import { previewLength, useKeepReading } from '../lib/preview';
 import { readProgress } from '../lib/progress';
 import { usePullNext } from '../lib/pullNext';
 import { useScrollModes } from '../lib/scrollModes';
 import { getSpot, setSpot, spotAt, type Spot } from '../lib/spots';
-import { addSeries, findSeries, fromResult, removeSeries, setLast } from '../lib/store';
+import { findSeries, setLast } from '../lib/store';
 import type { SearchResult, Series } from '../lib/types';
 import { useLoad } from '../lib/useLoad';
 import { zoomable } from '../lib/zoom';
@@ -199,18 +200,8 @@ export function Reader({ x, n, preview }: { x: Series; n: number; preview?: Sear
 
   // Keeping reading after a preview adds the series to My Series and shows the rest of the chapter where it is.
   // Undo takes it out again and goes back to the preview.
-  const keepReading = () => {
-    if (!preview) return;
-    const added = addSeries(fromResult(preview));
-    navigate({ name: 'reader', id: added.id, n }, true);
-    toast('Added to My Series', undefined, {
-      label: 'Undo',
-      run: () => {
-        navigate({ name: 'preview', o: preview, n }, true);
-        removeSeries(added.id);
-      },
-    });
-  };
+  const keep = useKeepReading();
+  const keepReading = () => preview && keep(preview, (id) => ({ name: 'reader', id, n }), { name: 'preview', o: preview, n });
 
   // Pulling up at the end of the chapter opens the next one, or after a preview keeps reading, with the ring that ends
   // the pages filling. Only once the last page has shown or failed, so a loading chapter never skips ahead.
@@ -250,13 +241,7 @@ export function Reader({ x, n, preview }: { x: Series; n: number; preview?: Sear
           onError={onImgError}
         />
         {preview ? (
-          // Pulling up keeps reading too; the button is for a mouse, or for anyone who does not pull.
-          <div className="endbar preview acts">
-            <p>Liking it? Keep reading to add it to My Series.</p>
-            <button className="btn" onClick={keepReading}>
-              Keep reading
-            </button>
-          </div>
+          <PreviewEnd onKeep={keepReading} />
         ) : (
           <div className="endbar">
             {/* A chapter readable here opens by pulling up at the end; only one on an official site keeps a button. */}
