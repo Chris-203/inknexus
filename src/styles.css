@@ -281,6 +281,12 @@ svg.saved{width:18px;height:18px;margin-left:6px;vertical-align:-3px;fill:none;s
 .group{margin:0 12px 8px;padding:6px 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg)}
 .pad{padding:8px 16px;display:flex;flex-direction:column;gap:10px}
 .pad.end{margin-top:20px}
+/* a screen's main actions as pills sized to their labels, side by side */
+.pad.acts{flex-direction:row;flex-wrap:wrap;align-items:center}
+.acts .btn{border-radius:var(--radius-full);padding:7px 20px}
+.pad .group{margin:0}
+.group.rows{padding:0;overflow:hidden}
+.group.rows>:first-child{border-top:0}
 .rbar{position:sticky;top:0;z-index:4;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);display:flex;align-items:center;gap:8px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px));margin-top:calc(-1 * env(safe-area-inset-top,0px));border-bottom:1px solid var(--line);transform-origin:0 0;transition:transform .2s,visibility .2s,opacity .2s}
 .rbar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* reader: scrolling down hides the bar and only a tap on the pages shows it again; a tap also hides it */

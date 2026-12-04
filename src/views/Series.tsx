@@ -113,7 +113,7 @@ export function Series({ x, info }: { x: SeriesT; info?: boolean }) {
         </div>
       </div>
       {next && (
-        <div className="pad">
+        <div className="pad acts">
           <ReadButton x={x} c={next} className="btn">
             {shown || next.num === left ? 'Continue' : 'Start'} with ch. {fmt(next.num)}
           </ReadButton>
@@ -138,17 +138,17 @@ export function Series({ x, info }: { x: SeriesT; info?: boolean }) {
       <MoreLikeThis x={like} />
       {body}
       <div className="pad end">
-        <button className="btn ghost" onClick={() => setSheet('merge')}>
-          Merge into another series
-        </button>
-        <button
-          className="btn danger sm"
-          onClick={async () => {
-            if (await confirmStep('Remove this series from My Series?', 'The chapter you were on is removed with it.', 'Remove')) removeSeries(x.id);
-          }}
-        >
-          Remove from My Series
-        </button>
+        <div className="group rows">
+          <button onClick={() => setSheet('merge')}>Merge into another series</button>
+          <button
+            className="danger"
+            onClick={async () => {
+              if (await confirmStep('Remove this series from My Series?', 'The chapter you were on is removed with it.', 'Remove')) removeSeries(x.id);
+            }}
+          >
+            Remove from My Series
+          </button>
+        </div>
       </div>
       {sheet === 'addsrc' && <AddSourceSheet x={x} onClose={() => setSheet(null)} />}
       {sheet === 'names' && <NamesSheet x={x} onClose={() => setSheet(null)} />}
