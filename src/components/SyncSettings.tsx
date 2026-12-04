@@ -43,10 +43,13 @@ export function SyncSettings() {
         <h3 className="ghead">Sync</h3>
         <div className="group">
           <p className="credit">Keep My Series the same on your phone and computer. Turn sync on here, then enter its code on the other device.</p>
-          <button className="btn" onClick={startSync}>
-            Turn on sync
-          </button>
-          {entering ? (
+          <div className="rows">
+            <button className="main" onClick={startSync}>
+              Turn on sync
+            </button>
+            {!entering && <button onClick={() => setEntering(true)}>Use a sync code</button>}
+          </div>
+          {entering && (
             <form className="stack" onSubmit={join}>
               <input
                 value={text}
@@ -69,10 +72,6 @@ export function SyncSettings() {
                 {checking ? 'Checking…' : 'Sync with this code'}
               </button>
             </form>
-          ) : (
-            <button className="btn ghost" onClick={() => setEntering(true)}>
-              Use a sync code
-            </button>
           )}
         </div>
       </>
@@ -90,28 +89,31 @@ export function SyncSettings() {
           Enter this code on your other devices. A copy of your library is kept online under it, and anyone with the code can read and change it, so keep it to
           yourself.
         </p>
-        <button className="btn" onClick={copy}>
-          Copy code
-        </button>
-        <button className="btn ghost" disabled={sync.busy} onClick={syncNow}>
-          {sync.busy ? 'Syncing…' : 'Sync now'}
-        </button>
-        <button
-          className="btn ghost"
-          onClick={async () =>
-            (await confirmStep('Change the sync code?', 'Your other devices stop syncing until you enter the new code on them.', 'Change code')) && startSync()
-          }
-        >
-          New code
-        </button>
-        <button
-          className="btn danger"
-          onClick={async () =>
-            (await confirmStep('Turn off sync on this device?', 'Your library stays here, and your other devices keep syncing.', 'Turn off sync')) && stopSync()
-          }
-        >
-          Turn off sync
-        </button>
+        <div className="rows">
+          <button className="main" onClick={copy}>
+            Copy code
+          </button>
+          <button disabled={sync.busy} onClick={syncNow}>
+            {sync.busy ? 'Syncing…' : 'Sync now'}
+          </button>
+          <button
+            onClick={async () =>
+              (await confirmStep('Change the sync code?', 'Your other devices stop syncing until you enter the new code on them.', 'Change code')) &&
+              startSync()
+            }
+          >
+            New code
+          </button>
+          <button
+            className="danger"
+            onClick={async () =>
+              (await confirmStep('Turn off sync on this device?', 'Your library stays here, and your other devices keep syncing.', 'Turn off sync')) &&
+              stopSync()
+            }
+          >
+            Turn off sync
+          </button>
+        </div>
       </div>
     </>
   );
