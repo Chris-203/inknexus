@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties } from 'react';
-import { AppContext, type AppApi, type SearchState, type Toast, type View } from './context';
+import { AppContext, type AppApi, type SearchState, type Toast, type ToastAction, type View } from './context';
 import { AskSheet } from './components/AskSheet';
 import { ImportSheet } from './components/ImportSheet';
 import { TabBar } from './components/TabBar';
@@ -8,6 +8,7 @@ import { movedTo } from './lib/deviceSync';
 import { chaptersDiffer, mergeImport, planImport, type Duplicate } from './lib/importBackup';
 import { showsReadingUpdates } from './lib/readingUpdates';
 import { preloadBrowse } from './lib/searchResults';
+import { previewSeries } from './lib/preview';
 import { parseBackup } from './lib/storage';
 import { findSeries, getState, replaceState, useStore } from './lib/store';
 import { catchSwipes } from './lib/swipe';
@@ -23,7 +24,7 @@ import { Frame } from './views/Frame';
 
 // Views live in browser history as { v, back, from }, so the phone's back gesture moves through the app.
 // `back` says there is an in-app view behind this one, and `from` names the view it was opened from.
-const NAMES = ['library', 'search', 'details', 'series', 'reader', 'frame'];
+const NAMES = ['library', 'search', 'details', 'series', 'reader', 'preview', 'frame'];
 
 function viewOf(st: unknown): View | null {
   const v = (st as { v?: View } | null)?.v;
@@ -51,13 +52,15 @@ function seriesFor(view: View): SeriesT | undefined {
 export function App() {
   const [view, setView] = useState<View>(() => viewOf(history.state) || { name: 'library' });
   const [search, setSearch] = useState<SearchState>({ q: '', res: null, tag: null, sort: 'follows', filter: {} });
-  const [message, setMessage] = useState({ text: '', on: false, error: false });
+  const [message, setMessage] = useState<{ text: string; on: boolean; error: boolean; action?: ToastAction }>({ text: '', on: false, error: false });
   const [importing, setImporting] = useState<ReturnType<typeof planImport> | null>(null);
   const asking = useAsk();
   const toastTimer = useRef(0);
   const fileRef = useRef<HTMLInputElement>(null);
   useStore(); // re-render when the library changes
-  const x = seriesFor(view);
+  // A preview reads a Browse result that is not in My Series, so its series is made up from the result.
+  const preview = useMemo(() => (view.name === 'preview' ? previewSeries(view.o) : undefined), [view]);
+  const x = preview ?? seriesFor(view);
   const gone = 'id' in view && !x;
 
   useEffect(() => {
@@ -82,12 +85,18 @@ export function App() {
   // Only on opening the app, so the Search tab opens on its results.
   useEffect(() => preloadBrowse(search.tag, search.sort), []);
 
+  // Keyed by MangaDex id, so keeping reading after a preview, or Undo, changes the series without reloading the pages.
+  const readerKey = x && (view.name === 'reader' || view.name === 'preview') ? `${x.md}:${view.n}` : null;
+  const lastReader = useRef<string | null>(null);
   // Braces matter: newer Chrome returns a Promise from scrollTo, and React would call it as the cleanup.
   useLayoutEffect(() => {
-    window.scrollTo(0, 0);
+    // The same reader staying open, after a preview, stays where it is.
+    const same = readerKey !== null && readerKey === lastReader.current;
+    lastReader.current = readerKey;
+    if (!same) window.scrollTo(0, 0);
   }, [view]);
 
-  const full = view.name === 'reader' || view.name === 'frame';
+  const full = view.name === 'reader' || view.name === 'preview' || view.name === 'frame';
   // A series' page and a Browse result cover the bottom bar, like a page opened from a list in a native app.
   const info = view.name === 'series' || view.name === 'details';
   useEffect(() => void document.body.classList.toggle('nonav', full), [full]);
@@ -116,11 +125,13 @@ export function App() {
     [navigate],
   );
 
-  const toast: Toast = useCallback((text, kind) => {
+  const hideToast = () => setMessage((m) => ({ ...m, on: false }));
+  const toast: Toast = useCallback((text, kind, action) => {
     if (kind === 'update' && !showsReadingUpdates()) return;
-    setMessage({ text, on: true, error: kind === 'error' });
+    setMessage({ text, on: true, error: kind === 'error', action });
     clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setMessage((m) => ({ ...m, on: false })), 3200);
+    // A message with a button stays longer, to give time to reach it.
+    toastTimer.current = window.setTimeout(hideToast, action ? 5000 : 3200);
   }, []);
   useWebtoonDrop(toast);
 
@@ -183,12 +194,25 @@ export function App() {
         )}
         {view.name === 'details' && <Details key={`${view.o.src}:${view.o.ref}`} o={view.o} />}
         {x && view.name === 'series' && <Series key={x.id} x={x} info={view.info} />}
-        {x && view.name === 'reader' && <Reader key={`${x.id}:${view.n}`} x={x} n={view.n} />}
+        {readerKey && x && (view.name === 'reader' || view.name === 'preview') && (
+          <Reader key={readerKey} x={x} n={view.n} preview={view.name === 'preview' ? view.o : undefined} />
+        )}
         {x && view.name === 'frame' && <Frame key={`${x.id}:${view.i}:${view.url}`} x={x} view={view} />}
       </div>
       <TabBar tab={tab} hidden={full || info} go={(t) => view.name !== t && navigate({ name: t })} />
       <div id="toast" role="status" className={`${message.on ? 'on' : ''}${message.error ? ' error' : ''}`}>
         {message.text}
+        {message.action && (
+          <button
+            tabIndex={message.on ? undefined : -1}
+            onClick={() => {
+              message.action!.run();
+              hideToast();
+            }}
+          >
+            {message.action.label}
+          </button>
+        )}
       </div>
       <input ref={fileRef} type="file" accept="application/json" hidden onChange={onImport} />
       {importing && (

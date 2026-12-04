@@ -203,6 +203,7 @@ details.info .pad p{margin:0}
 .dtl{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:0 16px 16px}
 .dtl h2{font-size:var(--font-xl);line-height:1.1}
 .dtl .btn{margin-top:8px}
+.dacts{display:flex;flex-wrap:wrap;gap:8px}
 .trailer{align-self:stretch;margin-top:8px}
 .trailer h3{font-size:var(--font-base);margin:0}
 .trailer .sub{margin:2px 0 0}
@@ -385,6 +386,10 @@ p.pgmsg{max-height:240px}
 /* room below for the back-to-top button */
 .endbar{display:flex;gap:10px;padding:20px 16px 76px}
 .endbar .btn{flex:1}
+/* the end of a preview: what keeping reading does, over a compact Keep reading */
+.endbar.preview{flex-direction:column;align-items:center;text-align:center;color:var(--muted)}
+.endbar.preview p{margin:0}
+.endbar.preview .btn{flex:none}
 /* pull up at the end of a chapter for the next one (Reader.tsx): this bar ends the pages, with an arrow over its text, and rises with them while its ring fills. The page itself does not bounce there while a finger is down, so the pull is all the pages show */
 html.touching:has(.pullnext){overscroll-behavior-y:none}
 #strip{transition:transform .2s ease-out}
@@ -446,6 +451,10 @@ html:has(#rcover) :is(.rtrack,#totop){visibility:hidden}
 #toast.error{display:flex;align-items:center;gap:10px;text-align:left;border-color:color-mix(in srgb,var(--danger) 70%,var(--line));background:color-mix(in srgb,color-mix(in srgb,var(--danger) 10%,var(--surface)) 92%,transparent)}
 #toast.error::before{content:'!';flex:none;width:20px;height:20px;border-radius:var(--radius-full);background:var(--danger);color:var(--surface);font:700 var(--font-sm)/20px system-ui,sans-serif;text-align:center}
 #toast.on{opacity:1}
+/* a toast's button, such as Undo, in the accent color after its text, with a full-size touch target */
+#toast:has(button){display:flex;align-items:center;gap:4px;padding-right:6px;text-align:left}
+#toast button{min-height:44px;margin:-10px 0;padding:0 10px;background:none;border:0;color:var(--accent);font:inherit;cursor:pointer}
+#toast.on button{pointer-events:auto}
 @keyframes fade-in{from{opacity:0}}
 @keyframes fade-out{to{opacity:0}}
 @keyframes lift{from{transform:none}}

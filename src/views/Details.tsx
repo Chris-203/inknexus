@@ -10,15 +10,18 @@ import { Trailer } from '../components/Trailer';
 import { imageSrc } from '../lib/api';
 import { retryChapters, useChapters } from '../lib/chapters';
 import { loadDetails, savedDetails } from '../lib/details';
-import { norm } from '../lib/format';
+import { fmt, norm } from '../lib/format';
 import { useRanking } from '../lib/ranking';
-import { addSeries, updateSeries, useStore } from '../lib/store';
+import { addSeries, fromResult, updateSeries, useStore } from '../lib/store';
 import { useSwipe } from '../lib/swipe';
 import type { Chapter, SearchResult } from '../lib/types';
 import { useLoad } from '../lib/useLoad';
 import * as mangadex from '../sources/mangadex';
 
-/** A Browse result before it is added, laid out like a series page on Webtoon: a big cover, the synopsis, tags and facts, Add to My Series and, on MangaDex, its chapters. */
+/**
+ * A Browse result before it is added, laid out like a series page on Webtoon: a big cover, the synopsis, tags and facts,
+ * Add to My Series and, on MangaDex, its chapters. Reading a chapter before adding opens a preview of its first half.
+ */
 export function Details({ o }: { o: SearchResult }) {
   const { navigate, goBack, toast } = useApp();
   const { lib } = useStore();
@@ -42,13 +45,7 @@ export function Details({ o }: { o: SearchResult }) {
 
   const add = async () => {
     setAdding(true);
-    const n = addSeries({
-      title: o.title,
-      cover: o.cover,
-      md: o.src === 'md' ? String(o.ref) : null,
-      al: o.src === 'al' ? o.ref : (o.al ?? null),
-      links: o.links || [],
-    });
+    const n = addSeries(fromResult(o));
     if (al && rank?.state === 'done') updateSeries(n.id, () => ({ info: { ...rank.value, al, at: Date.now() } }));
     let msg = 'Added to My Series';
     if (o.src === 'al') {
@@ -71,8 +68,13 @@ export function Details({ o }: { o: SearchResult }) {
 
   const chs = useChapters(o.src === 'md' ? String(o.ref) : null);
   const read = useReadChapter();
-  // Reading a chapter adds the series first, so the reader has a series to keep progress in.
-  const readChapter = async (c: Chapter) => read((ex ?? (await add())).id, c);
+  // A chapter on MangaDex opens as a preview until the series is in My Series; keeping reading there adds it.
+  // One on an official site adds the series first, so My Series knows where it was left.
+  const readChapter = async (c: Chapter) => {
+    if (!ex && !c.ext) return navigate({ name: 'preview', o, n: c.num });
+    read((ex ?? (await add())).id, c);
+  };
+  const first = !ex && chs?.status === 'ready' ? chs.list.chapters.find((c) => !c.ext) : undefined;
 
   let chapters: ReactNode = null;
   if (chs?.status === 'loading') chapters = <Skeleton kind="chapters" label="Loading chapters…" />;
@@ -112,9 +114,16 @@ export function Details({ o }: { o: SearchResult }) {
             Open in My Series
           </button>
         ) : (
-          <button className="btn" disabled={adding} onClick={() => void add()}>
-            Add to My Series
-          </button>
+          <div className="dacts">
+            {first && (
+              <button className="btn" onClick={() => void readChapter(first)}>
+                Read Ch. {fmt(first.num)}
+              </button>
+            )}
+            <button className={first ? 'btn ghost' : 'btn'} disabled={adding} onClick={() => void add()}>
+              Add to My Series
+            </button>
+          </div>
         )}
         <Trailer al={al} />
       </div>

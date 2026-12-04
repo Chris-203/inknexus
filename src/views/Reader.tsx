@@ -14,12 +14,13 @@ import { removeDownload, savedChapter } from '../lib/downloads';
 import { fmt } from '../lib/format';
 import { usePageLoads } from '../lib/pageLoads';
 import { nextChapter, preloadChapter } from '../lib/preload';
+import { previewLength } from '../lib/preview';
 import { readProgress } from '../lib/progress';
 import { usePullNext } from '../lib/pullNext';
 import { useScrollModes } from '../lib/scrollModes';
 import { getSpot, setSpot, spotAt, type Spot } from '../lib/spots';
-import { findSeries, setLast } from '../lib/store';
-import type { Series } from '../lib/types';
+import { addSeries, findSeries, fromResult, removeSeries, setLast } from '../lib/store';
+import type { SearchResult, Series } from '../lib/types';
 import { useLoad } from '../lib/useLoad';
 import { zoomable } from '../lib/zoom';
 import * as mangadex from '../sources/mangadex';
@@ -27,8 +28,11 @@ import * as mangadex from '../sources/mangadex';
 /** How long the loading screen stays at least, in ms, from when the chapter opens. */
 const COVER_MIN = 1000;
 
-/** The built-in reader for chapter `n`, MangaDex chapters only. It remounts for each chapter. */
-export function Reader({ x, n }: { x: Series; n: number }) {
+/**
+ * The built-in reader for chapter `n`, MangaDex chapters only. It remounts for each chapter. With `preview`, a Browse
+ * result not in My Series yet, it shows the first half of the chapter, and keeping reading adds the series.
+ */
+export function Reader({ x, n, preview }: { x: Series; n: number; preview?: SearchResult }) {
   const { navigate, goBack, toast } = useApp();
   const chs = useChapters(x.md);
   const list = chs?.status === 'ready' ? chs.list.chapters : [];
@@ -38,6 +42,7 @@ export function Reader({ x, n }: { x: Series; n: number }) {
   const readable = c && !c.ext ? c : undefined;
   const pages = useLoad(readable?.id ?? null, () => (saved ? Promise.resolve(saved.pages) : mangadex.pages(readable!.id)));
   const done = pages?.state === 'done';
+  const shownPages = !done ? [] : preview ? pages.value.slice(0, previewLength(pages.value.length)) : pages.value;
   const wrap = useRef<HTMLDivElement>(null);
   const pagesRef = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
@@ -57,7 +62,7 @@ export function Reader({ x, n }: { x: Series; n: number }) {
   // Scrolling up leaves it hidden; a tap brings it back.
   const base = useRef(0);
   // Where this chapter was left, to open it there again once the pages down to that spot have loaded.
-  const [resume, setResume] = useState(() => getSpot(x.id, n));
+  const [resume, setResume] = useState(() => (preview ? null : getSpot(x.id, n)));
   const fromTop = useRef(!resume).current;
   // Where the reader is now, saved on leaving; null at the end of the chapter, so it opens at the top again.
   // Undefined until the pages are measured, so leaving while they load keeps the saved spot.
@@ -65,6 +70,7 @@ export function Reader({ x, n }: { x: Series; n: number }) {
   const finished = useRef(false);
 
   useEffect(() => {
+    if (preview) return;
     const save = () => spot.current !== undefined && setSpot(x.id, n, spot.current);
     const hide = () => document.visibilityState === 'hidden' && save();
     document.addEventListener('visibilitychange', hide);
@@ -72,14 +78,14 @@ export function Reader({ x, n }: { x: Series; n: number }) {
       document.removeEventListener('visibilitychange', hide);
       save();
     };
-  }, [x.id, n]);
+  }, [x.id, n, preview]);
 
   // Opening a chapter where it was left: the pages above that spot load first, so it lands on the same picture.
   useLayoutEffect(() => {
     if (!resume || !done) return;
     const el = pagesRef.current?.children[resume.i];
     if (!el) return setResume(null);
-    if (pages.value.some((_, i) => i <= resume.i && !shown[i])) return;
+    if (shownPages.some((_, i) => i <= resume.i && !shown[i])) return;
     const b = el.getBoundingClientRect();
     scrollBy(0, b.top + resume.f * b.height);
     base.current = scrollY;
@@ -119,18 +125,19 @@ export function Reader({ x, n }: { x: Series; n: number }) {
   // made scrolling stutter on iPhone.
   useEffect(() => {
     if (!done || resume) return;
-    const loading = pages.value.findIndex((_, i) => !shown[i]);
+    const loading = shownPages.findIndex((_, i) => !shown[i]);
     let raf = 0;
     const update = () => {
       raf = 0;
       const boxes = [...(pagesRef.current?.children ?? [])].map((e) => e.getBoundingClientRect());
       // The pages are already gone when the reader closes; there is nothing to measure then.
       if (!boxes.length) return;
-      const p = readProgress(boxes, innerHeight, loading < 0 ? boxes.length : loading);
+      // A preview's track runs to half way, where its pages end.
+      const p = (readProgress(boxes, innerHeight, loading < 0 ? boxes.length : loading) * shownPages.length) / pages.value.length;
       track.current?.style.setProperty('transform', `scaleX(${p})`);
       track.current?.setAttribute('aria-valuenow', String(Math.round(p * 100)));
       spot.current = p < 1 ? spotAt(boxes) : null;
-      if (p < 1 || finished.current) return;
+      if (p < 1 || finished.current || preview) return;
       finished.current = true;
       // Saved chapters are for reading ahead; once read, the room goes to the next ones.
       if (saved) removeDownload(saved.c.id);
@@ -150,7 +157,7 @@ export function Reader({ x, n }: { x: Series; n: number }) {
       removeEventListener('scroll', later);
       removeEventListener('resize', later);
     };
-  }, [done, shown, resume, x.id, n, toast]);
+  }, [done, shown, resume, x.id, n, toast, shownPages.length, preview]);
 
   // A chapter opened at its top stays there until the loading screen lifts. After App's scrollTo(0, 0), iPhone Safari
   // can put back where the previous chapter's pull or flick left the page, part way down this chapter, where the
@@ -170,7 +177,7 @@ export function Reader({ x, n }: { x: Series; n: number }) {
   const failed = (chs?.status === 'error' && !readable) || pages?.state === 'error' || (chs?.status === 'ready' && !readable);
   useLayoutEffect(() => {
     if (cover !== 'on' || (resume && !failed)) return;
-    const waiting = done ? pages.value.findIndex((_, i) => !shown[i]) : 0;
+    const waiting = done ? shownPages.findIndex((_, i) => !shown[i]) : 0;
     const el = pagesRef.current?.children[waiting];
     const ready = failed || waiting < 0 || (!!el && el.getBoundingClientRect().top >= innerHeight);
     if (!ready) return;
@@ -182,24 +189,40 @@ export function Reader({ x, n }: { x: Series; n: number }) {
   const prev = [...list].reverse().find((k) => k.num < n);
   const next = nextChapter(list, n);
   // Not every page: one that failed, or one scrolled past too fast to load, would keep the end from ever counting.
-  const lastShown = done && !!shown[pages.value.length - 1];
+  const lastShown = done && !!shown[shownPages.length - 1];
 
   // Once the last page has shown or failed, load the next chapter ahead so it opens at once. Never marks anything read.
+  // Not after a preview, which goes on with this chapter.
   useEffect(() => {
-    if (lastShown && next && !savedChapter(x.id, next.num)) return preloadChapter(next);
-  }, [lastShown, next?.id]);
+    if (lastShown && !preview && next && !savedChapter(x.id, next.num)) return preloadChapter(next);
+  }, [lastShown, next?.id, preview]);
 
-  // Pulling up at the end of the chapter opens the next one, with the ring that ends the pages filling.
-  // Only once the last page has shown or failed, so a loading chapter never skips ahead.
-  const pullsOn = lastShown && next && !next.ext ? next.num : undefined;
-  const pulled = usePullNext(x.id, pullsOn);
+  // Keeping reading after a preview adds the series to My Series and shows the rest of the chapter where it is.
+  // Undo takes it out again and goes back to the preview.
+  const keepReading = () => {
+    if (!preview) return;
+    const added = addSeries(fromResult(preview));
+    navigate({ name: 'reader', id: added.id, n }, true);
+    toast('Added to My Series', undefined, {
+      label: 'Undo',
+      run: () => {
+        navigate({ name: 'preview', o: preview, n }, true);
+        removeSeries(added.id);
+      },
+    });
+  };
 
-  const toSeries = () => goBack({ name: 'series', id: x.id });
+  // Pulling up at the end of the chapter opens the next one, or after a preview keeps reading, with the ring that ends
+  // the pages filling. Only once the last page has shown or failed, so a loading chapter never skips ahead.
+  const pullTo = !lastShown ? undefined : preview ? keepReading : next && !next.ext ? () => toChapter(next.num) : undefined;
+  const pulled = usePullNext(pullTo);
+
+  const toSeries = () => goBack(preview ? { name: 'details', o: preview } : { name: 'series', id: x.id });
   const backToTop = () => {
     setBar(true);
     scrollTo({ top: 0, behavior: scrollMotion() });
   };
-  const toChapter = (to: number) => navigate({ name: 'reader', id: x.id, n: to }, true);
+  const toChapter = (to: number) => navigate(preview ? { name: 'preview', o: preview, n: to } : { name: 'reader', id: x.id, n: to }, true);
   const zoomBy = (d: number) => {
     const z = zoom.current?.zoomBy(d);
     // Zooming scrolls to keep the middle in place; that is not the reader scrolling on.
@@ -218,7 +241,7 @@ export function Reader({ x, n }: { x: Series; n: number }) {
       <>
         <ReaderPages
           c={readable}
-          pages={pages.value}
+          pages={shownPages}
           shown={shown}
           eagerTo={resume ? resume.i : -1}
           wrapRef={wrap}
@@ -226,19 +249,29 @@ export function Reader({ x, n }: { x: Series; n: number }) {
           onLoad={onImgLoad}
           onError={onImgError}
         />
-        <div className="endbar">
-          {/* A chapter readable here opens by pulling up at the end; only one on an official site keeps a button. */}
-          {next?.ext && (
-            <button className="btn" onClick={() => toChapter(next.num)}>
-              Ch. {fmt(next.num)} ›
+        {preview ? (
+          // Pulling up keeps reading too; the button is for a mouse, or for anyone who does not pull.
+          <div className="endbar preview acts">
+            <p>Liking it? Keep reading to add it to My Series.</p>
+            <button className="btn" onClick={keepReading}>
+              Keep reading
             </button>
-          )}
-          {!next && (
-            <button className="btn" onClick={toSeries}>
-              Back to series
-            </button>
-          )}
-        </div>
+          </div>
+        ) : (
+          <div className="endbar">
+            {/* A chapter readable here opens by pulling up at the end; only one on an official site keeps a button. */}
+            {next?.ext && (
+              <button className="btn" onClick={() => toChapter(next.num)}>
+                Ch. {fmt(next.num)} ›
+              </button>
+            )}
+            {!next && (
+              <button className="btn" onClick={toSeries}>
+                Back to series
+              </button>
+            )}
+          </div>
+        )}
       </>
     );
   }
@@ -263,7 +296,8 @@ export function Reader({ x, n }: { x: Series; n: number }) {
         </div>
         <ReaderTools
           title={x.title}
-          chapters={list.length > 0}
+          // The Chapters sheet opens chapters of a series in My Series; a preview moves chapter to chapter with the arrows.
+          chapters={list.length > 0 && !preview}
           chaptersOpen={chaptersOpen}
           pages={done}
           auto={scroll.auto}
@@ -277,7 +311,7 @@ export function Reader({ x, n }: { x: Series; n: number }) {
       </TopBar>
       <div id="strip" className={pulled ? 'pulling' : undefined} style={pulled ? { transform: `translateY(${-pulled}px)` } : undefined}>
         {content}
-        {pullsOn !== undefined && <PullNext pulled={pulled} />}
+        {pullTo && <PullNext pulled={pulled} label={preview ? 'Pull to keep reading' : 'Pull to read next chapter'} />}
       </div>
       {scroll.auto && done && (
         <AutoScrollBar paused={scroll.paused} speed={scroll.speed} onPause={scroll.setPaused} onSpeed={scroll.changeSpeed} onStop={scroll.toggleAuto} />
