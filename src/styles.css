@@ -21,8 +21,6 @@
 html{background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px);touch-action:pan-x pan-y;overscroll-behavior-x:none}
 html.pagezoom{touch-action:auto}
 body{margin:0;background:var(--bg);color:var(--text);font:var(--font-base)/1.45 var(--body);padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(77px + var(--nav-gap));-webkit-tap-highlight-color:transparent}
-/* on launch the app fades in over the launch screen's background, already drawn from what is saved, rather than appearing in one jump */
-body{animation:fade-in .3s ease-out}
 body.nonav{padding-bottom:0}
 body.info{padding-bottom:env(safe-area-inset-bottom,0px)}
 /* a view or shelf that a swipe moves sideways (lib/swipe.ts) never makes the page scroll sideways */
@@ -400,6 +398,10 @@ html.touching:has(.pullnext){overscroll-behavior-y:none}
 .pullnext svg{width:36px;height:36px;fill:none;stroke:var(--line);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .pullnext .ring{stroke:var(--accent);stroke-dasharray:1;transform:rotate(-90deg);transform-origin:center}
 .pullnext path{stroke:var(--text);stroke-width:2.5}
+/* the launch screen from index.html, drawn like the iPhone launch images, until the covers on screen are ready (lib/launch.ts) */
+#launch{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:var(--bg);touch-action:none}
+#launch svg{width:128px;height:128px}
+#launch.out{animation:fade-out .3s ease-out forwards;pointer-events:none}
 /* the reader's loading screen until the first screen of pages has shown (Reader.tsx), under the reader's bar so it can still go back. It shows at once, so the pages never flash underneath */
 #rcover{position:fixed;inset:0;z-index:3;background:var(--bg);touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:var(--font-sm)}
 #rcover.out{animation:fade-out .3s forwards;pointer-events:none}
@@ -465,4 +467,4 @@ html:has(#rcover) :is(.rtrack,#totop){visibility:hidden}
 @keyframes slide-out{to{transform:translateX(100%)}}
 @keyframes shimmer{from{background-position:100% 0}to{background-position:0 0}}
 /* sheets still run a near-instant animation so closing finishes */
-@media (prefers-reduced-motion:reduce){.chcredit.long span{flex:initial;min-width:0;margin:0 10px;padding:0;animation:none}.chcredit [aria-hidden]{display:none}#toast,.rbar,#unzoom,#strip,.pvstrip,.navpill,details.info summary::before,.opt input,.opt input::before{transition:none}#showbar,.sk i,#pages img{animation:none}#modal.on,#modal.on .sheet,#modal.closing,#modal.closing .sheet,#rcover.out,#hold,.held .card,.hmenu,body{animation-duration:1ms}}
+@media (prefers-reduced-motion:reduce){.chcredit.long span{flex:initial;min-width:0;margin:0 10px;padding:0;animation:none}.chcredit [aria-hidden]{display:none}#toast,.rbar,#unzoom,#strip,.pvstrip,.navpill,details.info summary::before,.opt input,.opt input::before{transition:none}#showbar,.sk i,#pages img{animation:none}#modal.on,#modal.on .sheet,#modal.closing,#modal.closing .sheet,#rcover.out,#hold,.held .card,.hmenu,#launch.out{animation-duration:1ms}}

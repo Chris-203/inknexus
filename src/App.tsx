@@ -6,6 +6,7 @@ import { TabBar } from './components/TabBar';
 import { useAsk } from './lib/ask';
 import { movedTo } from './lib/deviceSync';
 import { chaptersDiffer, mergeImport, planImport, type Duplicate } from './lib/importBackup';
+import { endLaunch } from './lib/launch';
 import { showsReadingUpdates } from './lib/readingUpdates';
 import { preloadBrowse } from './lib/searchResults';
 import { previewSeries } from './lib/preview';
@@ -81,6 +82,9 @@ export function App() {
     history.replaceState(history.state, '', location.pathname + location.search);
     importWebtoon(list, toast);
   }, []);
+
+  // Once the first screen has drawn, its covers decide when the launch screen goes.
+  useEffect(endLaunch, []);
 
   // Only on opening the app, so the Search tab opens on its results.
   useEffect(() => preloadBrowse(search.tag, search.sort), []);
