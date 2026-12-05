@@ -168,9 +168,8 @@ input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{o
 .res p{margin:2px 0 0;color:var(--muted);font-size:var(--font-sm);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .steps{margin:0;padding:4px 16px 8px 36px;display:flex;flex-direction:column;gap:10px}
 .steps .btn{display:flex;margin-top:8px}
-details.more{border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface)}
-details.more summary{padding:12px 14px;min-height:44px;cursor:pointer;font-weight:700;color:var(--accent)}
-details.more .pad{padding:0 12px 12px}
+details.more summary{padding:12px 0;min-height:44px;cursor:pointer;font-weight:700;color:var(--accent)}
+details.more .pad{padding:0 0 12px}
 details.info .pad{align-items:flex-start}
 details.info .pad p{margin:0}
 .welcome{display:flex;flex-direction:column;align-items:center;text-align:center;padding:48px 24px;color:var(--muted)}
@@ -353,8 +352,6 @@ iframe.frame{--fz:1;position:absolute;top:0;left:0;width:calc(100% / var(--fz));
 .tprev i:nth-child(2){left:12px;top:26px;width:30px;height:38px;background:var(--surface);border:1px solid var(--line)}
 .tprev i:nth-child(3){left:50px;top:10px;width:34px;height:8px;border-radius:var(--radius-full);background:var(--accent)}
 .presets .chip{padding:0 10px;font-size:var(--font-sm)}
-.ren{background:none;border:0;color:var(--muted);cursor:pointer;min-width:44px;min-height:44px;padding:0;vertical-align:middle;display:inline-flex;align-items:center;justify-content:center}
-.ren svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ch b.nm{font-weight:600;overflow-wrap:anywhere}
 .tag{font-size:var(--font-xs);white-space:nowrap;color:var(--accent);border:1px solid var(--line);border-radius:var(--radius-full);padding:0 7px;margin-left:6px;vertical-align:middle;font-weight:400}
 /* room at the top for the floating controls over the first page */
