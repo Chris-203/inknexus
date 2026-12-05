@@ -69,28 +69,18 @@ export function Series({ x, info }: { x: SeriesT; info?: boolean }) {
         <button className="ibtn" aria-label="Back" onClick={() => goBack({ name: 'library' })}>
           ‹
         </button>
-        {l && (
-          <button className="ibtn" aria-label={`More for ${linkName(l)}`} onClick={() => setSheet('menu')}>
-            <svg className="dots" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="5" r="2" />
-              <circle cx="12" cy="12" r="2" />
-              <circle cx="12" cy="19" r="2" />
-            </svg>
-          </button>
-        )}
+        <button className="ibtn" aria-label={`More for ${l ? linkName(l) : x.title}`} onClick={() => setSheet('menu')}>
+          <svg className="dots" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="5" r="2" />
+            <circle cx="12" cy="12" r="2" />
+            <circle cx="12" cy="19" r="2" />
+          </svg>
+        </button>
       </div>
       <div className="top">
         {x.cover ? <img className="cover" src={imageSrc(x.cover)} referrerPolicy="same-origin" alt="" /> : <NoCover title={x.title} className="cover" />}
         <div className="info">
-          <h2>
-            {x.title}{' '}
-            <button className="ren" aria-label="Change name" onClick={() => setSheet('names')}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" />
-                <path d="m13.5 6.5 4 4" />
-              </svg>
-            </button>
-          </h2>
+          <h2>{x.title}</h2>
           <div className="sub">Last chapter read</div>
           <div className="step">
             <button className="ibtn" aria-label="Previous chapter" onClick={() => setLast(x.id, stepChapter(last, -1))}>
@@ -153,7 +143,9 @@ export function Series({ x, info }: { x: SeriesT; info?: boolean }) {
       {sheet === 'addsrc' && <AddSourceSheet x={x} onClose={() => setSheet(null)} />}
       {sheet === 'names' && <NamesSheet x={x} onClose={() => setSheet(null)} />}
       {sheet === 'merge' && <MergeSheet x={x} onClose={() => setSheet(null)} />}
-      {sheet === 'menu' && l && <LinkMenuSheet x={x} l={l} i={i} onMove={() => setSheet('move')} onClose={() => setSheet(null)} />}
+      {sheet === 'menu' && (
+        <LinkMenuSheet x={x} l={l} i={i} onRename={() => setSheet('names')} onMove={() => setSheet('move')} onClose={() => setSheet(null)} />
+      )}
       {sheet === 'move' && l && <MergeSheet x={x} i={i} onClose={() => setSheet(null)} />}
     </div>
   );
