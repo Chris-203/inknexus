@@ -6,7 +6,6 @@ import { LibraryBar } from '../components/LibraryBar';
 import { LibraryWelcome } from '../components/LibraryWelcome';
 import { OfflineChapters } from '../components/OfflineChapters';
 import { SeriesViews } from '../components/SeriesViews';
-import { ScreenTitle } from '../components/ScreenTitle';
 import { Sheet, useDialogFocus, useSheet } from '../components/Sheet';
 import { SyncSettings } from '../components/SyncSettings';
 import { ThemePicker } from '../components/ThemePicker';
@@ -248,7 +247,7 @@ export function Library() {
             </form>
           ) : (
             <header>
-              <ScreenTitle name="My Series" />
+              <h1>My Series</h1>
               <button className="ibtn plain" aria-label="Search My Series" onClick={() => setQ('')}>
                 {lens}
               </button>
