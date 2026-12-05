@@ -9,6 +9,8 @@ export type View =
   /** `info` unfolds the series' More info, for the hold menu's More info. */
   | { name: 'series'; id: string; info?: boolean }
   | { name: 'reader'; id: string; n: number }
+  /** The first half of chapter `n` of a Browse result that is not in My Series yet. */
+  | { name: 'preview'; o: SearchResult; n: number }
   | { name: 'frame'; id: string; i: number; ch: number; url: string };
 
 export interface SearchState {
@@ -24,14 +26,19 @@ export interface SearchState {
 
 /** What `toast()` shows: a routine reading update, an error, or (left out) a confirmation or notice. */
 export type ToastKind = 'update' | 'error';
-export type Toast = (message: string, kind?: ToastKind) => void;
+/** A button on a toast, such as Undo. */
+export interface ToastAction {
+  label: string;
+  run: () => void;
+}
+export type Toast = (message: string, kind?: ToastKind, action?: ToastAction) => void;
 
 export interface AppApi {
   /** Go to a view. `replace` swaps the current history entry, for moving chapter to chapter. */
   navigate: (v: View, replace?: boolean) => void;
   /** The in-app back button: step back through history when there is an app view behind, otherwise go to `fallback`. */
   goBack: (fallback: View) => void;
-  /** Show a message for a moment. `'update'` marks a routine reading update, which Settings can turn off; `'error'` marks a failure, shown apart from other messages. */
+  /** Show a message for a moment. `'update'` marks a routine reading update, which Settings can turn off; `'error'` marks a failure, shown apart from other messages. `action` adds a button, such as Undo. */
   toast: Toast;
   /** Open the file picker to import a backup. */
   importBackup: () => void;

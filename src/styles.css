@@ -202,7 +202,7 @@ details.info .pad p{margin:0}
 .hero .cover{width:min(50vw,200px)}
 .dtl{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:0 16px 16px}
 .dtl h2{font-size:var(--font-xl);line-height:1.1}
-.dtl .btn{align-self:stretch;margin-top:8px}
+.dtl .btn{margin-top:8px}
 .trailer{align-self:stretch;margin-top:8px}
 .trailer h3{font-size:var(--font-base);margin:0}
 .trailer .sub{margin:2px 0 0}
@@ -385,12 +385,18 @@ p.pgmsg{max-height:240px}
 /* room below for the back-to-top button */
 .endbar{display:flex;gap:10px;padding:20px 16px 76px}
 .endbar .btn{flex:1}
+/* the end of a preview: what keeping reading does, with Keep reading as a link in the sentence */
+.endbar.preview{justify-content:center;text-align:center;color:var(--muted)}
+.endbar.preview p{margin:0}
 /* pull up at the end of a chapter for the next one (Reader.tsx): this bar ends the pages, with an arrow over its text, and rises with them while its ring fills. The page itself does not bounce there while a finger is down, so the pull is all the pages show */
 html.touching:has(.pullnext){overscroll-behavior-y:none}
 #strip{transition:transform .2s ease-out}
 .endbar:has(+ .pullnext){padding-bottom:0}
 .pullnext{padding:8px 16px calc(32px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--muted);font-size:var(--font-sm)}
 #strip.pulling{transition:none}
+/* a Browse result's Preview tab rises with a pull like the reader's pages */
+.pvstrip{transition:transform .2s ease-out}
+.pvstrip.pulling{transition:none}
 .pullnext svg{width:36px;height:36px;fill:none;stroke:var(--line);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .pullnext .ring{stroke:var(--accent);stroke-dasharray:1;transform:rotate(-90deg);transform-origin:center}
 .pullnext path{stroke:var(--text);stroke-width:2.5}
@@ -446,6 +452,10 @@ html:has(#rcover) :is(.rtrack,#totop){visibility:hidden}
 #toast.error{display:flex;align-items:center;gap:10px;text-align:left;border-color:color-mix(in srgb,var(--danger) 70%,var(--line));background:color-mix(in srgb,color-mix(in srgb,var(--danger) 10%,var(--surface)) 92%,transparent)}
 #toast.error::before{content:'!';flex:none;width:20px;height:20px;border-radius:var(--radius-full);background:var(--danger);color:var(--surface);font:700 var(--font-sm)/20px system-ui,sans-serif;text-align:center}
 #toast.on{opacity:1}
+/* a toast's button, such as Undo, in the accent color after its text, with a full-size touch target */
+#toast:has(button){display:flex;align-items:center;gap:4px;padding-right:6px;text-align:left}
+#toast button{min-height:44px;margin:-10px 0;padding:0 10px;background:none;border:0;color:var(--accent);font:inherit;cursor:pointer}
+#toast.on button{pointer-events:auto}
 @keyframes fade-in{from{opacity:0}}
 @keyframes fade-out{to{opacity:0}}
 @keyframes lift{from{transform:none}}
@@ -455,4 +465,4 @@ html:has(#rcover) :is(.rtrack,#totop){visibility:hidden}
 @keyframes slide-out{to{transform:translateX(100%)}}
 @keyframes shimmer{from{background-position:100% 0}to{background-position:0 0}}
 /* sheets still run a near-instant animation so closing finishes */
-@media (prefers-reduced-motion:reduce){.chcredit.long span{flex:initial;min-width:0;margin:0 10px;padding:0;animation:none}.chcredit [aria-hidden]{display:none}#toast,.rbar,#unzoom,#strip,.navpill,details.info summary::before,.opt input,.opt input::before{transition:none}#showbar,.sk i,#pages img{animation:none}#modal.on,#modal.on .sheet,#modal.closing,#modal.closing .sheet,#rcover.out,#hold,.held .card,.hmenu,body{animation-duration:1ms}}
+@media (prefers-reduced-motion:reduce){.chcredit.long span{flex:initial;min-width:0;margin:0 10px;padding:0;animation:none}.chcredit [aria-hidden]{display:none}#toast,.rbar,#unzoom,#strip,.pvstrip,.navpill,details.info summary::before,.opt input,.opt input::before{transition:none}#showbar,.sk i,#pages img{animation:none}#modal.on,#modal.on .sheet,#modal.closing,#modal.closing .sheet,#rcover.out,#hold,.held .card,.hmenu,body{animation-duration:1ms}}
