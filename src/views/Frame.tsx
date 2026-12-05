@@ -18,6 +18,9 @@ export function Frame({ x, view }: { x: Series; view: Extract<View, { name: 'fra
   // When the bar was last shown, or 0 while it is hidden. Showing it again restarts the timer below.
   const [shownAt, setShownAt] = useState(() => Date.now());
   const showBar = () => setShownAt(Date.now());
+  // A new key mounts a fresh frame at the link, which reloads a page stuck on a captcha. The site's own address after
+  // it moved on is walled off from the app, so the frame starts again from the link.
+  const [loads, setLoads] = useState(0);
 
   // The site's scroll position is walled off from the app, so the bar cannot follow it. Instead it shows when a page
   // of the site loads (pages start at the top) and from the corner button, and hides once the site is tapped (the app
@@ -87,6 +90,12 @@ export function Frame({ x, view }: { x: Series; view: Extract<View, { name: 'fra
           <button className="ibtn" aria-label="Zoom out" disabled={fz === ZOOM_STEPS[0]} onClick={() => zoom(-1)}>
             −
           </button>
+          <button className="ibtn" aria-label="Reload" title="Reload" onClick={() => setLoads(loads + 1)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 12a8 8 0 1 1-2.34-5.66" />
+              <path d="M20 4v4h-4" />
+            </svg>
+          </button>
           <a className="ibtn" href={u} target="_blank" rel="noopener noreferrer" aria-label="Open in browser" title="Open in browser">
             ↗
           </a>
@@ -94,6 +103,7 @@ export function Frame({ x, view }: { x: Series; view: Extract<View, { name: 'fra
       </TopBar>
       <div className="fwrap">
         <iframe
+          key={loads}
           className="frame"
           style={{ '--fz': fz } as CSSProperties}
           src={u}
