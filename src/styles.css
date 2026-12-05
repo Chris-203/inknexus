@@ -425,9 +425,9 @@ html:has(#rcover) :is(.rtrack,#totop){visibility:hidden}
 #modal.closing{animation:fade-out .2s ease-in forwards;pointer-events:none}
 #modal .sheet{background:var(--bg);border-top:1px solid var(--line);border-radius:var(--radius-lg) var(--radius-lg) 0 0;width:100%;max-height:85%;overflow:auto;padding:18px 0 calc(18px + env(safe-area-inset-bottom,0px));animation:slide-up .25s cubic-bezier(.2,.8,.2,1);box-shadow:0 -4px 24px rgba(0,0,0,.3)}
 #modal.closing .sheet{animation:slide-down .2s ease-in forwards}
-/* a drawer: full height on the right edge, sliding in from the side, as wide as its widest part (the theme cards) */
+/* a drawer: full height on the right edge, sliding in from the side, as wide as its widest part (the theme cards). Square, like a full-height iPhone sidebar: rounded corners would stay at the screen's top and bottom while its cards scroll past them */
 #modal.side{align-items:stretch;justify-content:flex-end}
-#modal .sheet.drawer{width:min-content;max-width:var(--drawer);max-height:none;border-top:0;border-left:1px solid var(--line);border-radius:var(--radius-lg) 0 0 var(--radius-lg);padding-top:calc(18px + env(safe-area-inset-top,0px));animation-name:slide-in;box-shadow:-4px 0 24px rgba(0,0,0,.3)}
+#modal .sheet.drawer{width:min-content;max-width:var(--drawer);max-height:none;border-top:0;border-left:1px solid var(--line);border-radius:0;padding-top:calc(18px + env(safe-area-inset-top,0px));animation-name:slide-in;box-shadow:-4px 0 24px rgba(0,0,0,.3)}
 #modal.closing .sheet.drawer{animation-name:slide-out}
 #modal .sheet:focus{outline:none}
 /* a bottom sheet's grabber (Sheet in components/Sheet.tsx): it stays at the top while the sheet scrolls, so it reaches up over the sheet's top padding, which sticky positions count; pull it down, or tap it, to close the sheet */
