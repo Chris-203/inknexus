@@ -59,6 +59,18 @@ export function Library() {
     setPicked((p) => (k === 'downloads' ? null : p && []));
   };
   const { at, lit, setTrack, tabsRef } = useShelfSwipe(tabs, shelf, openShelf);
+  // The header is fixed, so iPhone's bounce at the top moves only the shelf; its place in the page keeps the shelf below it.
+  // Set straight on the element, before the frame is drawn, and kept while My Series is hidden, so the shelf never jumps.
+  const headRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = headRef.current!;
+    const fit = () => {
+      if (el.offsetHeight) el.parentElement!.style.height = `${el.offsetHeight}px`;
+    };
+    const watch = new ResizeObserver(fit);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
   const hold = useHold();
   const f = updates.failed;
 
@@ -190,80 +202,82 @@ export function Library() {
   return (
     <>
       {/* Kept in view while the shelf under it scrolls */}
-      <div className="lhead">
-        {picked ? (
-          <div className="rbar">
-            <button className="btn ghost sm" onClick={() => setPicked(null)}>
-              Cancel
-            </button>
-            <b>{picked.length ? `${picked.length} selected` : 'Tap series to select'}</b>
-            <button className="btn ghost sm" disabled={!picked.length} aria-expanded={moveOpen} onClick={() => setMoveOpen(true)}>
-              Move
-            </button>
-            <button className="btn danger sm" disabled={!picked.length} onClick={() => remove(picked)}>
-              Remove
-            </button>
-          </div>
-        ) : q !== null ? (
-          <form
-            className="row lsearch"
-            role="search"
-            onSubmit={(e) => {
-              // Search runs as you type, so Search on the keyboard only puts the keyboard away.
-              e.preventDefault();
-              (document.activeElement as HTMLElement).blur();
-            }}
-          >
-            <div className="field">
-              {lens}
-              <input
-                type="search"
-                enterKeyHint="search"
-                aria-label="Search My Series"
-                placeholder="Search My Series"
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                onKeyDown={(e) => e.key === 'Escape' && setQ(null)}
-                autoComplete="off"
-                autoFocus
-              />
-            </div>
-            <button type="button" className="btn ghost" onClick={() => setQ(null)}>
-              Cancel
-            </button>
-          </form>
-        ) : (
-          <header>
-            <h1>My Series</h1>
-            <button className="ibtn plain" aria-label="Search My Series" onClick={() => setQ('')}>
-              {lens}
-            </button>
-            {shelf !== 'downloads' && (
-              <button className="ibtn plain" aria-label="Remove series" onClick={() => setPicked([])}>
-                {/* a trash can: lid with handle, then the can */}
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M4 7h16M9.5 7V4.5h5V7" />
-                  <path d="M6 7l1 13h10l1-13M10 11v5M14 11v5" />
-                </svg>
+      <div className="lspot">
+        <div ref={headRef} className="lhead">
+          {picked ? (
+            <div className="rbar">
+              <button className="btn ghost sm" onClick={() => setPicked(null)}>
+                Cancel
               </button>
-            )}
-            {addLink}
-            {settings}
-          </header>
-        )}
-        {/* Search results come from every shelf, so the tabs make way for them */}
-        {!found && (
-          <div ref={tabsRef} className="tabs" role="group" aria-label="Shelves">
-            {tabs.map((q) => {
-              const on = q.k === lit;
-              return (
-                <button key={q.k} aria-pressed={on} onClick={() => openShelf(q.k)}>
-                  {q.n}
+              <b>{picked.length ? `${picked.length} selected` : 'Tap series to select'}</b>
+              <button className="btn ghost sm" disabled={!picked.length} aria-expanded={moveOpen} onClick={() => setMoveOpen(true)}>
+                Move
+              </button>
+              <button className="btn danger sm" disabled={!picked.length} onClick={() => remove(picked)}>
+                Remove
+              </button>
+            </div>
+          ) : q !== null ? (
+            <form
+              className="row lsearch"
+              role="search"
+              onSubmit={(e) => {
+                // Search runs as you type, so Search on the keyboard only puts the keyboard away.
+                e.preventDefault();
+                (document.activeElement as HTMLElement).blur();
+              }}
+            >
+              <div className="field">
+                {lens}
+                <input
+                  type="search"
+                  enterKeyHint="search"
+                  aria-label="Search My Series"
+                  placeholder="Search My Series"
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Escape' && setQ(null)}
+                  autoComplete="off"
+                  autoFocus
+                />
+              </div>
+              <button type="button" className="btn ghost" onClick={() => setQ(null)}>
+                Cancel
+              </button>
+            </form>
+          ) : (
+            <header>
+              <h1>My Series</h1>
+              <button className="ibtn plain" aria-label="Search My Series" onClick={() => setQ('')}>
+                {lens}
+              </button>
+              {shelf !== 'downloads' && (
+                <button className="ibtn plain" aria-label="Remove series" onClick={() => setPicked([])}>
+                  {/* a trash can: lid with handle, then the can */}
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 7h16M9.5 7V4.5h5V7" />
+                    <path d="M6 7l1 13h10l1-13M10 11v5M14 11v5" />
+                  </svg>
                 </button>
-              );
-            })}
-          </div>
-        )}
+              )}
+              {addLink}
+              {settings}
+            </header>
+          )}
+          {/* Search results come from every shelf, so the tabs make way for them */}
+          {!found && (
+            <div ref={tabsRef} className="tabs" role="group" aria-label="Shelves">
+              {tabs.map((q) => {
+                const on = q.k === lit;
+                return (
+                  <button key={q.k} aria-pressed={on} onClick={() => openShelf(q.k)}>
+                    {q.n}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
       {found ? (
         <div className="found">

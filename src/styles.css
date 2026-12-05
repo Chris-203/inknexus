@@ -76,8 +76,9 @@ header .btn,header .ibtn{align-self:center}
 .card.on .tick,.lrow.on .tick{background:var(--accent);border-color:var(--accent)}
 .card.on img,.card.on .cover,.lrow.on img,.lrow.on .thumb{outline:3px solid var(--accent);outline-offset:-3px}
 .ct{display:block;margin-top:6px;font-size:var(--font-sm);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-/* My Series' header and shelf tabs, kept in view while the shelf scrolls under them; like .rbar it reaches up under the status bar */
-.lhead{position:sticky;top:0;z-index:4;background:var(--bg);padding-top:env(safe-area-inset-top,0px);margin-top:calc(-1 * env(safe-area-inset-top,0px))}
+/* My Series' header and shelf tabs, kept in view while the shelf scrolls under them. Fixed, not sticky, so iPhone's bounce at the top of the page moves only the shelf; .lspot holds its place in the page (its height is set in Library.tsx) and, like .rbar, reaches up under the status bar */
+.lspot{margin-top:calc(-1 * env(safe-area-inset-top,0px))}
+.lhead{position:fixed;top:0;left:0;right:0;z-index:4;background:var(--bg);padding-top:env(safe-area-inset-top,0px)}
 .lhead .rbar{position:static;margin-top:0;padding-top:8px}
 /* My Series' shelf tabs: plain names in a row, the open one underlined */
 .tabs{display:flex;gap:16px;padding:0 16px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
