@@ -321,8 +321,8 @@ svg.saved{width:18px;height:18px;margin-left:6px;vertical-align:-3px;fill:none;s
 .rbar:has(.chcredit) .rtools{top:calc(76px + env(safe-area-inset-top,0px))}
 /* how far through the chapter, a thin line along the top that stays while the controls hide */
 .rtrack{position:fixed;left:0;right:0;bottom:0;height:3px;background:var(--accent);transform:scaleX(0);transform-origin:0 0;z-index:6;pointer-events:none}
-/* in-app site view: the site fills the screen, under the floating controls */
-.fview{display:flex;flex-direction:column;height:calc(100dvh - env(safe-area-inset-top,0px))}
+/* in-app site view: the site fills the screen, under the floating controls. Fixed across the screen with a solid background, because iOS 26 blurs the top of a Home Screen app's page into the status bar unless what is at the top sits in such a box */
+.fview{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);bottom:0;display:flex;flex-direction:column;background:var(--bg)}
 /* site zoom (--fz): the site is laid out narrower and scaled back up to fill the space, like the browser's text zoom */
 .fwrap{flex:1;min-height:0;position:relative;overflow:hidden}
 iframe.frame{--fz:1;position:absolute;top:0;left:0;width:calc(100% / var(--fz));height:calc(100% / var(--fz));transform:scale(var(--fz));transform-origin:0 0;border:0;background:#fff}
