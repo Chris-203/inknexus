@@ -41,6 +41,17 @@ export function setLast(id: string, n: number) {
   updateSeries(id, () => ({ last: Math.max(0, n), t: Date.now() }));
 }
 
+/** What a new series takes from a Browse result: its title, cover, MangaDex or AniList id, and links. */
+export function fromResult(o: SearchResult): Parameters<typeof newSeries>[0] {
+  return {
+    title: o.title,
+    cover: o.cover,
+    md: o.src === 'md' ? String(o.ref) : null,
+    al: o.src === 'al' ? o.ref : (o.al ?? null),
+    links: o.links || [],
+  };
+}
+
 export function addSeries(o: Parameters<typeof newSeries>[0]): Series {
   const x = newSeries(o);
   commit({ ...state, lib: [...state.lib, x] });

@@ -4,25 +4,32 @@ import { About } from '../components/About';
 import { ChapterRows } from '../components/ChapterRows';
 import { MoreLikeThis } from '../components/MoreLikeThis';
 import { MoreInfo } from '../components/MoreInfo';
+import { PreviewPages } from '../components/PreviewPages';
 import { useReadChapter } from '../components/ReadButton';
 import { Skeleton } from '../components/Skeleton';
 import { Trailer } from '../components/Trailer';
 import { imageSrc } from '../lib/api';
 import { retryChapters, useChapters } from '../lib/chapters';
 import { loadDetails, savedDetails } from '../lib/details';
+import { previewChapter } from '../lib/preview';
 import { norm } from '../lib/format';
 import { useRanking } from '../lib/ranking';
-import { addSeries, updateSeries, useStore } from '../lib/store';
+import { addSeries, fromResult, updateSeries, useStore } from '../lib/store';
 import { useSwipe } from '../lib/swipe';
 import type { Chapter, SearchResult } from '../lib/types';
 import { useLoad } from '../lib/useLoad';
 import * as mangadex from '../sources/mangadex';
 
-/** A Browse result before it is added, laid out like a series page on Webtoon: a big cover, the synopsis, tags and facts, Add to My Series and, on MangaDex, its chapters. */
+/**
+ * A Browse result before it is added, laid out like a series page on Webtoon: a big cover, the synopsis, tags and facts,
+ * Add to My Series and, on MangaDex, its chapters. A series that starts on MangaDex opens on its Preview tab, the first
+ * half of its first chapter, and reading a chapter before adding opens a preview of that chapter's first half.
+ */
 export function Details({ o }: { o: SearchResult }) {
   const { navigate, goBack, toast } = useApp();
   const { lib } = useStore();
   const [adding, setAdding] = useState(false);
+  const [tab, setTab] = useState<'preview' | 'chapters' | null>(null);
   const swipe = useSwipe(
     (dir) => dir === 1,
     () => goBack({ name: 'search' }),
@@ -42,13 +49,7 @@ export function Details({ o }: { o: SearchResult }) {
 
   const add = async () => {
     setAdding(true);
-    const n = addSeries({
-      title: o.title,
-      cover: o.cover,
-      md: o.src === 'md' ? String(o.ref) : null,
-      al: o.src === 'al' ? o.ref : (o.al ?? null),
-      links: o.links || [],
-    });
+    const n = addSeries(fromResult(o));
     if (al && rank?.state === 'done') updateSeries(n.id, () => ({ info: { ...rank.value, al, at: Date.now() } }));
     let msg = 'Added to My Series';
     if (o.src === 'al') {
@@ -71,8 +72,15 @@ export function Details({ o }: { o: SearchResult }) {
 
   const chs = useChapters(o.src === 'md' ? String(o.ref) : null);
   const read = useReadChapter();
-  // Reading a chapter adds the series first, so the reader has a series to keep progress in.
-  const readChapter = async (c: Chapter) => read((ex ?? (await add())).id, c);
+  // Only a series whose start is on MangaDex is previewed, from its Preview tab, which it opens on.
+  const first = !ex && chs?.status === 'ready' ? previewChapter(chs.list.chapters) : undefined;
+  const shown = first ? (tab ?? 'preview') : 'chapters';
+  // A chapter on MangaDex of a series with a preview opens as a preview too; keeping reading there adds the series.
+  // Otherwise reading a chapter adds the series first, so the reader has a series to keep progress in.
+  const readChapter = async (c: Chapter) => {
+    if (first && !c.ext) return navigate({ name: 'preview', o, n: c.num });
+    read((ex ?? (await add())).id, c);
+  };
 
   let chapters: ReactNode = null;
   if (chs?.status === 'loading') chapters = <Skeleton kind="chapters" label="Loading chapters…" />;
@@ -112,15 +120,36 @@ export function Details({ o }: { o: SearchResult }) {
             Open in My Series
           </button>
         ) : (
-          <button className="btn" disabled={adding} onClick={() => void add()}>
+          // With a preview to read, adding without reading is the smaller choice.
+          <button className={first ? 'btn ghost' : 'btn'} disabled={adding} onClick={() => void add()}>
             Add to My Series
           </button>
         )}
         <Trailer al={al} />
       </div>
-      <MoreLikeThis x={{ title: o.title, al: o.src === 'al' ? Number(o.ref) : null, md: o.src === 'md' ? String(o.ref) : null }} />
-      {chapters}
-      {o.src === 'md' && (
+      {first && (
+        <div className="tabs" role="group" aria-label="Preview or chapters">
+          <button aria-pressed={shown === 'preview'} onClick={() => setTab('preview')}>
+            Preview
+          </button>
+          <button aria-pressed={shown === 'chapters'} onClick={() => setTab('chapters')}>
+            Chapters
+          </button>
+        </div>
+      )}
+      {/* The preview ends the page, so pulling up at its end keeps reading; its pages load only while it shows. */}
+      {first && shown === 'preview' ? (
+        <PreviewPages o={o} c={first} />
+      ) : chs?.status === 'loading' ? (
+        // Until the chapters say whether there is a preview, only they show loading.
+        chapters
+      ) : (
+        <>
+          <MoreLikeThis x={{ title: o.title, al: o.src === 'al' ? Number(o.ref) : null, md: o.src === 'md' ? String(o.ref) : null }} />
+          {chapters}
+        </>
+      )}
+      {o.src === 'md' && shown === 'chapters' && (
         <p className="credit">
           Chapters and data from MangaDex{al ? ', with the score and more tags from AniList' : ''}. Scanlation groups are credited on each chapter.{' '}
           <a href={mangadex.mangaUrl(String(o.ref))} target="_blank" rel="noopener noreferrer">
