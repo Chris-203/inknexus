@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useApp, type SearchState } from '../context';
 import { AddByLinkSheet } from '../components/AddByLinkSheet';
 import { ResultRow } from '../components/ResultRow';
+import { ScreenTitle } from '../components/ScreenTitle';
 import { Skeleton } from '../components/Skeleton';
 import { why } from '../lib/api';
 import { isWebUrl } from '../lib/links';
@@ -128,7 +129,7 @@ export function Search({ on }: { on: boolean }) {
   return (
     <>
       <header>
-        <h1>Browse</h1>
+        <ScreenTitle name="Browse" />
       </header>
       <form className="row" role="search" onSubmit={onSearch}>
         <div className="field">
