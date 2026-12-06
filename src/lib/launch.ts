@@ -16,6 +16,8 @@ export function endLaunch() {
   const el = document.getElementById('launch');
   if (!el || ending) return;
   ending = true;
+  // Hidden by index.html when the page reloads in the same session: no fade to wait for.
+  if (document.documentElement.classList.contains('reopened')) return el.remove();
   // Inert ones are laid out but hidden, as My Series' other view and shelves are, and may never load while hidden.
   const shown = [...document.images].filter((img) => !img.closest('[inert]') && onScreen(img.getBoundingClientRect(), innerWidth, innerHeight));
   // A cover that fails to load is ready too: it shows its gray box either way.
