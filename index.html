@@ -44,7 +44,14 @@
     // Storage blocked: lib/theme.ts shows the default theme as usual.
   }
   // A Home Screen app on iPhone: without a web app manifest, iOS reports it here and not to CSS's display-mode.
-  if (navigator.standalone) document.documentElement.classList.add('standalone');
+  if (navigator.standalone) {
+    document.documentElement.classList.add('standalone');
+    // For its first moments iOS lays the app out a status bar shorter than the screen, which left My Series' tab bar
+    // showing below the launch screen and its mark too high; the screen's own height covers it all from the start.
+    const { width, height } = screen;
+    const screenHeight = innerWidth > innerHeight ? Math.min(width, height) : Math.max(width, height);
+    document.documentElement.style.setProperty('--screen-h', `${screenHeight}px`);
+  }
 </script>
 </head>
 <body>
