@@ -43,6 +43,14 @@
   } catch {
     // Storage blocked: lib/theme.ts shows the default theme as usual.
   }
+  // iOS reloads a Home Screen app it had put away under the picture it kept of the app, so a reload in the same session
+  // skips the launch screen rather than covering that picture with it (lib/launch.ts).
+  try {
+    if (sessionStorage.getItem('inknexus-opened')) document.documentElement.classList.add('reopened');
+    else sessionStorage.setItem('inknexus-opened', '1');
+  } catch {
+    // Storage blocked: the launch screen shows as usual.
+  }
   // A Home Screen app on iPhone: without a web app manifest, iOS reports it here and not to CSS's display-mode.
   if (navigator.standalone) {
     document.documentElement.classList.add('standalone');
