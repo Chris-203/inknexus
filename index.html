@@ -43,6 +43,8 @@
   } catch {
     // Storage blocked: lib/theme.ts shows the default theme as usual.
   }
+  // A Home Screen app on iPhone: without a web app manifest, iOS reports it here and not to CSS's display-mode.
+  if (navigator.standalone) document.documentElement.classList.add('standalone');
 </script>
 </head>
 <body>

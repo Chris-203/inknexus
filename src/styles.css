@@ -5,6 +5,9 @@
 :root{--head:Bangers,Impact,sans-serif;--body:'Comic Neue',system-ui,-apple-system,'Segoe UI',sans-serif}
 /* the only text sizes and corner radii the app uses; pick the nearest one rather than adding another */
 :root{--font-xs:12px;--font-sm:14px;--font-base:16px;--font-lg:20px;--font-xl:28px;--radius-sm:6px;--radius-md:10px;--radius-lg:16px;--radius-full:99px}
+/* the reader's and site view's floating controls start this far below the status bar: in a Home Screen app, iOS 26 blurs about 20pt further under the status bar than Safari does, the controls included */
+:root{--blur-edge:0px}
+html.standalone{--blur-edge:24px}
 /* color themes (lib/theme.ts); Sumi Ink is the default */
 :root,[data-theme=sumi]{color-scheme:dark;--bg:#0D0D14;--surface:#161622;--line:#262638;--text:#F0EDE8;--muted:#9A9AAA;--accent:#D4564A;--on-accent:#F0EDE8;--danger:#E5484D}
 [data-theme=midnight]{color-scheme:dark;--bg:#0f172a;--surface:#1e293b;--line:#334155;--text:#94a3b8;--muted:#8191a8;--accent:#38bdf8;--on-accent:#0f172a;--danger:#f87171}
@@ -296,7 +299,7 @@ svg.saved{width:18px;height:18px;margin-left:6px;vertical-align:-3px;fill:none;s
 /* reader: scrolling down hides the bar and only a tap on the pages shows it again; a tap also hides it */
 .rbar.off{transform:translateY(-100%);visibility:hidden}
 /* reader and site view: the bar floats over the pages or site with no background, like a manga site's reader; only its controls show */
-.rbar.over{position:fixed;left:0;right:0;top:0;margin-top:0;justify-content:flex-end;align-items:flex-start;background:none;backdrop-filter:none;border:0;pointer-events:none}
+.rbar.over{position:fixed;left:0;right:0;top:0;margin-top:0;padding-top:calc(8px + var(--blur-edge) + env(safe-area-inset-top,0px));justify-content:flex-end;align-items:flex-start;background:none;backdrop-filter:none;border:0;pointer-events:none}
 .rbar.over>*{pointer-events:auto}
 /* fades rather than slides, since the side toolbar hangs below the bar */
 .rbar.over.off{transform:none;opacity:0}
@@ -318,14 +321,14 @@ svg.saved{width:18px;height:18px;margin-left:6px;vertical-align:-3px;fill:none;s
 .chcredit.long span{margin:0;padding-right:32px;animation:chcredit 10s linear infinite}
 @keyframes chcredit{from{transform:translateX(10px)}to{transform:translateX(calc(10px - 100%))}}
 /* the side toolbar under the switcher */
-.rtools{position:absolute;right:12px;top:calc(60px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:2px;padding:4px;border-radius:12px}
+.rtools{position:absolute;right:12px;top:calc(60px + var(--blur-edge) + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:2px;padding:4px;border-radius:12px}
 .rtools .ibtn{background:none;box-shadow:none}
 /* below the switcher's credit line */
-.rbar:has(.chcredit) .rtools{top:calc(76px + env(safe-area-inset-top,0px))}
+.rbar:has(.chcredit) .rtools{top:calc(76px + var(--blur-edge) + env(safe-area-inset-top,0px))}
 /* how far through the chapter, a thin line along the top that stays while the controls hide */
 .rtrack{position:fixed;left:0;right:0;bottom:0;height:3px;background:var(--accent);transform:scaleX(0);transform-origin:0 0;z-index:6;pointer-events:none}
-/* in-app site view: the site fills the whole screen, up under the status bar like the reader's pages, under the floating controls. Fixed across the screen with a solid background, because iOS 26 blurs the top of a Home Screen app's page into the status bar unless what is at the top sits in such a box */
-.fview{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+/* in-app site view: the site fills the whole screen, up under the status bar like the reader's pages, under the floating controls */
+.fview{display:flex;flex-direction:column;height:100dvh;margin-top:calc(-1 * env(safe-area-inset-top,0px))}
 /* site zoom (--fz): the site is laid out narrower and scaled back up to fill the space, like the browser's text zoom */
 .fwrap{flex:1;min-height:0;position:relative;overflow:hidden}
 iframe.frame{--fz:1;position:absolute;top:0;left:0;width:calc(100% / var(--fz));height:calc(100% / var(--fz));transform:scale(var(--fz));transform-origin:0 0;border:0;background:#fff}
@@ -426,7 +429,7 @@ html:has(#rcover) :is(.rtrack,#totop){visibility:hidden}
 #autoscroll svg{width:20px;height:20px;fill:currentColor;vertical-align:middle}
 .rtools .ibtn[aria-pressed=true]{color:var(--accent)}
 /* the site view's way back to its hidden controls: a small frosted button where the chapter switcher was */
-#showbar{right:12px;top:calc(8px + env(safe-area-inset-top,0px));border-radius:10px;box-shadow:none;opacity:.8;animation:fade-in .4s}
+#showbar{right:12px;top:calc(8px + var(--blur-edge) + env(safe-area-inset-top,0px));border-radius:10px;box-shadow:none;opacity:.8;animation:fade-in .4s}
 #showbar circle{fill:currentColor;stroke:none}
 /* iPhone Safari paints its status bar and toolbar as a solid block in the color of a fixed element at the middle of the screen's top or bottom edge, and reads a full-screen one only once, so the bars fall behind a theme switch. It skips a fixed element more than 5% taller than the screen, so #modal reaches half a screen below it, with padding to keep its sheets on screen: the page then shows under the clock with a sheet open, as it does without one */
 #modal{--drawer:min(320px,85%);position:fixed;inset:0 0 -50vh;padding-bottom:50vh;z-index:10;display:none;align-items:flex-end}
