@@ -35,8 +35,8 @@ button,input{font:inherit;color:inherit}
 h1,h2{font-family:var(--head);font-weight:400;letter-spacing:.02em;margin:0}
 header{display:flex;align-items:baseline;justify-content:space-between;gap:4px;padding:4px 12px 10px 16px}
 header h1{font-size:var(--font-lg);margin-right:auto;align-self:center}
-/* Browse shows the app's mark, in a box as tall as My Series' header buttons */
-header .logo{display:flex;align-items:center;height:44px}
+/* Browse shows the app's mark; with no header buttons beside it, the search bar starts just under it */
+header .logo{display:flex;padding-top:8px}
 header .logo svg{width:29px;height:24px}
 header .logo path{fill:none;stroke:var(--muted);stroke-width:3.5;stroke-linecap:round}
 /* My Series: the count sits right next to the header buttons */
