@@ -5,9 +5,9 @@
 :root{--head:Bangers,Impact,sans-serif;--body:'Comic Neue',system-ui,-apple-system,'Segoe UI',sans-serif}
 /* the only text sizes and corner radii the app uses; pick the nearest one rather than adding another */
 :root{--font-xs:12px;--font-sm:14px;--font-base:16px;--font-lg:20px;--font-xl:28px;--radius-sm:6px;--radius-md:10px;--radius-lg:16px;--radius-full:99px}
-/* the reader's and site view's floating controls start this far below the status bar: in a Home Screen app, iOS 26 blurs about 16pt more under the status bar than Safari does, the controls included */
+/* the reader's and site view's floating controls start this far below the status bar: in a Home Screen app, iOS 26 blurs about 20pt further under the status bar than Safari does, the controls included */
 :root{--blur-edge:0px}
-@media (display-mode:standalone){:root{--blur-edge:20px}}
+@media (display-mode:standalone){:root{--blur-edge:24px}}
 /* color themes (lib/theme.ts); Sumi Ink is the default */
 :root,[data-theme=sumi]{color-scheme:dark;--bg:#0D0D14;--surface:#161622;--line:#262638;--text:#F0EDE8;--muted:#9A9AAA;--accent:#D4564A;--on-accent:#F0EDE8;--danger:#E5484D}
 [data-theme=midnight]{color-scheme:dark;--bg:#0f172a;--surface:#1e293b;--line:#334155;--text:#94a3b8;--muted:#8191a8;--accent:#38bdf8;--on-accent:#0f172a;--danger:#f87171}
