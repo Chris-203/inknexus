@@ -408,6 +408,7 @@ html.touching:has(.pullnext){overscroll-behavior-y:none}
 .pullnext path{stroke:var(--text);stroke-width:2.5}
 /* the launch screen from index.html, drawn like the iPhone launch images, until the covers on screen are ready (lib/launch.ts) */
 #launch{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:var(--bg);touch-action:none}
+html.standalone #launch{bottom:auto;height:var(--screen-h)}
 #launch svg{width:128px;height:128px}
 #launch.out{animation:fade-out .3s ease-out forwards;pointer-events:none}
 /* the reader's loading screen until the first screen of pages has shown (Reader.tsx), under the reader's bar so it can still go back. It shows at once, so the pages never flash underneath */
