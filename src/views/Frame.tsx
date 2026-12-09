@@ -1,9 +1,10 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useApp, type View } from '../context';
 import { HouseIcon } from '../components/HouseIcon';
 import { TopBar } from '../components/TopBar';
 import { fmt } from '../lib/format';
 import { chapterLink, host, linkName, nextWhole, stepChapter } from '../lib/links';
+import { useMoveControls } from '../lib/moveControls';
 import { getFrameZoom, setFrameZoom, stepZoom, ZOOM_STEPS } from '../lib/siteSettings';
 import { setLast } from '../lib/store';
 import type { Series } from '../lib/types';
@@ -21,6 +22,9 @@ export function Frame({ x, view }: { x: Series; view: Extract<View, { name: 'fra
   // A new key mounts a fresh frame at the link, which reloads a page stuck on a captcha. The site's own address after
   // it moved on is walled off from the app, so the frame starts again from the link.
   const [loads, setLoads] = useState(0);
+  const tools = useRef<HTMLDivElement>(null);
+  // Dragging the controls keeps them shown while they move.
+  const move = useMoveControls(site, tools, () => shownAt && showBar());
 
   // The site's scroll position is walled off from the app, so the bar cannot follow it. Instead it shows when a page
   // of the site loads (pages start at the top) and from the corner button, and hides once the site is tapped (the app
@@ -58,9 +62,9 @@ export function Frame({ x, view }: { x: Series; view: Extract<View, { name: 'fra
   };
 
   return (
-    <div className="fview">
+    <div className={move.left ? 'fview left' : 'fview'} style={move.style}>
       <TopBar off={!shownAt} over>
-        <div className="chnav">
+        <div className="chnav" {...move.panel}>
           {view.ch && l.tpl ? (
             <>
               <button aria-label={`Chapter ${fmt(prevCh)}`} onClick={() => toChapter(prevCh)}>
@@ -80,7 +84,7 @@ export function Frame({ x, view }: { x: Series; view: Extract<View, { name: 'fra
             </>
           )}
         </div>
-        <div className="rtools" role="toolbar" aria-label="Site" aria-orientation="vertical">
+        <div ref={tools} className="rtools" role="toolbar" aria-label="Site" aria-orientation="vertical" {...move.panel}>
           <button className="ibtn" aria-label="Back to series" onClick={() => goBack({ name: 'series', id: x.id })}>
             <HouseIcon />
           </button>
@@ -114,7 +118,7 @@ export function Frame({ x, view }: { x: Series; view: Extract<View, { name: 'fra
         />
       </div>
       {!shownAt && (
-        <button id="showbar" className="ibtn float" aria-label="Show the controls" onClick={showBar}>
+        <button id="showbar" className="ibtn float" aria-label="Show the controls" onClick={showBar} {...move.panel}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="5" cy="12" r="2" />
             <circle cx="12" cy="12" r="2" />
