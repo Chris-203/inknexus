@@ -1,4 +1,4 @@
-import { chapterLink, host, isWebUrl, linkFrom, linkName, movedLink, parseChUrl, relink, stepChapter } from './links';
+import { chapterLink, host, isWebUrl, linkFrom, linkName, movedLink, movedName, parseChUrl, relink, stepChapter } from './links';
 // What the original single-file app's parseChUrl returned for these links, recorded before it was removed.
 import legacy from './fixtures/parseChUrl-legacy.json';
 
@@ -102,6 +102,11 @@ describe('sites that moved', () => {
       '',
     ])
       expect(movedLink(u)).toBe(u);
+  });
+  it('movedName renames a source named after the old domain only', () => {
+    expect(movedName('comix.to')).toBe('comix.li');
+    expect(movedName(' Comix.TO ')).toBe('comix.li');
+    for (const n of ['Comix', '', 'my comix.to'] as const) expect(movedName(n)).toBe(n);
   });
   it('relink moves a source to the address of a pasted chapter link', () => {
     const l = { label: 'Comix', url: 'https://comix.to/title/2x32-s', tpl: '', resume: 'https://comix.to/title/2x32-s/1-chapter-172', rn: 172 };

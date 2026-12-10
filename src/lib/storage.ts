@@ -1,4 +1,4 @@
-import { isWebUrl, movedLink } from './links';
+import { isWebUrl, movedLink, movedName } from './links';
 import type { Link, SavedRanking, Series, State } from './types';
 
 /** Stays 'longstrip' on purpose: libraries saved before the rename to InkNexus live under this key. */
@@ -61,7 +61,7 @@ function uid(): string {
 
 function toLink(v: unknown): Link | null {
   if (!isObj(v) || !web(v.url)) return null;
-  const l: Link = { label: str(v.label), url: linkUrl(v.url) };
+  const l: Link = { label: movedName(str(v.label)), url: linkUrl(v.url) };
   if ('tpl' in v) l.tpl = linkUrl(v.tpl);
   if ('resume' in v) l.resume = linkUrl(v.resume);
   if ('rn' in v) l.rn = num(v.rn);
