@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import { createChanges } from './changes';
 
-/** A question in a sheet, in place of the browser's confirm() and prompt(): with `field`, a text box labeled by it. */
-export type Ask = { title: string; text?: string; action: string; field?: string; done: (answer: string | null) => void };
+/** A question in a sheet, in place of the browser's confirm() and prompt(): with `field`, a text box labeled by it, holding `value` to start. */
+export type Ask = { title: string; text?: string; action: string; field?: string; value?: string; done: (answer: string | null) => void };
 
 const changes = createChanges();
 let open: Ask | null = null;
@@ -21,9 +21,9 @@ export async function confirmStep(title: string, text: string, action: string): 
   return (await ask({ title, text, action })) !== null;
 }
 
-/** Ask the person to type or paste text into a box labeled `field`: what they entered, or '' when they cancel. */
-export async function askText(title: string, field: string, action: string): Promise<string> {
-  return ((await ask({ title, field, action })) ?? '').trim();
+/** Ask the person to type or paste text into a box labeled `field`, holding `value` to start: what they entered, or '' when they cancel. */
+export async function askText(title: string, field: string, action: string, value = ''): Promise<string> {
+  return ((await ask({ title, field, action, value })) ?? '').trim();
 }
 
 /** Close question `q` with the person's answer, null for Cancel. */
