@@ -68,6 +68,28 @@ export function linkFrom(raw: string, label: string): { link: Link; r: ParsedCha
   return { r, link: { label: label.trim(), url: r?.idPrefixed ? r.series : url, tpl: r?.tpl || '', resume: r ? url : '', rn: r?.num || 0 } };
 }
 
+/** Same-site addresses that moved: a link saved on the old address opens the new one. */
+const MOVED = new Map([['comix.to', 'comix.li']]);
+
+/** `u` on its site's current address, for a site in `MOVED`; any other link as it is. Works on patterns with `{n}` too. */
+export function movedLink(u: string): string {
+  const m = /^(https?:\/\/)(?:www\.)?([^/?#:]+)/i.exec(u);
+  const to = m && MOVED.get(m[2]!.toLowerCase());
+  return to ? m[1] + to + u.slice(m[0].length) : u;
+}
+
+/**
+ * Link source `l` updated from chapter link `u`: on its chapter, with the link's pattern. It takes the link's series page
+ * when the site puts an id before the chapter or the link is on another address, such as a site's new domain. Null
+ * when `u` has no chapter number.
+ */
+export function relink(l: Link, u: string): { link: Link; r: ParsedChapterUrl } | null {
+  const r = parseChUrl(u);
+  if (!r) return null;
+  const moved = r.idPrefixed || host(u) !== host(l.url);
+  return { r, link: { ...l, tpl: r.tpl, resume: u, rn: r.num, ...(moved ? { url: r.series } : {}) } };
+}
+
 export function host(u: string): string {
   try {
     return new URL(u).hostname.replace(/^www\./, '');
@@ -105,7 +127,7 @@ export const NOT_WEB = 'That is not a web link. Paste a link that starts with ht
 export const PRESETS: readonly (readonly [name: string, url: string])[] = [
   ['Asura Scans', 'https://asurascans.com/comics/'],
   ['Thunder Scans', 'https://en-thunderscans.com/'],
-  ['Comix', 'https://comix.to/'],
+  ['Comix', 'https://comix.li/'],
   ['Toonily', 'https://toonily.com/'],
   ['Tapas', 'https://tapas.io/'],
   ['MANGA Plus', 'https://mangaplus.shueisha.co.jp/'],
