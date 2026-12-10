@@ -1,4 +1,4 @@
-import { chapterLink, host, isWebUrl, linkFrom, linkName, parseChUrl, stepChapter } from './links';
+import { chapterLink, host, isWebUrl, linkFrom, linkName, movedLink, parseChUrl, relink, stepChapter } from './links';
 // What the original single-file app's parseChUrl returned for these links, recorded before it was removed.
 import legacy from './fixtures/parseChUrl-legacy.json';
 
@@ -81,6 +81,49 @@ describe('link sources', () => {
     expect(stepChapter(12, -1)).toBe(11);
     expect(stepChapter(12.5, -1)).toBe(12);
     expect(stepChapter(0, -1)).toBe(0);
+  });
+});
+
+describe('sites that moved', () => {
+  it('movedLink puts Comix links on comix.li, patterns included', () => {
+    expect(movedLink('https://comix.to/title/abcd-s/12345-chapter-7')).toBe('https://comix.li/title/abcd-s/12345-chapter-7');
+    expect(movedLink('https://www.Comix.to/title/abcd-s')).toBe('https://comix.li/title/abcd-s');
+    expect(movedLink('https://comix.to')).toBe('https://comix.li');
+    expect(movedLink('https://comix.to/s/chapter-{n}')).toBe('https://comix.li/s/chapter-{n}');
+  });
+  it('movedLink leaves other sites, look-alike hosts and empty links alone', () => {
+    for (const u of [
+      'https://comix.li/title/x',
+      'https://comix.st/title/x',
+      'https://comix.ws/title/x',
+      'https://notcomix.to/x',
+      'https://comix.to.example/x',
+      'https://a.example/?u=https://comix.to/',
+      '',
+    ])
+      expect(movedLink(u)).toBe(u);
+  });
+  it('relink moves a source to the address of a pasted chapter link', () => {
+    const l = { label: 'Comix', url: 'https://comix.to/title/2x32-s', tpl: '', resume: 'https://comix.to/title/2x32-s/1-chapter-172', rn: 172 };
+    expect(relink(l, 'https://comix.li/title/2x32-disastrous-necromancer/6066604-chapter-173')?.link).toEqual({
+      label: 'Comix',
+      url: 'https://comix.li/title/2x32-disastrous-necromancer',
+      tpl: '',
+      resume: 'https://comix.li/title/2x32-disastrous-necromancer/6066604-chapter-173',
+      rn: 173,
+    });
+  });
+  it('relink keeps the series page on the same site, and takes the new one on another', () => {
+    const l = { label: '', url: 'https://toonily.com/webtoon/s/', tpl: 'https://toonily.com/webtoon/s/chapter-{n}/', resume: '', rn: 3 };
+    expect(relink(l, 'https://toonily.com/webtoon/s/chapter-9/')?.link).toMatchObject({ url: 'https://toonily.com/webtoon/s/', rn: 9 });
+    expect(relink(l, 'https://toonily.net/webtoon/s/chapter-9/')?.link).toMatchObject({
+      url: 'https://toonily.net/webtoon/s',
+      tpl: 'https://toonily.net/webtoon/s/chapter-{n}/',
+    });
+  });
+  it('relink gives null without a chapter number', () => {
+    expect(relink({ label: '', url: 'https://comix.li/title/x' }, 'https://comix.li/title/x')).toBeNull();
+    expect(relink({ label: '', url: 'https://comix.li/title/x' }, 'not a link')).toBeNull();
   });
 });
 
