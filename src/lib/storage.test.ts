@@ -68,6 +68,12 @@ describe('storage', () => {
     expect(s.lib[1]).toMatchObject({ title: 'No links field', links: [], last: 0 });
     expect(s.lib[1]!.id).toBeTruthy();
   });
+  it('moves saved Comix links from comix.to to comix.li', () => {
+    const l = { label: '', url: 'https://comix.to/title/x', tpl: '', resume: 'https://comix.to/title/x/1-chapter-4', rn: 4 };
+    expect(toState({ lib: [{ id: 'a', title: 'A', links: [l] }] })!.lib[0]!.links).toEqual([
+      { label: '', url: 'https://comix.li/title/x', tpl: '', resume: 'https://comix.li/title/x/1-chapter-4', rn: 4 },
+    ]);
+  });
   it('keeps a Webtoon genre and author as short text, and drops anything else', () => {
     const lib = [
       { id: 'a', title: 'A', genre: ' Drama ', author: 'Some Author' },

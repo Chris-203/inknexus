@@ -9,8 +9,8 @@ import type { Link, Series as SeriesT } from '../lib/types';
 
 /**
  * The series page's ⋮ menu: renaming the series and, when a link-only source `l` is shown, that source's actions:
- * updating the chapter from a copied link (until it knows its chapter link pattern and so has Continue), opening it in
- * the browser, and moving or removing it.
+ * updating the chapter from a copied link (also after it knows its chapter link pattern, so it can follow a site to a
+ * new address), opening it in the browser, and moving or removing it.
  */
 export function LinkMenuSheet({
   x,
@@ -43,9 +43,9 @@ export function LinkMenuSheet({
     <Sheet label={`More for ${name}`} sheet={sheet}>
       <h2>{name}</h2>
       <div className="rows">
-        {l && !l.tpl && (
+        {l && (
           <button
-            className="main"
+            className={l.tpl ? undefined : 'main'}
             onClick={() => {
               // The clipboard is read while the tap still counts as one, which iPhone Safari requires.
               void pasteChapterLink(x.id, i, toast);
@@ -76,9 +76,10 @@ export function LinkMenuSheet({
           </>
         )}
       </div>
-      {l && !l.tpl && (
+      {l && (
         <p className="hint">
-          Copy a chapter link on the site first. InkNexus reads its chapter number and, where it can, learns the pattern so Continue works.
+          Copy a chapter link on the site first. InkNexus reads its chapter number and, where it can, learns the pattern so Continue works. A link from the
+          site's new address moves this source there.
         </p>
       )}
       {l && (

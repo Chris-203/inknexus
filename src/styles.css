@@ -310,7 +310,6 @@ svg.saved{width:18px;height:18px;margin-left:6px;vertical-align:-3px;fill:none;s
 .rbar .chnav{flex-wrap:wrap;justify-content:center}
 .chnav button{background:none;border:0;min-width:44px;height:44px;padding:0;font:20px system-ui,sans-serif;color:var(--text);cursor:pointer}
 .chnav button:disabled{opacity:.35;cursor:default}
-.chnav button.txt{padding:0 12px;font:700 var(--font-sm) var(--body)}
 .rbar .chnav b{flex:none;padding:0 4px;font-size:15px;white-space:nowrap}
 .chnav b span{color:var(--muted);font-weight:400}
 /* the chapter's credit on its own line under the switcher; width 0 and no side padding keep it from widening the switcher */

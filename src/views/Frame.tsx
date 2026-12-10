@@ -3,7 +3,7 @@ import { useApp, type View } from '../context';
 import { HouseIcon } from '../components/HouseIcon';
 import { TopBar } from '../components/TopBar';
 import { fmt } from '../lib/format';
-import { chapterLink, host, linkName, nextWhole, stepChapter } from '../lib/links';
+import { chapterLink, host, nextWhole, stepChapter } from '../lib/links';
 import { getFrameZoom, setFrameZoom, stepZoom, ZOOM_STEPS } from '../lib/siteSettings';
 import { setLast } from '../lib/store';
 import type { Series } from '../lib/types';
@@ -44,8 +44,9 @@ export function Frame({ x, view }: { x: Series; view: Extract<View, { name: 'fra
     toast(`Chapter ${fmt(view.ch)} marked read`, 'update');
     toChapter(stepChapter(view.ch, 1));
   };
-  const plusOne = () => {
-    const n = nextWhole(x.last || 0);
+  // Without a chapter to step through, the arrows move the last chapter read instead.
+  const last = x.last || 0;
+  const markLast = (n: number) => {
     setLast(x.id, n);
     toast(`Now on chapter ${fmt(n)}`, 'update');
   };
@@ -73,9 +74,12 @@ export function Frame({ x, view }: { x: Series; view: Extract<View, { name: 'fra
             </>
           ) : (
             <>
-              <b>{linkName(l)}</b>
-              <button className="txt" aria-label="Mark next chapter read" onClick={plusOne}>
-                +1 ch
+              <button aria-label={`Back to chapter ${fmt(stepChapter(last, -1))}`} disabled={!last} onClick={() => markLast(stepChapter(last, -1))}>
+                ‹
+              </button>
+              <b>Ch. {fmt(last)}</b>
+              <button aria-label={`Mark chapter ${fmt(nextWhole(last))} read`} onClick={() => markLast(nextWhole(last))}>
+                ›
               </button>
             </>
           )}
