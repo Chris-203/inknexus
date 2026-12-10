@@ -1,4 +1,4 @@
-import { getFrameZoom, opensInBrowser, setFrameZoom, setOpensInBrowser, stepZoom } from './siteSettings';
+import { getControlsSpot, getFrameZoom, opensInBrowser, setControlsSpot, setFrameZoom, setOpensInBrowser, stepZoom } from './siteSettings';
 
 const memory = new Map<string, string>();
 beforeEach(() => {
@@ -28,5 +28,14 @@ describe('site settings', () => {
     expect(opensInBrowser('b.example')).toBe(false);
     setOpensInBrowser('a.example', false);
     expect(opensInBrowser('a.example')).toBe(false);
+  });
+  it('remembers where the controls were moved per site and ignores bad saved values', () => {
+    expect(getControlsSpot('a.example')).toEqual({ left: false, y: 0 });
+    setControlsSpot('a.example', { left: true, y: 0.5 });
+    expect(getControlsSpot('a.example')).toEqual({ left: true, y: 0.5 });
+    expect(getControlsSpot('b.example')).toEqual({ left: false, y: 0 });
+    memory.set('inknexus-frame-controls', JSON.stringify({ 'a.example': { left: true, y: 3 }, 'b.example': { left: 'yes', y: 0 } }));
+    expect(getControlsSpot('a.example')).toEqual({ left: false, y: 0 });
+    expect(getControlsSpot('b.example')).toEqual({ left: false, y: 0 });
   });
 });
