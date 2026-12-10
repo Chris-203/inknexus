@@ -78,6 +78,11 @@ export function movedLink(u: string): string {
   return to ? m[1] + to + u.slice(m[0].length) : u;
 }
 
+/** A link source's name with a moved site's old domain, such as a label typed as comix.to, changed to the new one. */
+export function movedName(name: string): string {
+  return MOVED.get(name.trim().toLowerCase()) ?? name;
+}
+
 /**
  * Link source `l` updated from chapter link `u`: on its chapter, with the link's pattern. It takes the link's series page
  * when the site puts an id before the chapter or the link is on another address, such as a site's new domain. Null
