@@ -17,11 +17,16 @@ describe('ask', () => {
     expect(await no).toBe(false);
   });
 
-  it('gives the typed text trimmed, or nothing on Cancel', async () => {
+  it('gives the typed text trimmed, starts with a given value, and gives nothing on Cancel', async () => {
     const typed = askText('Paste the chapter link', 'Chapter link', 'Use link');
     expect(useAsk()!.field).toBe('Chapter link');
     answer(useAsk()!, '  https://x.example/ch-5 ');
     expect(await typed).toBe('https://x.example/ch-5');
+
+    const filled = askText('Paste the chapter link', 'Chapter link', 'Use link', 'https://x.example/ch-4');
+    expect(useAsk()!.value).toBe('https://x.example/ch-4');
+    answer(useAsk()!, 'https://x.example/ch-4');
+    expect(await filled).toBe('https://x.example/ch-4');
 
     const cancelled = askText('Paste the chapter link', 'Chapter link', 'Use link');
     answer(useAsk()!, null);
