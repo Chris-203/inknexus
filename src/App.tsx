@@ -181,6 +181,8 @@ export function App() {
   const under = info && cameFrom() === tab ? tab : null;
   return (
     <AppContext.Provider value={api}>
+      {/* iOS 26 blurs the top of a Home Screen app unless something fixed and solid covers it (#topedge in styles.css) */}
+      {!full && <div id="topedge" aria-hidden="true" />}
       <div id="app">
         {kept.includes('library') && (
           <div hidden={view.name !== 'library'} className={under === 'library' ? 'under' : undefined}>
