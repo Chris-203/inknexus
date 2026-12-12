@@ -5,7 +5,7 @@
 :root{--head:Bangers,Impact,sans-serif;--body:'Comic Neue',system-ui,-apple-system,'Segoe UI',sans-serif}
 /* the only text sizes and corner radii the app uses; pick the nearest one rather than adding another */
 :root{--font-xs:12px;--font-sm:14px;--font-base:16px;--font-lg:20px;--font-xl:28px;--radius-sm:6px;--radius-md:10px;--radius-lg:16px;--radius-full:99px}
-/* the reader's and site view's floating controls start this far below the status bar: in a Home Screen app, iOS 26 blurs about 20pt further under the status bar than Safari does, the controls included */
+/* the app's headers and the reader's and site view's floating controls start this far below the status bar: in a Home Screen app, iOS 26 blurs about 20pt further under the status bar than Safari does, the controls included, and a fixed solid header at the top does not stop it */
 :root{--blur-edge:0px}
 html.standalone{--blur-edge:24px}
 /* color themes (lib/theme.ts); Sumi Ink is the default */
@@ -34,7 +34,7 @@ body.peek #app>:not([hidden]){position:relative;z-index:6;min-height:100dvh;back
 body.peek:has(#app>.under) #nav{display:flex}
 button,input{font:inherit;color:inherit}
 h1,h2{font-family:var(--head);font-weight:400;letter-spacing:.02em;margin:0}
-header{display:flex;align-items:baseline;justify-content:space-between;gap:4px;padding:4px 12px 10px 16px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:4px;padding:calc(4px + var(--blur-edge)) 12px 10px 16px}
 header h1{font-size:var(--font-lg);margin-right:auto;align-self:center}
 /* Browse shows the app's mark; with no header buttons beside it, the search bar starts just under it */
 header .logo{display:flex;padding-top:8px}
@@ -84,7 +84,7 @@ header .btn,header .ibtn{align-self:center}
 /* My Series' header and shelf tabs, kept in view while the shelf scrolls under them. Fixed, not sticky, so iPhone's bounce at the top of the page moves only the shelf; .lspot holds its place in the page (its height is set in Library.tsx) and, like .rbar, reaches up under the status bar */
 .lspot{margin-top:calc(-1 * env(safe-area-inset-top,0px))}
 .lhead{position:fixed;top:0;left:0;right:0;z-index:4;background:var(--bg);padding-top:env(safe-area-inset-top,0px)}
-.lhead .rbar{position:static;margin-top:0;padding-top:8px}
+.lhead .rbar{position:static;margin-top:0;padding-top:calc(8px + var(--blur-edge))}
 /* My Series' shelf tabs: plain names in a row, the open one underlined */
 .tabs{display:flex;gap:16px;padding:0 16px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 .tabs button{flex:none;min-height:44px;padding:0;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);font:700 var(--font-sm)/1 var(--body);text-transform:uppercase;letter-spacing:.03em;cursor:pointer}
@@ -197,7 +197,7 @@ details.info .pad p{margin:0}
 #nav svg,.ibtn svg,.lbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ibtn svg.dots{fill:currentColor;stroke:none}
 #nav button.lit{color:var(--accent)}
-.backbar{padding:6px 12px 0;display:flex;justify-content:space-between}
+.backbar{padding:calc(6px + var(--blur-edge)) 12px 0;display:flex;justify-content:space-between}
 .top{display:flex;gap:14px;padding:16px}
 .top .cover{width:96px;flex:none}
 .top .info{flex:1;min-width:0}
@@ -267,7 +267,7 @@ button.more{background:none;border:0;padding:0 2px;min-height:44px;margin:-10px 
 .chtxt b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ch .chev{flex:none;font-size:var(--font-lg);line-height:1}
 /* the Download sheet fills the screen: its title and close at the top, the chapters scrolling between, Download at the bottom. Each chapter has a circle to tick, which a drag along the circles ticks too, or its saving state. */
-#modal .sheet.full{display:flex;flex-direction:column;height:100%;max-height:none;border-top:0;border-radius:0;padding-top:calc(8px + env(safe-area-inset-top,0px));box-shadow:none}
+#modal .sheet.full{display:flex;flex-direction:column;height:100%;max-height:none;border-top:0;border-radius:0;padding-top:calc(8px + var(--blur-edge) + env(safe-area-inset-top,0px));box-shadow:none}
 .pickhead{display:flex;align-items:center;padding:0 8px 0 0}
 #modal .pickhead h2{flex:1;padding:0 16px}
 .picklist{flex:1;overflow:auto}
@@ -445,7 +445,7 @@ html:has(#rcover) :is(.rtrack,#totop){visibility:hidden}
 #modal.closing .sheet{animation:slide-down .2s ease-in forwards}
 /* a drawer: full height on the right edge, sliding in from the side, as wide as its widest part (the theme cards). Square, like a full-height iPhone sidebar: rounded corners would stay at the screen's top and bottom while its cards scroll past them */
 #modal.side{align-items:stretch;justify-content:flex-end}
-#modal .sheet.drawer{width:min-content;max-width:var(--drawer);max-height:none;border-top:0;border-left:1px solid var(--line);border-radius:0;padding-top:calc(18px + env(safe-area-inset-top,0px));animation-name:slide-in;box-shadow:-4px 0 24px rgba(0,0,0,.3)}
+#modal .sheet.drawer{width:min-content;max-width:var(--drawer);max-height:none;border-top:0;border-left:1px solid var(--line);border-radius:0;padding-top:calc(max(18px, 4px + var(--blur-edge)) + env(safe-area-inset-top,0px));animation-name:slide-in;box-shadow:-4px 0 24px rgba(0,0,0,.3)}
 #modal.closing .sheet.drawer{animation-name:slide-out}
 #modal .sheet:focus{outline:none}
 /* a bottom sheet's grabber (Sheet in components/Sheet.tsx): it stays at the top while the sheet scrolls, so it reaches up over the sheet's top padding, which sticky positions count; pull it down, or tap it, to close the sheet */
