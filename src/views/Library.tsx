@@ -7,6 +7,7 @@ import { LibraryWelcome } from '../components/LibraryWelcome';
 import { OfflineChapters } from '../components/OfflineChapters';
 import { SeriesViews } from '../components/SeriesViews';
 import { Sheet, useDialogFocus, useSheet } from '../components/Sheet';
+import { StatusTest } from '../components/StatusTest';
 import { SyncSettings } from '../components/SyncSettings';
 import { ThemePicker } from '../components/ThemePicker';
 import { WebtoonSheet } from '../components/WebtoonSheet';
@@ -378,6 +379,7 @@ function SettingsSheet({ onClose, onWebtoon }: { onClose: () => void; onWebtoon:
       </div>
       <SyncSettings />
       <BackupSettings close={sheet.close} onWebtoon={onWebtoon} />
+      <StatusTest />
     </Sheet>
   );
 }
