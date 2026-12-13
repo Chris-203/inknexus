@@ -9,8 +9,8 @@ const KEY = 'inknexus-status-test';
 /** How tall the box is: off, a height in px, half the screen or the whole screen. */
 export const BOX_SIZES = ['off', '2', '8', '24', '60', 'half', 'full'] as const;
 export const BOX_COLORS = { theme: 'var(--bg)', black: '#000', white: '#fff', red: '#e00' } as const;
-/** Headers' and the floating controls' start below the status bar, in px; null is the app's own (24 in the Home Screen app, else 0). */
-export const HEADER_STARTS = [null, 0, 8, 16, 24, 32, 40, 48] as const;
+/** Headers' and the floating controls' start below the status bar, in px; null is the app's own. */
+export const HEADER_STARTS = [null, 0, 8, 12, 16, 24, 32, 40, 48] as const;
 /** The site view's start below the status bar, in px; null runs the site under the status bar, as the app does. */
 export const SITE_STARTS = [null, 0, 8, 16, 24, 32] as const;
 
