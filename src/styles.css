@@ -327,7 +327,7 @@ svg.saved{width:18px;height:18px;margin-left:6px;vertical-align:-3px;fill:none;s
 /* how far through the chapter, a thin line along the top that stays while the controls hide */
 .rtrack{position:fixed;left:0;right:0;bottom:0;height:3px;background:var(--accent);transform:scaleX(0);transform-origin:0 0;z-index:6;pointer-events:none}
 /* in-app site view: the site fills the whole screen, up under the status bar like the reader's pages, under the floating controls */
-.fview{display:flex;flex-direction:column;height:100dvh;margin-top:calc(-1 * env(safe-area-inset-top,0px))}
+.fview{display:flex;flex-direction:column;height:100dvh;margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:var(--site-top,0px)}
 /* site zoom (--fz): the site is laid out narrower and scaled back up to fill the space, like the browser's text zoom */
 .fwrap{flex:1;min-height:0;position:relative;overflow:hidden}
 iframe.frame{--fz:1;position:absolute;top:0;left:0;width:calc(100% / var(--fz));height:calc(100% / var(--fz));transform:scale(var(--fz));transform-origin:0 0;border:0;background:#fff}
@@ -481,3 +481,10 @@ html:has(#rcover) :is(.rtrack,#totop){visibility:hidden}
 @keyframes shimmer{from{background-position:100% 0}to{background-position:0 0}}
 /* sheets still run a near-instant animation so closing finishes */
 @media (prefers-reduced-motion:reduce){.chcredit.long span{flex:initial;min-width:0;margin:0 10px;padding:0;animation:none}.chcredit [aria-hidden]{display:none}#toast,.rbar,#unzoom,#strip,.pvstrip,.navpill,details.info summary::before,.opt input,.opt input::before{transition:none}#showbar,.sk i,#pages img{animation:none}#modal.on,#modal.on .sheet,#modal.closing,#modal.closing .sheet,#rcover.out,#hold,.held .card,.hmenu,#launch.out{animation-duration:1ms}}
+/* Status bar test in Settings (lib/statusTest.ts): a solid box at the top, over the app under the drawer, or behind the app as its background */
+#sbtest{position:fixed;left:0;right:0;z-index:9;pointer-events:none}
+#sbtest.behind{z-index:-1}
+html.sbbehind body{background:transparent}
+.picks{display:flex;flex-wrap:wrap;padding:0 12px 4px}
+.picks .chip{padding:0 10px}
+.ptitle{margin:0;padding:8px 16px 2px;font-size:var(--font-sm);color:var(--muted)}
