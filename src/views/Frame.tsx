@@ -6,6 +6,7 @@ import { fmt } from '../lib/format';
 import { chapterLink, host, nextWhole, stepChapter } from '../lib/links';
 import { useMoveControls } from '../lib/moveControls';
 import { getFrameZoom, setFrameZoom, stepZoom, ZOOM_STEPS } from '../lib/siteSettings';
+import { sharePage } from '../lib/share';
 import { setLast } from '../lib/store';
 import type { Series } from '../lib/types';
 
@@ -102,6 +103,13 @@ export function Frame({ x, view }: { x: Series; view: Extract<View, { name: 'fra
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M20 12a8 8 0 1 1-2.34-5.66" />
               <path d="M20 4v4h-4" />
+            </svg>
+          </button>
+          <button className="ibtn" aria-label="Share" title="Share" onClick={() => void sharePage(x.title, u, toast)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 15V3" />
+              <path d="M8 7l4-4 4 4" />
+              <path d="M8 11H6v10h12V11h-2" />
             </svg>
           </button>
           <a className="ibtn" href={u} target="_blank" rel="noopener noreferrer" aria-label="Open in browser" title="Open in browser">
