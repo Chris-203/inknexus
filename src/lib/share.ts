@@ -12,18 +12,22 @@ export function shareUrl(x: Series): string | undefined {
 }
 
 /** Share a series' title and page through the share sheet, or copy them where the browser has none. */
-export async function shareSeries(x: Series, toast: Toast) {
-  const url = shareUrl(x);
+export function shareSeries(x: Series, toast: Toast) {
+  return sharePage(x.title, shareUrl(x), toast);
+}
+
+/** Share a title and page through the share sheet, or copy them where the browser has none. */
+export async function sharePage(title: string, url: string | undefined, toast: Toast) {
   if (navigator.share) {
     try {
-      await navigator.share({ title: x.title, url });
+      await navigator.share({ title, url });
     } catch (e) {
       if (!(e instanceof DOMException && e.name === 'AbortError')) toast(`Could not share (${why(e)}). Tap Share again`, 'error');
     }
     return;
   }
   try {
-    await navigator.clipboard.writeText(url ? `${x.title} ${url}` : x.title);
+    await navigator.clipboard.writeText(url ? `${title} ${url}` : title);
     toast(url ? 'Copied the link' : 'Copied the title');
   } catch {
     toast('Could not copy. Allow clipboard access for InkNexus, then tap Share again', 'error');
