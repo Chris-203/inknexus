@@ -18,6 +18,7 @@ import { useDownloads } from '../lib/downloads';
 import { titleHas } from '../lib/format';
 import { useHold } from '../lib/hold';
 import { SHELVES, setLibraryShelf, type LibraryTab, shelfName, shelfOf, useLibraryShelf, useLibraryView } from '../lib/libraryView';
+import { setPagesUnderStatusBar, usePagesUnderStatusBar } from '../lib/readerTop';
 import { setShowsReadingUpdates, useShowsReadingUpdates } from '../lib/readingUpdates';
 import { useShelfSwipe } from '../lib/shelfSwipe';
 import { shareSeries } from '../lib/share';
@@ -366,6 +367,7 @@ function MoveSheet({ from, onMove, onClose }: { from?: Shelf; onMove: (k: Shelf)
 function SettingsSheet({ onClose, onWebtoon }: { onClose: () => void; onWebtoon: () => void }) {
   const sheet = useSheet(onClose);
   const updates = useShowsReadingUpdates();
+  const under = usePagesUnderStatusBar();
   return (
     <Sheet label="Settings" sheet={sheet} drawer>
       <h2>Settings</h2>
@@ -374,6 +376,10 @@ function SettingsSheet({ onClose, onWebtoon }: { onClose: () => void; onWebtoon:
         <label className="opt">
           Show reading updates, like "Chapter 5 marked read" and "Zoom 150%"
           <input type="checkbox" role="switch" checked={updates} onChange={(e) => setShowsReadingUpdates(e.target.checked)} />
+        </label>
+        <label className="opt">
+          Start MangaDex chapters at the very top, under the status bar
+          <input type="checkbox" role="switch" checked={under} onChange={(e) => setPagesUnderStatusBar(e.target.checked)} />
         </label>
       </div>
       <SyncSettings />

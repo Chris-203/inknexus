@@ -5,7 +5,7 @@ import { TopBar } from '../components/TopBar';
 import { fmt } from '../lib/format';
 import { chapterLink, host, nextWhole, stepChapter } from '../lib/links';
 import { useMoveControls } from '../lib/moveControls';
-import { getFrameZoom, setFrameZoom, stepZoom, ZOOM_STEPS } from '../lib/siteSettings';
+import { getFrameZoom, setFrameZoom, stepZoom, useRunsUnderStatusBar, ZOOM_STEPS } from '../lib/siteSettings';
 import { setLast } from '../lib/store';
 import type { Series } from '../lib/types';
 
@@ -16,6 +16,7 @@ export function Frame({ x, view }: { x: Series; view: Extract<View, { name: 'fra
   const u = view.url || l.url;
   const site = host(u);
   const [fz, setFz] = useState(() => getFrameZoom(site));
+  const under = useRunsUnderStatusBar(site);
   // When the bar was last shown, or 0 while it is hidden. Showing it again restarts the timer below.
   const [shownAt, setShownAt] = useState(() => Date.now());
   const showBar = () => setShownAt(Date.now());
@@ -63,7 +64,7 @@ export function Frame({ x, view }: { x: Series; view: Extract<View, { name: 'fra
   };
 
   return (
-    <div className={move.left ? 'fview left' : 'fview'} style={move.style}>
+    <div className={['fview', move.left && 'left', under && 'under'].filter(Boolean).join(' ')} style={move.style}>
       <TopBar off={!shownAt} over>
         <div className="chnav" {...move.panel}>
           {view.ch && l.tpl ? (
