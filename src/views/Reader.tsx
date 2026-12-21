@@ -18,7 +18,6 @@ import { nextChapter, preloadChapter } from '../lib/preload';
 import { previewLength, useKeepReading } from '../lib/preview';
 import { readProgress } from '../lib/progress';
 import { usePullNext } from '../lib/pullNext';
-import { usePagesUnderStatusBar } from '../lib/readerTop';
 import { useScrollModes } from '../lib/scrollModes';
 import { getSpot, setSpot, spotAt, type Spot } from '../lib/spots';
 import { findSeries, setLast } from '../lib/store';
@@ -208,7 +207,6 @@ export function Reader({ x, n, preview }: { x: Series; n: number; preview?: Sear
   // the pages filling. Only once the last page has shown or failed, so a loading chapter never skips ahead.
   const pullTo = !lastShown ? undefined : preview ? keepReading : next && !next.ext ? () => toChapter(next.num) : undefined;
   const pulled = usePullNext(pullTo);
-  const under = usePagesUnderStatusBar();
 
   const toSeries = () => goBack(preview ? { name: 'details', o: preview } : { name: 'series', id: x.id });
   const backToTop = () => {
@@ -296,11 +294,7 @@ export function Reader({ x, n, preview }: { x: Series; n: number; preview?: Sear
           onZoom={zoomBy}
         />
       </TopBar>
-      <div
-        id="strip"
-        className={[under && 'under', pulled && 'pulling'].filter(Boolean).join(' ') || undefined}
-        style={pulled ? { transform: `translateY(${-pulled}px)` } : undefined}
-      >
+      <div id="strip" className={pulled ? 'pulling' : undefined} style={pulled ? { transform: `translateY(${-pulled}px)` } : undefined}>
         {content}
         {pullTo && <PullNext pulled={pulled} label={preview ? 'Pull to keep reading' : 'Pull to read next chapter'} />}
       </div>
