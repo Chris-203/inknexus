@@ -36,6 +36,11 @@ export function updateSeries(id: string, change: (x: Series) => Partial<Series>)
   commit({ ...state, lib: state.lib.map((x) => (x.id === id ? { ...x, ...change(x) } : x)) });
 }
 
+/** Mark a series just opened to read, so it moves to the front of the library. */
+export function touchSeries(id: string) {
+  updateSeries(id, () => ({ t: Date.now() }));
+}
+
 /** Set the last chapter read; the series moves to the front of the library. */
 export function setLast(id: string, n: number) {
   updateSeries(id, () => ({ last: Math.max(0, n), t: Date.now() }));

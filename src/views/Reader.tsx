@@ -20,7 +20,7 @@ import { readProgress } from '../lib/progress';
 import { usePullNext } from '../lib/pullNext';
 import { useScrollModes } from '../lib/scrollModes';
 import { getSpot, setSpot, spotAt, type Spot } from '../lib/spots';
-import { findSeries, setLast } from '../lib/store';
+import { findSeries, setLast, touchSeries } from '../lib/store';
 import type { SearchResult, Series } from '../lib/types';
 import { useLoad } from '../lib/useLoad';
 import { zoomable } from '../lib/zoom';
@@ -69,6 +69,11 @@ export function Reader({ x, n, preview }: { x: Series; n: number; preview?: Sear
   // Undefined until the pages are measured, so leaving while they load keeps the saved spot.
   const spot = useRef<Spot | null | undefined>(undefined);
   const finished = useRef(false);
+
+  // However a chapter opens, its series moves to the front of My Series.
+  useEffect(() => {
+    if (!preview) touchSeries(x.id);
+  }, []);
 
   useEffect(() => {
     if (preview) return;

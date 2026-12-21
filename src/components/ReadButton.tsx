@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useApp } from '../context';
 import { fmt } from '../lib/format';
+import { touchSeries } from '../lib/store';
 import type { Chapter, Series } from '../lib/types';
 
 /** Open chapter `c` of series `id` in the reader, or on the official site when it is hosted there. */
@@ -8,6 +9,7 @@ export function useReadChapter() {
   const { navigate, toast } = useApp();
   return (id: string, c: Chapter, replace?: boolean) => {
     if (!c.ext) return navigate({ name: 'reader', id, n: c.num }, replace);
+    touchSeries(id);
     window.open(c.ext, '_blank', 'noopener');
     toast(`Chapter ${fmt(c.num)} opens on the official site`);
   };

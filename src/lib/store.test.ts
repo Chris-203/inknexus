@@ -1,4 +1,4 @@
-import { getState, joined, lookFrom, mergeSeries, moveLink, removeSeries, replaceState, setShelf, shownSource, sourceFrom } from './store';
+import { getState, joined, lookFrom, mergeSeries, moveLink, removeSeries, replaceState, setShelf, shownSource, sourceFrom, touchSeries } from './store';
 import type { Series } from './types';
 
 function series(id: string): Series {
@@ -19,6 +19,17 @@ describe('removeSeries', () => {
   it('ignores ids that are not in the library', () => {
     removeSeries('z');
     expect(getState().lib.map((x) => x.id)).toEqual(['a', 'b', 'c']);
+  });
+});
+
+describe('touchSeries', () => {
+  it('marks only that series as just opened and keeps its last chapter', () => {
+    replaceState({ lib: [{ ...series('a'), last: 7 }, series('b')] });
+    touchSeries('a');
+    const [a, b] = getState().lib;
+    expect(a!.t).toBeGreaterThan(0);
+    expect(a!.last).toBe(7);
+    expect(b!.t).toBe(0);
   });
 });
 
