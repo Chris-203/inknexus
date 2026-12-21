@@ -1,4 +1,14 @@
-import { getControlsSpot, getFrameZoom, opensInBrowser, setControlsSpot, setFrameZoom, setOpensInBrowser, stepZoom } from './siteSettings';
+import {
+  getControlsSpot,
+  getFrameZoom,
+  opensInBrowser,
+  runsUnderStatusBar,
+  setControlsSpot,
+  setFrameZoom,
+  setOpensInBrowser,
+  setRunsUnderStatusBar,
+  stepZoom,
+} from './siteSettings';
 
 const memory = new Map<string, string>();
 beforeEach(() => {
@@ -28,6 +38,18 @@ describe('site settings', () => {
     expect(opensInBrowser('b.example')).toBe(false);
     setOpensInBrowser('a.example', false);
     expect(opensInBrowser('a.example')).toBe(false);
+  });
+  it('runs a site under the status bar only once turned on, apart from open-in-browser', () => {
+    expect(runsUnderStatusBar('a.example')).toBe(false);
+    setRunsUnderStatusBar('a.example', true);
+    setOpensInBrowser('b.example', true);
+    expect(runsUnderStatusBar('a.example')).toBe(true);
+    expect(runsUnderStatusBar('b.example')).toBe(false);
+    expect(opensInBrowser('a.example')).toBe(false);
+    setRunsUnderStatusBar('a.example', false);
+    expect(runsUnderStatusBar('a.example')).toBe(false);
+    memory.set('inknexus-frame-under-status-bar', JSON.stringify({ 'a.example': true }));
+    expect(runsUnderStatusBar('a.example')).toBe(false);
   });
   it('remembers where the controls were moved per site and ignores bad saved values', () => {
     expect(getControlsSpot('a.example')).toEqual({ left: false, y: 0 });
