@@ -18,13 +18,16 @@ export function isWebUrl(u: string): boolean {
   }
 }
 
+/** The words sites put before a chapter's number in its address. */
+const WORD = '(?:chapter|chap|ch|episode|ep|c)';
+
 /** Read the chapter number from a pasted chapter link, and learn the URL pattern where the site allows it. */
 export function parseChUrl(u: string): ParsedChapterUrl | null {
   if (!isWebUrl(u)) return null;
   const o = new URL(u);
   if (/(^|\.)webtoons\.com$/.test(o.hostname)) return webtoonUrl(o);
   const rest = u.slice(o.origin.length);
-  const re = /(?:^|[\/\-_=])(?:chapter|chap|ch|episode|ep|c)[-_\/ .=]?(\d+)(?:[-_.](\d))?(?!\d)/gi;
+  const re = new RegExp(String.raw`(?:^|[/\-_=])${WORD}[-_/ .=]?(\d+)(?:[-_.](\d))?(?!\d)`, 'gi');
   let m: RegExpExecArray | null;
   let hit: RegExpExecArray | null = null;
   while ((m = re.exec(rest))) hit = m;
@@ -93,6 +96,31 @@ export function relink(l: Link, u: string): { link: Link; r: ParsedChapterUrl } 
   if (!r) return null;
   const moved = r.idPrefixed || host(u) !== host(l.url);
   return { r, link: { ...l, tpl: r.tpl, resume: u, rn: r.num, ...(moved ? { url: r.series } : {}) } };
+}
+
+/** Where a series sits on its site: a series page's address, or a chapter link's up to its chapter part, as `site.com/comics/name`. */
+function placeOf(u: string): string {
+  const r = parseChUrl(u);
+  const o = new URL(u);
+  const at = !r ? o.origin + o.pathname : r.idPrefixed ? r.series : r.tpl.split('{n}')[0]!.replace(new RegExp(`[-_/=]${WORD}[-_/ .=]?$`, 'i'), '');
+  return at
+    .replace(/^https?:\/\/(?:www\.)?/, '')
+    .replace(/\/+$/, '')
+    .toLowerCase();
+}
+
+/**
+ * Whether chapter link `u` is of the series at link source `l`: in the same place as its page or its saved chapter.
+ * Sites such as `site.com/name-chapter-5` keep chapters apart from the series page (`site.com/manga/name`), so there the
+ * name says.
+ */
+export function isChapterOf(l: Link, u: string): boolean {
+  if (!isWebUrl(l.url) || !isWebUrl(u)) return false;
+  const at = placeOf(u);
+  // A link to only the site says nothing about the series.
+  if (!at.includes('/')) return false;
+  if (at === placeOf(l.url) || (l.resume && isWebUrl(l.resume) && at === placeOf(l.resume))) return true;
+  return host(l.url) === host(u) && !parseChUrl(l.url) && at.split('/').pop() === placeOf(l.url).split('/').pop();
 }
 
 export function host(u: string): string {

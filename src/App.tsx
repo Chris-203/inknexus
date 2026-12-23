@@ -4,6 +4,7 @@ import { AskSheet } from './components/AskSheet';
 import { ImportSheet } from './components/ImportSheet';
 import { TabBar } from './components/TabBar';
 import { useAsk } from './lib/ask';
+import { bookmarkedLink, takeBookmark } from './lib/chapterBookmark';
 import { movedTo } from './lib/deviceSync';
 import { chaptersDiffer, mergeImport, planImport, type Duplicate } from './lib/importBackup';
 import { endLaunch } from './lib/launch';
@@ -138,6 +139,14 @@ export function App() {
     toastTimer.current = window.setTimeout(hideToast, action ? 5000 : 3200);
   }, []);
   useWebtoonDrop(toast);
+
+  // The Safari bookmark opens the app with a chapter's link in the address; take it out, then open its series.
+  useEffect(() => {
+    const u = bookmarkedLink(location.hash);
+    if (u === null) return;
+    history.replaceState(history.state, '', location.pathname + location.search);
+    void takeBookmark(u, toast).then((id) => id && navigate({ name: 'series', id }));
+  }, []);
 
   const api: AppApi = useMemo(
     () => ({ navigate, goBack, toast, importBackup: () => fileRef.current?.click(), search, setSearch }),
