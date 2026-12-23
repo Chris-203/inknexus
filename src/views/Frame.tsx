@@ -5,6 +5,7 @@ import { TopBar } from '../components/TopBar';
 import { fmt } from '../lib/format';
 import { chapterLink, host, nextWhole, stepChapter } from '../lib/links';
 import { useMoveControls } from '../lib/moveControls';
+import { pasteChapterLink } from '../lib/pasteLink';
 import { getFrameZoom, setFrameZoom, stepZoom, useRunsUnderStatusBar, ZOOM_STEPS } from '../lib/siteSettings';
 import { setLast } from '../lib/store';
 import type { Series } from '../lib/types';
@@ -55,6 +56,12 @@ export function Frame({ x, view }: { x: Series; view: Extract<View, { name: 'fra
     setLast(x.id, n);
     toast(`Now on chapter ${fmt(n)}`, 'update');
   };
+  // The app cannot see which chapter the site moved on to, but a chapter link copied on the site says.
+  const paste = async () => {
+    const to = await pasteChapterLink(x.id, view.i, toast);
+    // The site view can be closed while the paste waits for an answer.
+    if (to && tools.current) navigate({ ...view, ch: to.num, url: to.url }, true);
+  };
   // The site is laid out narrower and scaled back up to fill the screen, like the browser's text zoom.
   const zoom = (d: number) => {
     const z = stepZoom(fz, d);
@@ -92,6 +99,13 @@ export function Frame({ x, view }: { x: Series; view: Extract<View, { name: 'fra
         <div ref={tools} className="rtools" role="toolbar" aria-label="Site" aria-orientation="vertical" {...move.panel}>
           <button className="ibtn" aria-label="Back to series" onClick={() => goBack({ name: 'series', id: x.id })}>
             <HouseIcon />
+          </button>
+          <button className="ibtn" aria-label="Paste a copied chapter link" title="Paste a copied chapter link" onClick={() => void paste()}>
+            {/* a clipboard with an arrow into it */}
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+              <path d="M9 3h6v4H9zM12 10.5v6.5M9 14l3 3 3-3" />
+            </svg>
           </button>
           <button className="ibtn" aria-label="Zoom in" disabled={fz === ZOOM_STEPS.at(-1)} onClick={() => zoom(1)}>
             +
