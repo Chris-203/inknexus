@@ -2,11 +2,11 @@ import { useState, type FormEvent } from 'react';
 import { useApp } from '../context';
 import { why } from '../lib/api';
 import { confirmStep } from '../lib/ask';
-import { joinSync, startSync, stopSync, syncNow, syncStatus, useSync } from '../lib/deviceSync';
+import { joinSync, saveCode, startSync, stopSync, syncNow, syncStatus, useSync } from '../lib/deviceSync';
 
 /**
  * Sync in the Settings drawer. While it is off: turn it on, or enter the code another device shows. While it is on: how
- * the last sync went, the code to enter on the other devices, and a new code or turning it off.
+ * the last sync went, the code to enter on the other devices, a reminder to save it, and a new code or turning it off.
  */
 export function SyncSettings() {
   const { toast } = useApp();
@@ -89,10 +89,16 @@ export function SyncSettings() {
           Enter this code on your other devices. A copy of your library is kept online under it, and anyone with the code can read and change it, so keep it to
           yourself.
         </p>
+        <p className="credit" aria-live="polite">
+          {sync.saved
+            ? 'You saved this code. If you lose your devices, enter it on a new one to get your library back.'
+            : 'You have not saved this code from this device yet. If you lose every synced device, your synced library cannot be opened without it.'}
+        </p>
         <div className="rows">
           <button className="main" onClick={copy}>
             Copy code
           </button>
+          <button onClick={saveCode}>Save code to a file</button>
           <button disabled={sync.busy} onClick={syncNow}>
             {sync.busy ? 'Syncing…' : 'Sync now'}
           </button>

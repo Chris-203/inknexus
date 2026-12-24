@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { createChanges } from './changes';
 import { daysAgo } from './format';
+import { saveFile } from './saveFile';
 import { readJson, writeJson } from './storage';
 import type { State } from './types';
 
@@ -31,35 +32,9 @@ export function backupStatus(s: State, at: number, now = Date.now()): string {
   return `Last backed up ${daysAgo(at, now)}.${changed ? ' Your reading changed since then.' : ''}`;
 }
 
-/**
- * Save `s` as a backup file. On a phone it goes through the share sheet, where Save to Files can put it in iCloud Drive
- * or Google Drive and AirDrop can send it to another device; elsewhere, or when sharing fails, it downloads. Closing the
- * share sheet without saving leaves the last backup time as it was.
- */
+/** Save `s` as a backup file. Closing the share sheet without saving leaves the last backup time as it was. */
 export async function saveBackup(s: State) {
-  const file = new File([JSON.stringify(s)], backupName(), { type: 'application/json' });
-  // Desktop browsers that can share files show a share menu with no plain save, so they download instead.
-  const share = matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] });
-  if (share) {
-    try {
-      await navigator.share({ files: [file] });
-    } catch (e) {
-      if (e instanceof DOMException && e.name === 'AbortError') return;
-      download(file);
-    }
-  } else download(file);
+  if (!(await saveFile(new File([JSON.stringify(s)], backupName(), { type: 'application/json' })))) return;
   writeJson(KEY, Date.now());
   changes.emit();
-}
-
-function download(file: File) {
-  const u = URL.createObjectURL(file);
-  const a = document.createElement('a');
-  a.href = u;
-  a.download = file.name;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  // Revoking right away can cancel the download on iOS Safari.
-  setTimeout(() => URL.revokeObjectURL(u), 1000);
 }

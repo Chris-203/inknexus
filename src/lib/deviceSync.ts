@@ -3,6 +3,7 @@ import { why } from './api';
 import { createChanges } from './changes';
 import { moveDownloads } from './downloads';
 import { ago } from './format';
+import { saveFile } from './saveFile';
 import { moveSpots } from './spots';
 import { isObj, readJson, writeJson } from './storage';
 import { getState, replaceState, watchStore } from './store';
@@ -10,8 +11,8 @@ import { mergeSynced, noteChanges, toLog, toSynced, type Merged, type SyncLog, t
 
 /**
  * This device's side of library sync. A device syncs while it has a sync code: every device with the same code shares
- * one library, kept by the Vercel Function api/sync.js. The code, the sync log and when the device last synced are kept
- * on this device only, never in the library or backups.
+ * one library, kept by the Vercel Function api/sync.js. The code, whether it was saved, the sync log and when the device
+ * last synced are kept on this device only, never in the library or backups.
  */
 const KEY = 'inknexus-sync';
 const API = '/api/sync';
@@ -29,6 +30,8 @@ export interface SyncState {
   code: string;
   /** When it last synced, in ms, or 0 before the first time. */
   at: number;
+  /** Whether this device's code was saved as a file, so losing every synced device does not lose the library. */
+  saved: boolean;
   busy: boolean;
   /** Why the last sync failed and what to do, or '' when it worked. */
   error: string;
@@ -111,7 +114,8 @@ function load(): { state: SyncState; log: SyncLog } {
   const v = readJson(KEY);
   const code = (isObj(v) && typeof v.code === 'string' && codeFrom(v.code)) || '';
   const at = isObj(v) && typeof v.at === 'number' && v.at > 0 ? v.at : 0;
-  return { state: { code, at, busy: false, error: '' }, log: toLog(isObj(v) ? v.log : null) };
+  const saved = isObj(v) && v.saved === true;
+  return { state: { code, at, saved, busy: false, error: '' }, log: toLog(isObj(v) ? v.log : null) };
 }
 
 let { state, log } = load();
@@ -133,7 +137,7 @@ function update(change: Partial<SyncState>) {
 }
 
 function keep() {
-  writeJson(KEY, state.code ? { code: state.code, at: state.at, log } : null);
+  writeJson(KEY, state.code ? { code: state.code, at: state.at, saved: state.saved, log } : null);
 }
 
 export function useSync(): SyncState {
@@ -208,7 +212,7 @@ export function syncNow(): Promise<void> {
 function turnOn(code: string) {
   log = toLog(null);
   seen = getState().lib;
-  update({ code, at: 0, error: '' });
+  update({ code, at: 0, saved: false, error: '' });
   keep();
 }
 
@@ -236,12 +240,31 @@ export async function joinSync(text: string): Promise<void> {
   await syncNow();
 }
 
+/** What the saved code file says: the code, how to use it and why to keep it private. */
+export function codeFile(code: string): string {
+  return `InkNexus sync code: ${code}
+
+To get your library back, open InkNexus on any device, go to Settings, tap Use a sync code and enter it.
+Anyone with this code can read and change your library, so keep it to yourself.
+`;
+}
+
+/** Save the sync code as a file. Closing the share sheet without saving leaves the reminder to save it in Settings. */
+export async function saveCode() {
+  const { code } = state;
+  if (!(await saveFile(new File([codeFile(code)], 'inknexus-sync-code.txt', { type: 'text/plain' })))) return;
+  // A new code made while the share sheet was open is still to be saved.
+  if (state.code !== code) return;
+  update({ saved: true });
+  keep();
+}
+
 /** Turn sync off on this device. The synced copy stays for the other devices. */
 export function stopSync() {
   clearTimeout(timer);
   timer = undefined;
   log = toLog(null);
-  update({ code: '', at: 0, error: '' });
+  update({ code: '', at: 0, saved: false, error: '' });
   keep();
 }
 

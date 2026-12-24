@@ -1,4 +1,4 @@
-import { codeFrom, exchange, newCode, syncStatus, type Answer } from './deviceSync';
+import { codeFile, codeFrom, exchange, newCode, syncStatus, type Answer } from './deviceSync';
 import { noteChanges, toLog, type Merged, type Synced } from './sync';
 import type { Series } from './types';
 
@@ -65,6 +65,55 @@ describe('newCode', () => {
       expect(c).toMatch(/^[\w-]{20,128}$/);
       expect(codeFrom(c)).toBe(c);
     }
+  });
+});
+
+describe('codeFile', () => {
+  it('holds the code as it is entered on another device', () => {
+    const code = newCode();
+    expect(codeFile(code).split('\n')[0]).toBe(`InkNexus sync code: ${code}`);
+  });
+});
+
+/** The device's sync as a page loads it with `kept` saved, on a phone whose share sheet does what `share` does. */
+async function loadSync(kept: object, share: () => Promise<void>) {
+  const memory = new Map([['inknexus-sync', JSON.stringify(kept)]]);
+  vi.stubGlobal('localStorage', { getItem: (k: string) => memory.get(k) ?? null, setItem: (k: string, v: string) => void memory.set(k, v) });
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  vi.stubGlobal('navigator', { canShare: () => true, share });
+  vi.stubGlobal('fetch', () => Promise.reject(new Error('offline')));
+  vi.resetModules();
+  const sync = await import('./deviceSync');
+  return { sync, kept: () => JSON.parse(memory.get('inknexus-sync')!) };
+}
+
+describe('saveCode', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const code = 'ABCDE-FGHJK-LMNPQ-RSTUV';
+
+  it('remembers that the code was saved, until there is a new code', async () => {
+    const { sync, kept } = await loadSync({ code, at: 5 }, async () => {});
+    await sync.saveCode();
+    expect(kept()).toMatchObject({ code, at: 5, saved: true });
+    await sync.startSync();
+    expect(kept().code).not.toBe(code);
+    expect(kept().saved).toBe(false);
+  });
+
+  it('does not count a closed share sheet as saved', async () => {
+    const { sync, kept } = await loadSync({ code, at: 5 }, () => Promise.reject(new DOMException('closed', 'AbortError')));
+    await sync.saveCode();
+    expect(kept().saved).toBeUndefined();
+  });
+
+  it('does not count a code replaced while the share sheet was open', async () => {
+    let close = () => {};
+    const { sync, kept } = await loadSync({ code, at: 5 }, () => new Promise((done) => (close = done)));
+    const saving = sync.saveCode();
+    await sync.startSync();
+    close();
+    await saving;
+    expect(kept().saved).toBe(false);
   });
 });
 
