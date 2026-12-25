@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type Poi
 import { useApp } from '../context';
 import { AddByLinkSheet } from '../components/AddByLinkSheet';
 import { CardFace } from '../components/CardFace';
+import { ChapterBookmarkSheet } from '../components/ChapterBookmarkSheet';
 import { LibraryBar } from '../components/LibraryBar';
 import { LibraryWelcome } from '../components/LibraryWelcome';
 import { OfflineChapters } from '../components/OfflineChapters';
@@ -39,6 +40,7 @@ export function Library() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
   const [webtoonOpen, setWebtoonOpen] = useState(false);
+  const [bookmarkOpen, setBookmarkOpen] = useState(false);
   const [moveOpen, setMoveOpen] = useState(false);
   // The card held open with its menu, and where it sat on screen.
   const [menu, setMenu] = useState<{ x: SeriesT; at: DOMRect } | null>(null);
@@ -164,9 +166,10 @@ export function Library() {
   );
   const sheets = (
     <>
-      {settingsOpen && <SettingsSheet onClose={() => setSettingsOpen(false)} onWebtoon={() => setWebtoonOpen(true)} />}
+      {settingsOpen && <SettingsSheet onClose={() => setSettingsOpen(false)} onWebtoon={() => setWebtoonOpen(true)} onBookmark={() => setBookmarkOpen(true)} />}
       {linkOpen && <AddByLinkSheet onClose={() => setLinkOpen(false)} />}
       {webtoonOpen && <WebtoonSheet onClose={() => setWebtoonOpen(false)} />}
+      {bookmarkOpen && <ChapterBookmarkSheet onClose={() => setBookmarkOpen(false)} />}
       {menu && (
         <HoldMenu at={menu.at} card={<CardFace x={menu.x} />} label={menu.x.title} onClose={() => setMenu(null)}>
           <button onClick={() => navigate({ name: 'series', id: menu.x.id, info: true })}>
@@ -362,8 +365,8 @@ function MoveSheet({ from, onMove, onClose }: { from?: Shelf; onMove: (k: Shelf)
   );
 }
 
-/** Settings in a drawer from the right edge, opened from the gear. `onWebtoon` opens the Webtoon import. */
-function SettingsSheet({ onClose, onWebtoon }: { onClose: () => void; onWebtoon: () => void }) {
+/** Settings in a drawer from the right edge, opened from the gear. `onWebtoon` opens the Webtoon import, `onBookmark` the Safari bookmark. */
+function SettingsSheet({ onClose, onWebtoon, onBookmark }: { onClose: () => void; onWebtoon: () => void; onBookmark: () => void }) {
   const sheet = useSheet(onClose);
   const updates = useShowsReadingUpdates();
   return (
@@ -375,6 +378,20 @@ function SettingsSheet({ onClose, onWebtoon }: { onClose: () => void; onWebtoon:
           Show reading updates, like "Chapter 5 marked read" and "Zoom 150%"
           <input type="checkbox" role="switch" checked={updates} onChange={(e) => setShowsReadingUpdates(e.target.checked)} />
         </label>
+      </div>
+      <h3 className="ghead">Safari</h3>
+      <div className="group">
+        <p className="credit">Save the chapter you are reading on a site in Safari with one tap on a bookmark.</p>
+        <div className="rows">
+          <button
+            onClick={() => {
+              onBookmark();
+              sheet.close();
+            }}
+          >
+            Update from Safari
+          </button>
+        </div>
       </div>
       <SyncSettings />
       <BackupSettings close={sheet.close} onWebtoon={onWebtoon} />
