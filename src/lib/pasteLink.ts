@@ -4,16 +4,24 @@ import { relink } from './links';
 import { findSeries, setLast, updateSeries } from './store';
 import type { Toast } from '../context';
 
+/** The link or text on the clipboard, or '' when it holds neither. iPhone's Copy Link leaves only a link, which readText() does not see. */
+async function clipboardText(): Promise<string> {
+  const items = await navigator.clipboard.read();
+  for (const type of ['text/uri-list', 'text/plain']) {
+    const item = items.find((c) => c.types.includes(type));
+    const text = item && (await (await item.getType(type)).text()).trim();
+    if (text) return text;
+  }
+  return '';
+}
+
 /**
- * The text on the clipboard, or where the clipboard cannot be read, pasted into a sheet titled `title` with a box
+ * The link or text on the clipboard, or where there is none or it cannot be read, pasted into a sheet titled `title` with a box
  * labeled `field` that holds `value` to start.
  */
 export async function pastedText(title: string, field: string, value = ''): Promise<string> {
-  try {
-    return (await navigator.clipboard.readText()).trim();
-  } catch {
-    return askText(title, field, 'Done', value);
-  }
+  const text = await clipboardText().catch(() => '');
+  return text || askText(title, field, 'Done', value);
 }
 
 /** Set the chapter of series `seriesId` from chapter link `u`, and teach its link source `i` the link's URL pattern. Gives the chapter number, or null when the link has none or the source is gone. */
