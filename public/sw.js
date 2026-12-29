@@ -60,7 +60,9 @@ async function app(e) {
   const page = e.request.mode === 'navigate';
   const cache = await caches.open(APP);
   try {
-    const res = await fetch(e.request);
+    // Going back to the app, or iOS opening it again after closing it, asks for the page from the browser's cache however
+    // old it is, so the page always checks with the network.
+    const res = await fetch(e.request, page ? { cache: 'no-cache' } : undefined);
     if (res.ok) e.waitUntil(page ? keepPage(cache, res.clone()) : cache.put(e.request, res.clone()));
     return res;
   } catch {
