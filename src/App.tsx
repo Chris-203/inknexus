@@ -121,9 +121,10 @@ export function App() {
 
   // history.back() would first step back through the pages a site in the site view went to, one at a time.
   // navigation.back() skips those and goes to the app's previous view; older browsers without it use history.back().
+  // iOS can bring a closed app back on its last view without the ones behind it, so going back would do nothing.
   const goBack = useCallback(
     (fallback: View) => {
-      if (!hasBack()) navigate(fallback, true);
+      if (!hasBack() || window.navigation?.canGoBack === false) navigate(fallback, true);
       else if (window.navigation) navigation.back();
       else history.back();
     },
