@@ -160,6 +160,16 @@ describe('storage', () => {
       },
     };
     expect(writeJson('k', [1], full)).toBe(false);
+    expect(saveState({ lib: [] }, full)).toBe(false);
+  });
+});
+
+describe('writeJson with storage blocked', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('says the value was not saved', () => {
+    vi.stubGlobal('localStorage', undefined);
+    expect(writeJson('k', [1])).toBe(false);
   });
 });
 

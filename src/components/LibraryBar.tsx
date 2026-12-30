@@ -21,7 +21,7 @@ export function LibraryBar({
   return (
     <div className="lbar">
       <span className="sub">
-        {shown.length} series{checking ? ' · checking for new chapters…' : ''}
+        {shown.length} series{checking ? ', checking for new chapters…' : ''}
       </span>
       {picked && shown.length > 0 && (
         <button className="btn ghost sm all" onClick={() => onPick(all ? [] : shown.map((x) => x.id))}>

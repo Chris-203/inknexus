@@ -27,8 +27,9 @@ export function readJson(key: string, store: KV | undefined = defaultStore()): u
 
 /** Save `value` as JSON under `key`. False when storage is full or blocked; the value still works for this visit. */
 export function writeJson(key: string, value: unknown, store: KV | undefined = defaultStore()): boolean {
+  if (!store) return false;
   try {
-    store?.setItem(key, JSON.stringify(value));
+    store.setItem(key, JSON.stringify(value));
     return true;
   } catch {
     // The value stays in memory until the page closes; callers that can make room retry with less.
@@ -143,8 +144,9 @@ export function loadState(store: KV | undefined = defaultStore()): State {
   return s;
 }
 
-export function saveState(s: State, store: KV | undefined = defaultStore()) {
-  writeJson(STORAGE_KEY, s, store);
+/** Save the library. False when storage is full or blocked. */
+export function saveState(s: State, store: KV | undefined = defaultStore()): boolean {
+  return writeJson(STORAGE_KEY, s, store);
 }
 
 /** Parse an exported backup. Throws if the text is not an InkNexus backup. */

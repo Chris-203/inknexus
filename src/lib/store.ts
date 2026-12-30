@@ -6,16 +6,22 @@ import type { SearchResult, Series, Shelf, State } from './types';
 
 /** The library, saved to localStorage under 'longstrip' on every change. Changes replace objects, so React sees them. */
 let state: State = loadState();
+let saved = true;
 const changes = createChanges();
 
 function commit(next: State) {
   state = next;
-  saveState(state);
+  saved = saveState(state);
   changes.emit();
 }
 
 export function getState(): State {
   return state;
+}
+
+/** Whether the last change to the library was saved. When not, it is lost once the app closes. */
+export function isSaved(): boolean {
+  return saved;
 }
 
 export function useStore(): State {

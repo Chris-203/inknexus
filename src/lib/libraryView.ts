@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { createChanges } from './changes';
+import { leftChapter } from './spots';
 import { readJson, writeJson } from './storage';
 import type { Series, Shelf } from './types';
 
@@ -58,4 +59,9 @@ export function setLibraryShelf(k: LibraryTab) {
 /** The shelf a series is on. */
 export function shelfOf(x: Series): Shelf {
   return x.shelf ?? 'reading';
+}
+
+/** The series read last in a list sorted newest first. One just added is newer but not started, so it is passed over. */
+export function leadOf(shown: Series[]): Series | undefined {
+  return shown.find((x) => x.last > 0 || leftChapter(x.id) !== undefined);
 }
