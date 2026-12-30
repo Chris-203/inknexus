@@ -13,7 +13,7 @@ export function LibraryWelcome({ onWebtoon }: { onWebtoon: () => void }) {
       <h3>Bring your list over</h3>
       <div className="group rows">
         <button onClick={importBackup}>Import backup</button>
-        <button onClick={onWebtoon}>From Webtoon</button>
+        <button onClick={onWebtoon}>Import from Webtoon</button>
       </div>
       <p className="hint">Each browser keeps its own list. Import the backup file you saved in another one, or every series in your Webtoon Recent list.</p>
     </div>

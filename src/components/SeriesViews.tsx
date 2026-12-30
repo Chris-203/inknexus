@@ -4,14 +4,14 @@ import { NoCover } from './NoCover';
 import { RowContinue } from './RowContinue';
 import { ShelfCover } from './ShelfCover';
 import { daysAgo, fmt } from '../lib/format';
-import { shelfName, shelfOf, useLibraryView } from '../lib/libraryView';
+import { leadOf, shelfName, shelfOf, useLibraryView } from '../lib/libraryView';
 import type { Series } from '../lib/types';
 import { freshOf } from '../lib/updates';
 
 /**
  * My Series' series as cards or a list. `press` gives what pressing each one does, and `picked` the ids picked while
- * selecting. With `shelves`, as for search results, each one also says which shelf it is on. With `lead`, the first card
- * is set across the shelf with its Continue.
+ * selecting. With `shelves`, as for search results, each one also says which shelf it is on. With `lead`, the series
+ * read last comes first as a card set across the shelf with its Continue.
  */
 export function SeriesViews({
   shown,
@@ -27,6 +27,7 @@ export function SeriesViews({
   press: (x: Series) => DOMAttributes<HTMLElement>;
 }) {
   const view = useLibraryView();
+  const top = lead ? leadOf(shown) : undefined;
   return (
     // Both views stay mounted, the other one laid out but hidden under this one, so a switch shows covers already
     // loaded instead of new images that each flash a gray box first.
@@ -70,9 +71,9 @@ export function SeriesViews({
         })}
       </div>
       <div className={view === 'cards' ? 'grid' : 'grid off'} inert={view !== 'cards'}>
-        {shown.map((x, i) => {
+        {(top ? [top, ...shown.filter((x) => x !== top)] : shown).map((x) => {
           const on = picked?.includes(x.id);
-          const big = lead && i === 0;
+          const big = x === top;
           const card = (
             <button key={x.id} className={`card${on ? ' on' : ''}`} aria-pressed={picked ? on : undefined} {...press(x)}>
               <CardFace x={x} />
