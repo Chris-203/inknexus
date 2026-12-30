@@ -14,6 +14,7 @@ const now = new Date(2026, 9, 27, 12).getTime();
 describe('backup', () => {
   it('names the file by the local date', () => {
     expect(backupName(new Date(2026, 0, 5, 23, 30))).toBe('inknexus-backup-2026-01-05.json');
+    expect(backupName(new Date(2026, 0, 5), 'damaged')).toBe('inknexus-damaged-2026-01-05.json');
   });
   it('has no last backup until one is saved, and ignores a bad saved value', () => {
     expect(lastBackup()).toBe(0);

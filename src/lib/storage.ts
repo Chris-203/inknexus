@@ -3,6 +3,8 @@ import type { Link, SavedRanking, Series, State } from './types';
 
 /** Stays 'longstrip' on purpose: libraries saved before the rename to InkNexus live under this key. */
 export const STORAGE_KEY = 'longstrip';
+/** Where a saved library that cannot be read is moved, so the next change does not overwrite it. */
+export const DAMAGED_KEY = 'longstrip-damaged';
 
 type KV = Pick<Storage, 'getItem' | 'setItem'>;
 
@@ -112,9 +114,30 @@ export function toState(v: unknown): State | null {
   return s;
 }
 
+/** Move a saved library that cannot be read to its own key. */
+function setAsideDamaged(store: KV | undefined) {
+  try {
+    const text = store?.getItem(STORAGE_KEY);
+    if (!store || !text || text === 'null') return;
+    // Emptied first, because storage may not have room for two copies.
+    store.setItem(STORAGE_KEY, '');
+    try {
+      store.setItem(DAMAGED_KEY, text);
+    } catch {
+      store.setItem(STORAGE_KEY, text);
+    }
+  } catch {
+    // Storage is blocked. The app still opens, and the library stays as it was.
+  }
+}
+
 export function loadState(store: KV | undefined = defaultStore()): State {
   const raw = readJson(STORAGE_KEY, store);
-  const s = toState(raw) || { lib: [] };
+  const s = toState(raw);
+  if (!s) {
+    setAsideDamaged(store);
+    return { lib: [] };
+  }
   // An old #proxy= setup link saved a worker address here; MangaDex now goes through /api/mangadex.
   if (isObj(raw) && 'proxy' in raw) saveState(s, store);
   return s;

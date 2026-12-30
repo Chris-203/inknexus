@@ -3,6 +3,7 @@ import { useApp } from '../context';
 import { AddByLinkSheet } from '../components/AddByLinkSheet';
 import { CardFace } from '../components/CardFace';
 import { ChapterBookmarkSheet } from '../components/ChapterBookmarkSheet';
+import { DamagedCopy } from '../components/DamagedCopy';
 import { LibraryBar } from '../components/LibraryBar';
 import { LibraryWelcome } from '../components/LibraryWelcome';
 import { OfflineChapters } from '../components/OfflineChapters';
@@ -401,6 +402,7 @@ function BackupSettings({ close, onWebtoon }: { close: () => void; onWebtoon: ()
   return (
     <>
       <h3 className="ghead">Backup</h3>
+      <DamagedCopy />
       <div className="group">
         <p className="credit">Each browser keeps its own library. Export a backup file to keep your reading safe or move it to another phone.</p>
         <p className="credit" aria-live="polite">
