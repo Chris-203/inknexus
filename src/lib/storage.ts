@@ -38,6 +38,12 @@ export function isObj(v: unknown): v is Record<string, unknown> {
   return !!v && typeof v === 'object' && !Array.isArray(v);
 }
 
+/** The object saved under `key`, such as settings by site, or an empty one when nothing readable is there. */
+export function readObj(key: string): Record<string, unknown> {
+  const v = readJson(key);
+  return isObj(v) ? v : {};
+}
+
 function str(v: unknown): string {
   return typeof v === 'string' ? v : '';
 }

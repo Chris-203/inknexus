@@ -1,6 +1,7 @@
 import { imageSrc } from './api';
+import { loadEntries, saveEntries } from './deviceCache';
 import { saveData, warm } from './preload';
-import { isObj, readJson, writeJson } from './storage';
+import { isObj } from './storage';
 import type { SearchResult } from './types';
 import { alNames, info, trending } from '../sources/anilist';
 import { browse, findAniList, GENRES, search, STATUSES, type BrowseSort, type Origin, type Status } from '../sources/mangadex';
@@ -24,14 +25,8 @@ function isEntry(v: unknown): v is Entry {
   return isObj(v) && typeof v.at === 'number' && Array.isArray(v.res);
 }
 
-function loadSaved(): Map<string, Entry> {
-  const saved = readJson(KEY);
-  const pairs = Array.isArray(saved) ? saved.filter((v): v is [string, Entry] => Array.isArray(v) && typeof v[0] === 'string' && isEntry(v[1])) : [];
-  return new Map(pairs.filter(([, e]) => Date.now() - e.at < MAX_AGE));
-}
-
 /** Oldest first, so the last ones are the ones to keep. */
-const cache = loadSaved();
+const cache = loadEntries(KEY, isEntry, MAX_AGE);
 const pending = new Map<string, Promise<SearchResult[]>>();
 
 /** A Browse order: MangaDex's, or what is trending on AniList. */
@@ -71,15 +66,14 @@ export function light(o: SearchResult): SearchResult {
 export function saveResults(key: string, res: SearchResult[]) {
   cache.delete(key);
   cache.set(key, { at: Date.now(), res: res.map(light) });
-  const keep = [...cache].slice(-KEEP);
-  while (keep.length && !writeJson(KEY, keep)) keep.shift();
+  saveEntries(KEY, [...cache].slice(-KEEP));
 }
 
 /**
  * MangaDex results with AniList's score and synopsis for each series MangaDex links to AniList. AniList only adds to
  * them, so when it fails the results are kept as MangaDex sent them.
  */
-export async function withAniList(res: SearchResult[]): Promise<SearchResult[]> {
+async function withAniList(res: SearchResult[]): Promise<SearchResult[]> {
   const ids = res.flatMap((o) => o.al || []);
   if (!ids.length) return res;
   let al: Awaited<ReturnType<typeof info>>;
