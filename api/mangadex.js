@@ -2,23 +2,15 @@
 // Usage from the app: /api/mangadex?url=<encoded https://api.mangadex.org/... URL>
 // Browsers block direct calls to the MangaDex API, so the app calls this instead.
 
-const { USER_AGENT, send, sameSite } = require('./_relay');
+const { USER_AGENT, send, sameSite, httpsUrl, mangadexFailed } = require('./_relay');
 
 const UPSTREAM_HOST = 'api.mangadex.org';
 const TIMEOUT_MS = 15000;
 
 // The MangaDex URL to relay, or null if it is not an https URL on api.mangadex.org.
 function target(raw) {
-  if (typeof raw !== 'string' || !raw) return null;
-  let u;
-  try {
-    u = new URL(raw);
-  } catch {
-    return null;
-  }
-  if (u.protocol !== 'https:' || u.hostname !== UPSTREAM_HOST) return null;
-  if (u.port || u.username || u.password) return null;
-  return u;
+  const u = httpsUrl(raw);
+  return u?.hostname === UPSTREAM_HOST && !u.port ? u : null;
 }
 
 // How long Vercel's edge cache may share a successful answer. All users reach MangaDex from the relay's few egress IPs,
@@ -51,8 +43,7 @@ module.exports = async function handler(req, res) {
     });
     body = Buffer.from(await r.arrayBuffer());
   } catch (e) {
-    const timeout = e && (e.name === 'TimeoutError' || e.name === 'AbortError');
-    return send(res, timeout ? 504 : 502, timeout ? 'MangaDex did not answer in time' : 'Could not reach MangaDex');
+    return send(res, ...mangadexFailed(e));
   }
 
   const headers = { 'Content-Type': r.headers.get('content-type') || 'application/json' };

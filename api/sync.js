@@ -7,7 +7,7 @@
 // The library is kept as sent and never read here. It is stored under a hash of the code, never the code itself.
 
 const { send, sameSite } = require('./_relay');
-const { COUNT, hash, store, run, bodyOf, rateKey, storeFailed } = require('./_store');
+const { COUNT, NOT_SET_UP, hash, codeOf, store, run, bodyOf, rateKey, storeFailed } = require('./_store');
 
 const MAX_BYTES = 512 * 1024;
 const RATE_LIMIT = 60;
@@ -45,14 +45,14 @@ module.exports = async function handler(req, res) {
   if (req.method !== 'GET' && req.method !== 'PUT') return send(res, 405, 'Method not allowed: GET and PUT only', { Allow: 'GET, PUT' });
   if (!sameSite(req)) return send(res, 403, 'Forbidden: same-site requests only');
 
-  const code = /^Bearer ([\w-]{20,128})$/.exec(req.headers.authorization || '')?.[1];
+  const code = codeOf(req);
   if (!code) return send(res, 401, 'Sync code missing or not valid: send "Authorization: Bearer <code>", with a code of 20 to 128 letters, digits, - or _');
 
   const save = req.method === 'PUT' ? await saveOf(req) : null;
   if (save?.error) return send(res, save.status, save.error);
 
   const at = store();
-  if (!at) return send(res, 503, 'Sync is not set up: add Upstash Redis to the Vercel project under Storage, connected to this environment');
+  if (!at) return send(res, ...NOT_SET_UP);
 
   const keys = [rateKey(req), `sync:${hash(code)}`];
   const limits = [RATE_SECONDS, RATE_LIMIT];
