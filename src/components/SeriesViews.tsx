@@ -40,7 +40,7 @@ export function SeriesViews({
                 <span className="linfo">
                   <b>{x.title}</b>
                   <span>
-                    {last > 0 ? `Ch. ${fmt(last)}` : 'Not started'}
+                    {last > 0 ? <span className="num">Ch. {fmt(last)}</span> : 'Not started'}
                     {fresh?.n ? (
                       <em>
                         {' · '}

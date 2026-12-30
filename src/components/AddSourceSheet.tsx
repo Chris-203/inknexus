@@ -142,7 +142,7 @@ export function AddSourceSheet({ x, onClose }: { x: SeriesT; onClose: () => void
         ))}
       </div>
       <form className="stack" onSubmit={onSave}>
-        <LinkFields urlPlaceholder="Series or chapter link" />
+        <LinkFields />
         <button className="btn">Save link</button>
       </form>
     </Sheet>

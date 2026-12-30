@@ -130,7 +130,7 @@ export function Library() {
     const shown = list.filter((x) => shelfOf(x) === k);
     return (
       <>
-        {k !== 'downloads' && bar(shown)}
+        {k !== 'downloads' && list.length > 0 && bar(shown)}
         {k === 'downloads' ? (
           <OfflineChapters />
         ) : !list.length ? (
