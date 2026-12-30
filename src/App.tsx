@@ -4,6 +4,7 @@ import { AskSheet } from './components/AskSheet';
 import { ImportSheet } from './components/ImportSheet';
 import { TabBar } from './components/TabBar';
 import { useAsk } from './lib/ask';
+import { saveBackup } from './lib/backup';
 import { bookmarkedLink, takeBookmark } from './lib/chapterBookmark';
 import { movedTo } from './lib/deviceSync';
 import { chaptersDiffer, mergeImport, planImport, type Duplicate } from './lib/importBackup';
@@ -12,7 +13,7 @@ import { showsReadingUpdates } from './lib/readingUpdates';
 import { preloadBrowse } from './lib/searchResults';
 import { previewSeries } from './lib/preview';
 import { parseBackup } from './lib/storage';
-import { findSeries, getState, replaceState, useStore } from './lib/store';
+import { findSeries, getState, isSaved, replaceState, useStore } from './lib/store';
 import { catchSwipes } from './lib/swipe';
 import type { Series as SeriesT } from './lib/types';
 import { hasWebtoonList, importWebtoon, openWebtoonInBrowser } from './lib/webtoon';
@@ -59,7 +60,7 @@ export function App() {
   const asking = useAsk();
   const toastTimer = useRef(0);
   const fileRef = useRef<HTMLInputElement>(null);
-  useStore(); // re-render when the library changes
+  const library = useStore();
   // A preview reads a Browse result that is not in My Series, so its series is made up from the result.
   const preview = useMemo(() => (view.name === 'preview' ? previewSeries(view.o) : undefined), [view]);
   const x = preview ?? seriesFor(view);
@@ -140,6 +141,15 @@ export function App() {
     toastTimer.current = window.setTimeout(hideToast, action ? 5000 : 3200);
   }, []);
   useWebtoonDrop(toast);
+
+  // After every change, so it takes the place of a message saying the change worked.
+  useEffect(() => {
+    if (isSaved()) return;
+    toast("Not saved: this browser's storage is full or blocked. Export a backup to keep your changes", 'error', {
+      label: 'Export',
+      run: () => void saveBackup(getState()),
+    });
+  }, [library, toast]);
 
   // The Safari bookmark opens the app with a chapter's link in the address; take it out, then open its series.
   useEffect(() => {

@@ -1,5 +1,6 @@
 import {
   getState,
+  isSaved,
   joined,
   linkIndex,
   lookFrom,
@@ -32,6 +33,24 @@ describe('removeSeries', () => {
   it('ignores ids that are not in the library', () => {
     removeSeries('z');
     expect(getState().lib.map((x) => x.id)).toEqual(['a', 'b', 'c']);
+  });
+});
+
+describe('isSaved', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('is false after a change storage refused, keeps the change, and is true once one is saved', () => {
+    let full = true;
+    const setItem = () => {
+      if (full) throw new DOMException('full', 'QuotaExceededError');
+    };
+    vi.stubGlobal('localStorage', { getItem: () => null, setItem });
+    removeSeries('b');
+    expect(isSaved()).toBe(false);
+    expect(getState().lib.map((x) => x.id)).toEqual(['a', 'c']);
+    full = false;
+    removeSeries('c');
+    expect(isSaved()).toBe(true);
   });
 });
 
