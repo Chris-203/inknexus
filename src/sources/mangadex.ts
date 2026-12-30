@@ -239,7 +239,7 @@ export async function chapters(ref: string): Promise<ChapterList> {
 }
 
 /** How many of the newest chapters the library checks per series. */
-export const LATEST = 20;
+const LATEST = 20;
 
 /** The newest readable chapter numbers for a series, in one small request. */
 export async function latest(ref: string): Promise<Latest> {

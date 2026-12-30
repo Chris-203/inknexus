@@ -1,4 +1,17 @@
-import { getState, joined, lookFrom, mergeSeries, moveLink, removeSeries, replaceState, setShelf, shownSource, sourceFrom, touchSeries } from './store';
+import {
+  getState,
+  joined,
+  linkIndex,
+  lookFrom,
+  mergeSeries,
+  moveLink,
+  removeSeries,
+  replaceState,
+  setShelf,
+  shownSource,
+  sourceFrom,
+  touchSeries,
+} from './store';
 import type { Series } from './types';
 
 function series(id: string): Series {
@@ -42,6 +55,12 @@ describe('setShelf', () => {
     setShelf(['a'], 'drop');
     setShelf(['a'], 'reading');
     expect(JSON.stringify(getState().lib[0])).not.toContain('shelf');
+  });
+});
+
+describe('linkIndex', () => {
+  it('gives the place of a link source, and -1 for MangaDex or no source', () => {
+    expect(['l0', 'l12', 'md', ''].map(linkIndex)).toEqual([0, 12, -1, -1]);
   });
 });
 
