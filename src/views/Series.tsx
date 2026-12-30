@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { useApp } from '../context';
 import { About } from '../components/About';
 import { AddSourceSheet } from '../components/AddSourceSheet';
+import { Facts } from '../components/Facts';
 import { LinkMenuSheet } from '../components/LinkMenuSheet';
 import { LinkOpen } from '../components/LinkOpen';
 import { MangaDexSource } from '../components/MangaDexSource';
@@ -114,7 +115,7 @@ export function Series({ x, info }: { x: SeriesT; info?: boolean }) {
       <SourceChips x={x} onAdd={() => setSheet('addsrc')} />
       {!x.md && x.al === null && more?.state === 'done' && !more.value && (
         <div className="pad">
-          {(x.genre || x.author) && <p className="sub">{['Webtoon', x.genre, x.author && `by ${x.author}`].filter(Boolean).join(' · ')}</p>}
+          {(x.genre || x.author) && <Facts list={['Webtoon', x.genre, x.author && `by ${x.author}`]} />}
           <p className="hint">AniList and MangaDex have nothing under this name, so there is no cover or synopsis yet. Webtoon often uses another name.</p>
           <button className="btn ghost" onClick={() => setSheet('addsrc')}>
             Search under another name

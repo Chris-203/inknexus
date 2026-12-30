@@ -4,26 +4,30 @@ import { NoCover } from './NoCover';
 import { RowContinue } from './RowContinue';
 import { ShelfCover } from './ShelfCover';
 import { daysAgo, fmt } from '../lib/format';
-import { shelfName, shelfOf, useLibraryView } from '../lib/libraryView';
+import { leadOf, shelfName, shelfOf, useLibraryView } from '../lib/libraryView';
 import type { Series } from '../lib/types';
 import { freshOf } from '../lib/updates';
 
 /**
  * My Series' series as cards or a list. `press` gives what pressing each one does, and `picked` the ids picked while
- * selecting. With `shelves`, as for search results, each one also says which shelf it is on.
+ * selecting. With `shelves`, as for search results, each one also says which shelf it is on. With `lead`, the series
+ * read last comes first as a card set across the shelf with its Continue.
  */
 export function SeriesViews({
   shown,
   shelves,
+  lead,
   picked,
   press,
 }: {
   shown: Series[];
   shelves?: boolean;
+  lead?: boolean;
   picked: string[] | null;
   press: (x: Series) => DOMAttributes<HTMLElement>;
 }) {
   const view = useLibraryView();
+  const top = lead ? leadOf(shown) : undefined;
   return (
     // Both views stay mounted, the other one laid out but hidden under this one, so a switch shows covers already
     // loaded instead of new images that each flash a gray box first.
@@ -39,21 +43,19 @@ export function SeriesViews({
                 {x.cover ? <ShelfCover url={x.cover} /> : <NoCover title={x.title} className="thumb" />}
                 <span className="linfo">
                   <b>{x.title}</b>
-                  <span>
+                  <span className="facts">
                     {last > 0 ? `Ch. ${fmt(last)}` : 'Not started'}
                     {fresh?.n ? (
                       <em>
-                        {' · '}
                         {fresh.n}
                         {fresh.more ? '+' : ''} new
                       </em>
                     ) : null}
                   </span>
                   {shelves || last > 0 ? (
-                    <span>
-                      {shelves && shelfName(shelfOf(x))}
-                      {shelves && last > 0 && ' · '}
-                      {last > 0 && `Last read ${daysAgo(x.t)}`}
+                    <span className="facts">
+                      {shelves && <span>{shelfName(shelfOf(x))}</span>}
+                      {last > 0 && <span>Last read {daysAgo(x.t)}</span>}
                     </span>
                   ) : null}
                 </span>
@@ -69,18 +71,27 @@ export function SeriesViews({
         })}
       </div>
       <div className={view === 'cards' ? 'grid' : 'grid off'} inert={view !== 'cards'}>
-        {shown.map((x) => {
+        {(top ? [top, ...shown.filter((x) => x !== top)] : shown).map((x) => {
           const on = picked?.includes(x.id);
-          return (
+          const big = x === top;
+          const card = (
             <button key={x.id} className={`card${on ? ' on' : ''}`} aria-pressed={picked ? on : undefined} {...press(x)}>
               <CardFace x={x} />
               {shelves && <span className="cs">{shelfName(shelfOf(x))}</span>}
+              {big && x.last > 0 && <span className="cs">Last read {daysAgo(x.t)}</span>}
               {picked && (
                 <span className="tick" aria-hidden="true">
                   {on && '✓'}
                 </span>
               )}
             </button>
+          );
+          if (!big) return card;
+          return (
+            <div key={x.id} className="lead">
+              {card}
+              {!picked && <RowContinue x={x} lead />}
+            </div>
           );
         })}
       </div>

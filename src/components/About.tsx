@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Facts } from './Facts';
 import { plural } from '../lib/format';
 import type { Details } from '../lib/types';
 import type { Load } from '../lib/useLoad';
@@ -32,7 +33,7 @@ export function About({ desc, d, on, english }: { desc?: string; d: Load<Details
       {d?.state === 'error' ? (
         <p className="sub">Could not load more about this series ({d.error}). Go back and open it again.</p>
       ) : (
-        <p className="sub">{[on, ...(line || ['Loading…'])].filter(Boolean).join(' · ')}</p>
+        <Facts list={[on, ...(line || ['Loading…'])]} />
       )}
     </>
   );

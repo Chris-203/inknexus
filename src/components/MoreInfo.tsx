@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Facts } from './Facts';
 import type { Ranking } from '../lib/types';
 import type { Load } from '../lib/useLoad';
 
@@ -12,11 +13,7 @@ export function MoreInfo({ r, open, children }: { r: Load<Ranking> | null; open?
   else if (r?.state === 'done' && (r.value.score || r.value.lists || r.value.ranks.length))
     rank = (
       <>
-        <p className="sub">
-          {['AniList', r.value.score && `Score ${r.value.score}%`, r.value.lists && `Popularity ${r.value.lists.toLocaleString('en-US')}`]
-            .filter(Boolean)
-            .join(' · ')}
-        </p>
+        <Facts list={['AniList', r.value.score && `Score ${r.value.score}%`, r.value.lists && `Popularity ${r.value.lists.toLocaleString('en-US')}`]} />
         {r.value.ranks.length > 0 && (
           <ul className="tags ranks" aria-label="AniList rankings">
             {r.value.ranks.map((t) => (
