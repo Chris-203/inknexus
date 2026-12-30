@@ -270,7 +270,7 @@ export function Reader({ x, n, preview }: { x: Series; n: number; preview?: Sear
   return (
     <>
       {done && <div ref={track} className="rtrack" role="progressbar" aria-label="Chapter progress" aria-valuenow={0} />}
-      <TopBar off={!bar} over>
+      <TopBar off={!bar}>
         <div className="chnav">
           <button aria-label={prev ? `Chapter ${fmt(prev.num)}` : 'No earlier chapter'} disabled={!prev} onClick={() => prev && toChapter(prev.num)}>
             ‹

@@ -3,6 +3,7 @@ import { useApp, type SearchState } from '../context';
 import { AddByLinkSheet } from '../components/AddByLinkSheet';
 import { ResultRow } from '../components/ResultRow';
 import { ScreenTitle } from '../components/ScreenTitle';
+import { SearchIcon } from '../components/SearchIcon';
 import { Skeleton } from '../components/Skeleton';
 import { why } from '../lib/api';
 import { isWebUrl } from '../lib/links';
@@ -133,10 +134,7 @@ export function Search({ on }: { on: boolean }) {
       </header>
       <form className="row" role="search" onSubmit={onSearch}>
         <div className="field">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="10.5" cy="10.5" r="6.5" />
-            <path d="m15.5 15.5 5 5" />
-          </svg>
+          <SearchIcon />
           <input
             id="q"
             type="search"
