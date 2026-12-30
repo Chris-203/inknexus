@@ -111,10 +111,14 @@ export function Search({ on }: { on: boolean }) {
         o={o}
         extra={
           <>
-            {o.status && <span className="tag">{o.status}</span>}
-            {o.score && (
-              <span className="tag" role="img" aria-label={`AniList score ${o.score}%`}>
-                ★ {o.score}%
+            {(o.status || o.score) && (
+              <span className="sub facts">
+                {o.status && <span>{o.status}</span>}
+                {o.score && (
+                  <span role="img" aria-label={`AniList score ${o.score}%`}>
+                    ★ {o.score}%
+                  </span>
+                )}
               </span>
             )}
             <p>{o.desc}</p>
@@ -131,26 +135,26 @@ export function Search({ on }: { on: boolean }) {
     <>
       <header>
         <ScreenTitle name="Browse" />
+        <form role="search" onSubmit={onSearch}>
+          <div className="field">
+            <SearchIcon />
+            <input
+              id="q"
+              type="search"
+              enterKeyHint="search"
+              aria-label="Search by title"
+              placeholder="Search by title"
+              value={q}
+              onChange={(e) => {
+                setQ(e.target.value);
+                // Clearing the field goes back to browsing.
+                if (!e.target.value && !browsing) void browse(search.tag, search.sort);
+              }}
+              autoComplete="off"
+            />
+          </div>
+        </form>
       </header>
-      <form className="row" role="search" onSubmit={onSearch}>
-        <div className="field">
-          <SearchIcon />
-          <input
-            id="q"
-            type="search"
-            enterKeyHint="search"
-            aria-label="Search by title"
-            placeholder="Search by title"
-            value={q}
-            onChange={(e) => {
-              setQ(e.target.value);
-              // Clearing the field goes back to browsing.
-              if (!e.target.value && !browsing) void browse(search.tag, search.sort);
-            }}
-            autoComplete="off"
-          />
-        </div>
-      </form>
       {pasted && (
         <div className="row acts">
           <button className="btn ghost" aria-expanded={linkOpen} onClick={() => setLinkOpen(true)}>
@@ -159,7 +163,7 @@ export function Search({ on }: { on: boolean }) {
         </div>
       )}
       {browsing && (
-        <div className="seg" role="group" aria-label="Sort by">
+        <div className="tabs" role="group" aria-label="Sort by">
           {SORTS.map(([sort, name]) => (
             <button key={sort} aria-pressed={search.sort === sort} onClick={() => void browse(sort === 'trending' ? null : search.tag, sort)}>
               {name}

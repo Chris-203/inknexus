@@ -79,7 +79,8 @@ export function Library() {
 
   // Holding a card opens its menu, and holding a row starts selecting with it picked.
   const onHold = (x: SeriesT, el: HTMLElement) => {
-    if (view === 'cards') setMenu({ x, at: el.getBoundingClientRect() });
+    // Placed by its cover, which is as wide as a card except in the shelf's big first one.
+    if (view === 'cards') setMenu({ x, at: el.firstElementChild!.getBoundingClientRect() });
     else setPicked([x.id]);
     navigator.vibrate?.(10);
   };
@@ -139,7 +140,7 @@ export function Library() {
         ) : !shown.length ? (
           <p className="hint">Nothing in {shelfName(k)} yet. To move series here, hold one on another shelf and tap Move.</p>
         ) : (
-          <SeriesViews shown={shown} picked={picked} press={press} />
+          <SeriesViews shown={shown} lead={k === 'reading'} picked={picked} press={press} />
         )}
       </>
     );
