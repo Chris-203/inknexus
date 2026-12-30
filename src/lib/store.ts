@@ -6,16 +6,22 @@ import type { SearchResult, Series, Shelf, State } from './types';
 
 /** The library, saved to localStorage under 'longstrip' on every change. Changes replace objects, so React sees them. */
 let state: State = loadState();
+let saved = true;
 const changes = createChanges();
 
 function commit(next: State) {
   state = next;
-  saveState(state);
+  saved = saveState(state);
   changes.emit();
 }
 
 export function getState(): State {
   return state;
+}
+
+/** Whether the last change to the library was saved. When not, it is lost once the app closes. */
+export function isSaved(): boolean {
+  return saved;
 }
 
 export function useStore(): State {
@@ -130,6 +136,11 @@ export function moveLink(id: string, i: number, into: string | null, title: stri
   const lib = state.lib.map((y) => (y.id === id ? left(y) : y.id === into ? joined(y, moved) : y));
   commit({ ...state, lib: into ? lib : [...lib, moved] });
   return into ?? moved.id;
+}
+
+/** Which of a series' links source `k` is, or -1 for MangaDex or no source. */
+export function linkIndex(k: string): number {
+  return k.startsWith('l') ? Number(k.slice(1)) : -1;
 }
 
 /** Hide or show source `k` of a series. Showing it also selects it; hiding clears the selection. */

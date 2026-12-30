@@ -14,7 +14,7 @@ export function OfflineChapters() {
           <div key={d.c.id} className="dl">
             <span>
               <b>{d.t}</b>
-              Ch. {fmt(d.c.num)} · {fileSize(d.bytes)}
+              Ch. {fmt(d.c.num)}, {fileSize(d.bytes)}
             </span>
             <button className="ibtn plain" aria-label={`Remove ch. ${fmt(d.c.num)} of ${d.t}`} onClick={() => removeDownload(d.c.id)}>
               ×

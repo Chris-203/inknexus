@@ -1,4 +1,4 @@
-import { loadState, newSeries, parseBackup, saveState, STORAGE_KEY, toState, writeJson } from './storage';
+import { DAMAGED_KEY, loadState, newSeries, parseBackup, readObj, saveState, STORAGE_KEY, toState, writeJson } from './storage';
 
 const MDID = '32d76d19-8a05-4db0-9fc2-e0b0648fe9d0';
 
@@ -28,6 +28,39 @@ describe('storage', () => {
   it('starts empty when nothing is saved or the data is unreadable', () => {
     expect(loadState(fakeStore())).toEqual({ lib: [] });
     expect(loadState(fakeStore({ longstrip: '{oops' }))).toEqual({ lib: [] });
+  });
+  it('sets a library it cannot read aside, so a later save does not overwrite it', () => {
+    for (const text of ['{oops', '{"lib":7}', '[1]']) {
+      const st = fakeStore({ longstrip: text });
+      expect(loadState(st)).toEqual({ lib: [] });
+      saveState({ lib: [] }, st);
+      expect(st.m.get(DAMAGED_KEY)).toBe(text);
+      expect(loadState(st)).toEqual({ lib: [] });
+      expect(st.m.get(DAMAGED_KEY)).toBe(text);
+    }
+  });
+  it('sets nothing aside when nothing was saved or the library is readable', () => {
+    for (const text of ['', 'null', '{"lib":[]}']) {
+      const st = fakeStore({ longstrip: text });
+      loadState(st);
+      expect(st.m.has(DAMAGED_KEY)).toBe(false);
+    }
+  });
+  it('leaves an unreadable library where it is when it cannot be moved', () => {
+    const st = fakeStore({ longstrip: '{oops' });
+    const setItem = (k: string, v: string) => {
+      if (k === DAMAGED_KEY) throw new DOMException('full', 'QuotaExceededError');
+      st.setItem(k, v);
+    };
+    expect(loadState({ ...st, setItem })).toEqual({ lib: [] });
+    expect(st.m.get('longstrip')).toBe('{oops');
+  });
+  it('still opens when storage refuses to be read or written', () => {
+    const refuse = () => {
+      throw new DOMException('blocked', 'SecurityError');
+    };
+    expect(loadState({ getItem: refuse, setItem: refuse })).toEqual({ lib: [] });
+    expect(loadState({ getItem: () => '{oops', setItem: refuse })).toEqual({ lib: [] });
   });
   it('drops a worker address left by an old #proxy= link and saves', () => {
     const st = fakeStore({ longstrip: JSON.stringify({ lib: [], proxy: 'https://x.workers.dev' }) });
@@ -127,5 +160,25 @@ describe('storage', () => {
       },
     };
     expect(writeJson('k', [1], full)).toBe(false);
+    expect(saveState({ lib: [] }, full)).toBe(false);
+  });
+});
+
+describe('writeJson with storage blocked', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('says the value was not saved', () => {
+    vi.stubGlobal('localStorage', undefined);
+    expect(writeJson('k', [1])).toBe(false);
+  });
+});
+
+describe('readObj', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('gives the saved object, or an empty one for anything else', () => {
+    vi.stubGlobal('localStorage', fakeStore({ a: '{"x":1}', list: '[1]', text: '"x"', bad: '{oops' }));
+    expect(readObj('a')).toEqual({ x: 1 });
+    for (const k of ['list', 'text', 'bad', 'none']) expect(readObj(k)).toEqual({});
   });
 });

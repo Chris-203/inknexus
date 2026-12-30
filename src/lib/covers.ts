@@ -8,7 +8,7 @@ import type { Series } from './types';
  * anywhere else (Browse, More like this) public/sw.js keeps itself, only the newest few hundred. Covers from other sites
  * are left out: the browser could only keep them as opaque responses, which use far more storage than they hold.
  */
-export const CACHE = 'inknexus-covers';
+const CACHE = 'inknexus-covers';
 
 /** The relay addresses of the MangaDex covers of `lib`, as Cache Storage keys them. */
 export function coverUrls(lib: Series[], base: string): string[] {

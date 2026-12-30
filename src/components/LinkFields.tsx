@@ -5,7 +5,7 @@ import { PRESETS } from '../lib/links';
  * Site-name and link fields with the preset site buttons. A preset fills its name and main address,
  * unless a real link was already pasted, in which case only the name changes. `url` is the link it starts with.
  */
-export function LinkFields({ urlPlaceholder, url: given = '' }: { urlPlaceholder: string; url?: string }) {
+export function LinkFields({ url: given = '' }: { url?: string }) {
   const [label, setLabel] = useState('');
   const [url, setUrl] = useState(given);
   const urlRef = useRef<HTMLInputElement>(null);
@@ -26,8 +26,14 @@ export function LinkFields({ urlPlaceholder, url: given = '' }: { urlPlaceholder
           </button>
         ))}
       </div>
-      <input name="label" aria-label="Site name" placeholder="Site name (optional)" value={label} onChange={(e) => setLabel(e.target.value)} />
-      <input ref={urlRef} name="url" type="url" aria-label="Link" required placeholder={urlPlaceholder} value={url} onChange={(e) => setUrl(e.target.value)} />
+      <label className="fld">
+        Site name (optional)
+        <input name="label" value={label} onChange={(e) => setLabel(e.target.value)} />
+      </label>
+      <label className="fld">
+        Series or chapter link
+        <input ref={urlRef} name="url" type="url" required value={url} onChange={(e) => setUrl(e.target.value)} />
+      </label>
     </>
   );
 }

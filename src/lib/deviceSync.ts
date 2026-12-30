@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from 'react';
 import { why } from './api';
+import { saveFile } from './backup';
 import { createChanges } from './changes';
 import { moveDownloads } from './downloads';
 import { ago } from './format';
-import { saveFile } from './saveFile';
 import { moveSpots } from './spots';
 import { isObj, readJson, writeJson } from './storage';
 import { getState, replaceState, watchStore } from './store';
@@ -240,19 +240,15 @@ export async function joinSync(text: string): Promise<void> {
   await syncNow();
 }
 
-/** What the saved code file says: the code, how to use it and why to keep it private. */
-export function codeFile(code: string): string {
-  return `InkNexus sync code: ${code}
+/** Save the sync code as a file. Closing the share sheet without saving leaves the reminder to save it in Settings. */
+export async function saveCode() {
+  const { code } = state;
+  const text = `InkNexus sync code: ${code}
 
 To get your library back, open InkNexus on any device, go to Settings, tap Use a sync code and enter it.
 Anyone with this code can read and change your library, so keep it to yourself.
 `;
-}
-
-/** Save the sync code as a file. Closing the share sheet without saving leaves the reminder to save it in Settings. */
-export async function saveCode() {
-  const { code } = state;
-  if (!(await saveFile(new File([codeFile(code)], 'inknexus-sync-code.txt', { type: 'text/plain' })))) return;
+  if (!(await saveFile(text, 'inknexus-sync-code.txt', 'text/plain'))) return;
   // A new code made while the share sheet was open is still to be saved.
   if (state.code !== code) return;
   update({ saved: true });

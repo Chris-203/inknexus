@@ -31,4 +31,24 @@ function sameSite(req) {
   return hostOf(h.origin) === self || hostOf(h.referer) === self;
 }
 
-module.exports = { USER_AGENT, send, sameSite };
+// The https URL in `raw`, or null when it is anything else or carries a user name or password.
+function httpsUrl(raw) {
+  try {
+    const u = new URL(raw);
+    return u.protocol === 'https:' && !u.username && !u.password ? u : null;
+  } catch {
+    return null;
+  }
+}
+
+// Whether a fetch failed because it ran out of time.
+function timedOut(e) {
+  return e?.name === 'TimeoutError' || e?.name === 'AbortError';
+}
+
+// The answer when a request to MangaDex failed or was not answered in time.
+function mangadexFailed(e) {
+  return timedOut(e) ? [504, 'MangaDex did not answer in time'] : [502, 'Could not reach MangaDex'];
+}
+
+module.exports = { USER_AGENT, send, sameSite, httpsUrl, timedOut, mangadexFailed };

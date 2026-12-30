@@ -4,16 +4,18 @@
 @font-face{font-family:'Comic Neue';src:url(/fonts/comic-neue-700.woff2) format('woff2');font-weight:700;font-display:block}
 :root{--head:Bangers,Impact,sans-serif;--body:'Comic Neue',system-ui,-apple-system,'Segoe UI',sans-serif}
 /* the only text sizes and corner radii the app uses; pick the nearest one rather than adding another */
-:root{--font-xs:12px;--font-sm:14px;--font-base:16px;--font-lg:20px;--font-xl:28px;--radius-sm:6px;--radius-md:10px;--radius-lg:16px;--radius-full:99px}
+:root{--font-xs:12px;--font-sm:14px;--font-base:16px;--font-lg:20px;--font-xl:28px;--radius-sm:4px;--radius-md:10px;--radius-lg:16px;--radius-full:99px}
+/* shared by every theme: --fill is the ground of buttons, fields and chips, where text takes --text, as --muted is too faint there; --shadow is the depth of what floats; and --ease moves what slides or settles into place */
+:root{--fill:color-mix(in srgb,var(--text) 8%,transparent);--shadow:0 4px 16px rgba(0,0,0,.28);--shadow-lg:0 12px 32px rgba(0,0,0,.45);--ease:cubic-bezier(.2,.8,.2,1)}
 /* the app's headers and the reader's and site view's floating controls start this far below the status bar: in a Home Screen app, iOS 26 blurs about 20pt further under the status bar than Safari does, the controls included, and a fixed solid header at the top does not stop it; 16px was the closest fit on an iPhone on iOS 27 */
 :root{--blur-edge:0px}
 html.standalone{--blur-edge:16px}
 /* color themes (lib/theme.ts); Sumi Ink is the default */
-:root,[data-theme=sumi]{color-scheme:dark;--bg:#0D0D14;--surface:#161622;--line:#262638;--text:#F0EDE8;--muted:#9A9AAA;--accent:#D4564A;--on-accent:#F0EDE8;--danger:#E5484D}
+:root,[data-theme=sumi]{color-scheme:dark;--bg:#0D0D14;--surface:#161622;--line:#262638;--text:#F0EDE8;--muted:#9A9AAA;--accent:#D85A4D;--on-accent:#0D0D14;--danger:#E5484D}
 [data-theme=midnight]{color-scheme:dark;--bg:#0f172a;--surface:#1e293b;--line:#334155;--text:#94a3b8;--muted:#8191a8;--accent:#38bdf8;--on-accent:#0f172a;--danger:#f87171}
 [data-theme=eink]{color-scheme:light;--bg:#f4f4f0;--surface:#fff;--line:#d6d6cf;--text:#2b2d2f;--muted:#5e6266;--accent:#5c6b73;--on-accent:#fff;--danger:#b3261e}
-[data-theme=washi]{color-scheme:light;--bg:#F7F4EC;--surface:#FFFFFF;--line:#E3DED2;--text:#26211B;--muted:#7A7264;--accent:#C2402F;--on-accent:#FFFFFF;--danger:#B3261E}
-[data-theme=neon]{color-scheme:dark;--bg:#0B0B10;--surface:#131319;--line:#232330;--text:#EDEDF2;--muted:#9B9BA8;--accent:#7C6EF8;--on-accent:#FFFFFF;--danger:#FF6B6B}
+[data-theme=washi]{color-scheme:light;--bg:#F7F4EC;--surface:#FFFFFF;--line:#E3DED2;--text:#26211B;--muted:#736B5D;--accent:#C2402F;--on-accent:#FFFFFF;--danger:#B3261E}
+[data-theme=neon]{color-scheme:dark;--bg:#0B0B10;--surface:#131319;--line:#232330;--text:#EDEDF2;--muted:#9B9BA8;--accent:#7C6EF8;--on-accent:#0B0B10;--danger:#FF6B6B}
 [data-theme=mist]{color-scheme:light;--bg:#F7F7FA;--surface:#FFFFFF;--line:#E2E2E9;--text:#17171C;--muted:#71717D;--accent:#5B4AE0;--on-accent:#FFFFFF;--danger:#C42F2F}
 [data-theme=matcha]{color-scheme:dark;--bg:#0F1210;--surface:#161A16;--line:#252C25;--text:#EAF0E8;--muted:#9CA89A;--accent:#A3E635;--on-accent:#0F1210;--danger:#FF8A80}
 [data-theme=sencha]{color-scheme:light;--bg:#F5F7EF;--surface:#FFFFFF;--line:#DFE4D2;--text:#20261C;--muted:#6B7263;--accent:#4D7C0F;--on-accent:#FFFFFF;--danger:#B3261E}
@@ -30,14 +32,15 @@ body.info{padding-bottom:env(safe-area-inset-bottom,0px)}
 #app{overflow-x:clip}
 /* while a swipe closes a view (body.peek), the tab it goes back to shows under it, scrolled to where it lands (--y), with its bottom bar */
 body.peek #app>.under{display:block;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) - var(--y,0px))}
-body.peek #app>:not([hidden]){position:relative;z-index:6;min-height:100dvh;background:var(--bg);box-shadow:0 0 24px rgba(0,0,0,.4)}
+body.peek #app>:not([hidden]){position:relative;z-index:6;min-height:100dvh;background:var(--bg);box-shadow:var(--shadow)}
 body.peek:has(#app>.under) #nav{display:flex}
 button,input{font:inherit;color:inherit}
-h1,h2{font-family:var(--head);font-weight:400;letter-spacing:.02em;margin:0}
+h1,h2{font-family:var(--head);font-weight:400;letter-spacing:.02em;text-wrap:balance;margin:0}
 header{display:flex;align-items:baseline;justify-content:space-between;gap:4px;padding:calc(4px + var(--blur-edge)) 12px 10px 16px}
-header h1{font-size:var(--font-lg);margin-right:auto;align-self:center}
-/* Browse shows the app's mark; with no header buttons beside it, the search bar starts just under it */
-header .logo{display:flex;padding-top:8px}
+header h1{font-size:min(var(--font-xl),7vw);line-height:1;margin-right:auto;align-self:center}
+/* Browse shows the app's mark, with the search field beside it */
+header .logo{display:flex;margin-right:12px}
+header form{flex:1;min-width:0}
 header .logo svg{width:29px;height:24px}
 header .logo path{fill:none;stroke:var(--muted);stroke-width:3.5;stroke-linecap:round}
 /* My Series: the count sits right next to the header buttons */
@@ -47,18 +50,19 @@ header .btn,header .ibtn{align-self:center}
 .sub,.hint{color:var(--muted)}
 .hint{padding:8px 16px;margin:0}
 .pad .hint,.stack .hint{padding:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));align-items:start;gap:14px 10px;padding:8px 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));align-items:start;gap:16px 8px;padding:8px 16px}
 .card{background:none;border:0;padding:0;text-align:left;position:relative;cursor:pointer}
 /* holding a card opens its menu, so iOS shows no image menu or text selection there */
 .card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* covers have slightly rounded corners and even gutters, like the panels of a comic page */
 .card img,.cover{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:var(--radius-sm);background:var(--surface);display:block}
 /* a held card's menu (HoldMenu in views/Library.tsx): the card lifts over the blurred shelf; reaching below the screen like #modal keeps iPhone Safari's bars in the theme color */
 #hold{position:fixed;inset:0 0 -50vh;z-index:10;background:color-mix(in srgb,var(--bg) 40%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);touch-action:none;animation:fade-in .2s ease-out}
 .held{position:fixed;display:flex;flex-direction:column;align-items:flex-start;gap:16px}
 .held:focus{outline:none}
-.held .card{width:100%;cursor:default;transform:scale(1.08);animation:lift .25s cubic-bezier(.2,.8,.2,1)}
-.held .card img,.held .cover{box-shadow:0 12px 32px rgba(0,0,0,.5)}
-.hmenu{min-width:220px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.4);animation:fade-in .2s ease-out}
+.held .card{width:100%;cursor:default;transform:scale(1.08);animation:lift .25s var(--ease)}
+.held .card img,.held .cover{box-shadow:var(--shadow-lg)}
+.hmenu{min-width:220px;background:var(--surface);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-lg);animation:fade-in .2s ease-out}
 .hmenu.end{align-self:flex-end}
 .hmenu button,.rows>*{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:48px;padding:0 16px;background:none;border:0;border-top:1px solid var(--line);color:var(--text);font:700 var(--font-base) var(--body);text-align:left;text-decoration:none;cursor:pointer}
 .hmenu button:first-child{border-top:0}
@@ -73,21 +77,20 @@ header .btn,header .ibtn{align-self:center}
 .rows .danger::after{content:none}
 .rows>:disabled{opacity:.5;cursor:default}
 .hmenu svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.badges{position:absolute;top:6px;left:6px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-.badge{background:var(--text);color:var(--bg);font-size:var(--font-xs);font-weight:700;padding:1px 7px;border-radius:var(--radius-full)}
-.badge.new{background:var(--accent);color:var(--on-accent)}
+/* new chapters, in the corner of the cover like a comic panel's caption box */
+.badge{position:absolute;top:0;left:0;background:var(--accent);color:var(--on-accent);font-size:var(--font-sm);font-weight:700;line-height:1.3;padding:3px 8px;border-radius:var(--radius-sm) 0}
 /* selecting series to remove: a ring in the corner of each card, filled and checked when picked */
 .tick{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:var(--radius-full);border:2px solid #fff;background:rgba(0,0,0,.4);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font:700 var(--font-base)/1 system-ui,sans-serif}
 .card.on .tick,.lrow.on .tick{background:var(--accent);border-color:var(--accent)}
 .card.on img,.card.on .cover,.lrow.on img,.lrow.on .thumb{outline:3px solid var(--accent);outline-offset:-3px}
-.ct{display:block;margin-top:6px;font-size:var(--font-sm);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ct{margin-top:8px;font-size:var(--font-sm);font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* My Series' header and shelf tabs, kept in view while the shelf scrolls under them. Fixed, not sticky, so iPhone's bounce at the top of the page moves only the shelf; .lspot holds its place in the page (its height is set in Library.tsx) and, like .rbar, reaches up under the status bar */
 .lspot{margin-top:calc(-1 * env(safe-area-inset-top,0px))}
 .lhead{position:fixed;top:0;left:0;right:0;z-index:4;background:var(--bg);padding-top:env(safe-area-inset-top,0px)}
 .lhead .rbar{position:static;margin-top:0;padding-top:calc(8px + var(--blur-edge))}
 /* My Series' shelf tabs: plain names in a row, the open one underlined */
-.tabs{display:flex;gap:16px;padding:0 16px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
-.tabs button{flex:none;min-height:44px;padding:0;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);font:700 var(--font-sm)/1 var(--body);text-transform:uppercase;letter-spacing:.03em;cursor:pointer}
+.tabs{display:flex;gap:20px;padding:0 16px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;min-height:44px;padding:0;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);font:700 var(--font-base)/1 var(--body);white-space:nowrap;cursor:pointer}
 .tabs button[aria-pressed=true]{color:var(--text);border-bottom-color:var(--text)}
 /* My Series' shelves in a row, moved to the open one; the others take no height and add no scroll, and show only while a swipe pulls one in */
 .track{display:flex;margin-top:8px}
@@ -100,96 +103,124 @@ header .btn,header .ibtn{align-self:center}
 .views>.off{position:absolute;top:0;left:0;right:0;visibility:hidden}
 /* My Series' search field, in the header's place and at its height */
 .row.lsearch{align-items:center;padding:6px 16px 8px}
-/* search results across shelves: each card's shelf under its title */
 .found{margin-top:8px}
-.card .cs{display:block;font-size:var(--font-sm);color:var(--muted)}
+/* under a card's title: the last chapter read, and in search results its shelf */
+.card .cs{display:block;margin-top:2px;font-size:var(--font-sm);line-height:1.35;color:var(--muted)}
+/* the Reading shelf's first card, the series read last (leadOf in lib/libraryView.ts), set across the shelf as the page's biggest panel: its cover on the left, and its title, chapter and Continue beside it. --cw is the cover's width */
+.lead{--cw:min(42%,180px);grid-column:1/-1;position:relative;margin-bottom:8px}
+.lead .card{display:grid;grid-template-columns:var(--cw) minmax(0,1fr);grid-template-rows:repeat(3,auto) 1fr;column-gap:16px;width:100%}
+.lead .card>:first-child{grid-row:1/-1}
+.lead .card>:is(.ct,.cs){grid-column:2}
+.lead .ct{margin-top:0;font:400 var(--font-xl)/1.05 var(--head);letter-spacing:.02em;-webkit-line-clamp:3}
+.lead .ct+.cs{margin-top:8px;color:var(--text)}
+.lead .tick{right:auto;left:calc(var(--cw) - 34px)}
+.lead .btn.go{position:absolute;bottom:0;left:calc(var(--cw) + 16px);flex-direction:row;gap:6px}
 /* My Series: the count, and the switch between cards and the list */
 .lbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px 4px}
-.lbar .seg{margin:0;flex:none;padding:2px;gap:2px}
+.lbar .seg{flex:none;padding:2px;gap:2px}
 /* Select all, while selecting: as tall as the switch beside it, with its tap area still reaching 44px tall */
 .lbar .all{margin-left:auto;flex:none;min-height:30px;padding-block:0;position:relative}
 .lbar .all::before{content:'';position:absolute;inset:-7px 0}
 /* as tall as the count beside it; each button's tap area still reaches 44px tall, past the frame */
 .lbar .seg button{min-width:44px;min-height:26px;padding:0;position:relative;display:flex;align-items:center;justify-content:center}
-.lbar .seg button::before{content:'';position:absolute;inset:-9px 0}
+.lbar .seg button::before{content:'';position:absolute;inset:-14px 0}
 .lbar .seg svg{width:20px;height:20px}
 /* My Series as a list: a thumbnail, the title, the last chapter and when it was read, and Continue on the right */
 .lrows{padding:4px 0}
-.lrow{display:flex;align-items:center;gap:8px;padding:0 16px 0 0;border-top:1px solid var(--line)}
-.lrow:last-child{border-bottom:1px solid var(--line)}
+.lrow{display:flex;align-items:center;gap:8px;padding:0 16px 0 0;position:relative}
+/* the line between rows starts at the text, so the covers read as one column; --tx is where the text starts */
+:is(.lrow+.lrow,.res+.res)::before{content:'';position:absolute;top:0;left:var(--tx,84px);right:16px;border-top:1px solid var(--line)}
 .lmain{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:8px 0 8px 16px;background:none;border:0;color:inherit;font:inherit;text-align:left;position:relative;cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .lmain img,.lmain .thumb{width:56px;aspect-ratio:2/3;object-fit:cover;border-radius:var(--radius-sm);background:var(--surface);flex:none}
 /* a series with no cover shows its initials (components/NoCover.tsx) */
-.nocover{display:flex;align-items:center;justify-content:center;border:1px solid var(--line);color:var(--muted);font-family:var(--head);font-size:var(--font-xl);letter-spacing:.04em;user-select:none}
+:is(.cover,.thumb).nocover{background:color-mix(in srgb,var(--text) 8%,var(--bg));display:flex;align-items:center;justify-content:center;color:var(--muted);font-family:var(--head);font-size:var(--font-xl);letter-spacing:.04em;user-select:none}
 .thumb.nocover{font-size:var(--font-lg)}
 .linfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .linfo b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .linfo span{color:var(--muted);font-size:var(--font-sm)}
 .linfo em{font-style:normal;font-weight:700;color:var(--accent)}
+/* short facts side by side, set apart by space */
+.facts{display:flex;flex-wrap:wrap;gap:0 12px;margin:0}
 .lrow .tick{position:static;flex:none;border-color:var(--muted);background:none}
 /* Continue, with the chapter it opens under it */
 .btn.go{flex:none;flex-direction:column;min-width:88px;line-height:1.2}
-.btn.go small{font-weight:400;color:var(--muted);font-size:var(--font-xs)}
+.btn.go small{font-weight:400;font-size:var(--font-xs)}
+.lead .btn.go small{font-weight:700;font-size:inherit}
 /* touch targets stay at least 44px; buttons draw smaller than that: a transparent border is part of what a tap hits, the box shows inside it, and an outline is an inset shadow. The drawn box's corners are the radius less the border, so the radius adds the border back */
-.btn{background:var(--accent);color:var(--on-accent);border:solid transparent;border-width:2px 0;background-clip:padding-box;border-radius:var(--radius-md)/calc(var(--radius-md) + 2px);padding:7px 14px;min-height:44px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
-.btn.ghost{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
-.btn.sm{padding:5px 10px;font-size:var(--font-sm)}
-.btn.danger{background:transparent;color:var(--danger);box-shadow:inset 0 0 0 1px currentColor}
-.btn.danger.fill{background:var(--danger);color:var(--bg);box-shadow:none}
+.btn{background:var(--accent);color:var(--on-accent);border:solid transparent;border-width:2px 0;background-clip:padding-box;border-radius:var(--radius-full);padding:7px 20px;min-height:44px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.btn.ghost{background-color:var(--fill);color:var(--text)}
+.btn.sm{padding:5px 14px;font-size:var(--font-sm)}
+.btn.danger{background-color:color-mix(in srgb,var(--danger) 8%,transparent);color:var(--danger)}
+.btn.danger.fill{background-color:var(--danger);color:var(--bg)}
 .btn:disabled{opacity:.5;cursor:default}
+/* a press shows at once, since taps have no highlight of their own. A whole-row button does not shrink: a scaled button would hold its row-wide tap area inside itself */
+.btn,.chip,.ibtn:not(.whole){transition:scale .12s var(--ease)}
+:is(.btn,.chip,.ibtn:not(.whole)):active:not(:disabled){scale:.96}
+:is(.rows,.hmenu)>:active:not(:disabled),.ch:active:not(:disabled),.lmain:active{background:var(--fill)}
+.card:active img,.card:active .cover{opacity:.8}
+@media (hover:hover){:is(.rows,.hmenu)>button:hover:not(:disabled),.ch:hover:not(:disabled),.lmain:hover{background-color:var(--fill)}}
 /* a button inside a line of text, styled as a link; its padding makes the tap area 44px tall without moving the line */
 .linkbtn{display:inline;padding:12px 4px;margin:-12px -4px;background:none;border:0;color:var(--accent);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.ibtn{background:var(--surface);color:var(--text);border:4px solid transparent;background-clip:padding-box;box-shadow:inset 0 0 0 1px var(--line);border-radius:calc(var(--radius-md) + 4px);min-width:44px;height:44px;padding:0 6px;font-size:var(--font-lg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ibtn{background:var(--fill);color:var(--text);border:4px solid transparent;background-clip:padding-box;border-radius:var(--radius-full);min-width:44px;height:44px;padding:0 6px;font-size:var(--font-lg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;flex:none}
 /* a bare chevron, like a list row's disclosure arrow, still 44px to tap */
-.ibtn.plain{background:none;box-shadow:none;color:var(--muted)}
+.ibtn.plain{background:none;color:var(--muted)}
 /* My Series' header icons: bare like the chevron, but in full text color as icons, not a hint */
 header .ibtn.plain{color:var(--text)}
 /* a button whose tap area covers its whole row, like a Browse result */
 .ibtn.whole::after{content:'';position:absolute;inset:0}
 .res:has(.whole:active){background:var(--surface)}
-.ibtn.txt{font-size:var(--font-sm);font-weight:700;font-family:var(--body)}
 /* symbol buttons (‹ − + × ↗ ↑) use the system font: Comic Neue draws these glyphs very small */
 .ibtn{font-family:system-ui,sans-serif}
 .ibtn:disabled{opacity:.5;cursor:default}
 .row{display:flex;gap:8px;padding:4px 16px 12px}
 .row input{flex:1;min-width:0}
-.row.mid{align-items:center}
 /* Browse: the search field with its magnifier inside */
 .field{position:relative;flex:1;min-width:0}
 .field svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:20px;height:20px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;pointer-events:none}
 .field input{appearance:none;padding-left:40px}
-/* Browse: the sort, as two halves of one control */
-.seg{display:flex;margin:4px 16px 12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md)}
-.seg button{flex:1;min-height:44px;background:none;border:4px solid transparent;background-clip:padding-box;border-radius:calc(var(--radius-md) + 4px);color:var(--muted);font-weight:700;cursor:pointer}
-.seg button[aria-pressed=true]{background-color:var(--accent);color:var(--on-accent)}
+/* a switch between a few choices, as parts of one control */
+.seg{display:flex;background:var(--fill);border-radius:var(--radius-full)}
+.seg button{flex:1;min-height:44px;background:none;border:4px solid transparent;background-clip:padding-box;border-radius:var(--radius-full);color:var(--text);font-weight:700;cursor:pointer}
+/* what is picked among choices is drawn in the text color; the accent is kept for what to do next, what is new and where you are */
+.seg button[aria-pressed=true]{background-color:var(--text);color:var(--bg)}
 /* 16px text stops iOS zooming in when a field is focused; fields draw at 40px inside a 44px tap area, like text buttons */
-input{background:var(--surface);border:solid transparent;border-width:2px 0;background-clip:padding-box;box-shadow:inset 0 0 0 1px var(--line);border-radius:var(--radius-md)/calc(var(--radius-md) + 2px);padding:0 12px;height:44px;width:100%;font-size:var(--font-base)}
+input{background:var(--fill);border:solid transparent;border-width:2px 0;background-clip:padding-box;border-radius:var(--radius-full);padding:0 16px;height:44px;width:100%;font-size:var(--font-base)}
+input::placeholder{color:color-mix(in srgb,var(--text) var(--hint,75%),transparent)}
+/* Midnight Manga's text is dimmer, so its placeholders fade less to stay readable */
+[data-theme=midnight]{--hint:95%}
 input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* the focus ring hugs the drawn box, not the transparent border around it */
 :is(.ibtn,.chip,.seg button,.step input,#nav button,.grab):focus-visible{outline-offset:-2px}
+/* a form field under its name */
+.fld{display:flex;flex-direction:column;gap:2px;color:var(--muted);font-size:var(--font-sm)}
+.fld input{color:var(--text)}
 .stack{display:flex;flex-direction:column;gap:8px;padding:8px 16px 16px}
-.res{display:flex;gap:12px;padding:10px 16px;border-top:1px solid var(--line);align-items:center;position:relative}
-.res img,.res .thumb{width:52px;aspect-ratio:2/3;object-fit:cover;border-radius:var(--radius-sm);background:var(--surface);flex:none}
+.res{display:flex;gap:12px;padding:10px 16px;align-items:center;position:relative}
+.res img,.res .thumb{width:56px;aspect-ratio:2/3;object-fit:cover;border-radius:var(--radius-sm);background:var(--surface);flex:none}
 .res div{flex:1;min-width:0}
 .res p{margin:2px 0 0;color:var(--muted);font-size:var(--font-sm);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* Browse: covers a size up from other lists */
+#res .res img,#res .res .thumb,#res .sk .res>i{width:72px}
+#res .res{--tx:100px;align-items:flex-start;padding-right:8px}
+#res .res .ibtn{align-self:center}
+#res .res b{font-size:var(--font-lg);line-height:1.2}
+#res .res p{margin-top:4px}
 .steps{margin:0;padding:4px 16px 8px 36px;display:flex;flex-direction:column;gap:10px}
-.steps .btn{display:flex;margin-top:8px}
+.steps .btn{margin-top:8px}
 details.more summary{padding:12px 0;min-height:44px;cursor:pointer;font-weight:700;color:var(--accent)}
 details.more .pad{padding:0 0 12px}
 details.info .pad{align-items:flex-start}
 details.info .pad p{margin:0}
-.welcome{display:flex;flex-direction:column;align-items:center;text-align:center;padding:48px 24px;color:var(--muted)}
-.welcome>svg{width:72px;height:72px;padding:18px;box-sizing:border-box;border-radius:var(--radius-full);background:color-mix(in srgb,var(--accent) 14%,transparent);fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linejoin:round}
-.welcome h2{margin-top:20px;font-size:var(--font-xl);color:var(--text)}
-.welcome p{max-width:30ch;margin:8px 0 24px}
-.welcome>.btn{width:100%;max-width:320px}
-.welcome h3{margin:40px 0 12px;font-size:var(--font-sm);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
-.welcome .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:320px}
-.welcome .restore{max-width:34ch;margin:12px 0 0;font-size:var(--font-xs)}
+.welcome{padding:32px 16px}
+.welcome h2{font-size:var(--font-xl)}
+.welcome p{max-width:34ch;margin:8px 0 20px}
+.welcome h3{margin:48px 0 8px;font-size:var(--font-base)}
+.welcome .group{margin:0}
+.welcome .hint{margin:8px 0;padding:0;font-size:var(--font-sm)}
 /* the tab bar floats over the page as a translucent pill, with the page scrolling under it */
-#nav{position:fixed;left:0;right:0;bottom:var(--nav-gap);width:min(480px,calc(100% - 42px));margin:0 auto;padding:4px;gap:4px;background:color-mix(in srgb,var(--surface) 80%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border:1px solid var(--line);border-radius:var(--radius-full);box-shadow:0 6px 24px rgba(0,0,0,.25);display:flex;z-index:5;touch-action:none;-webkit-user-select:none;user-select:none}
+#nav{position:fixed;left:0;right:0;bottom:var(--nav-gap);width:min(480px,calc(100% - 42px));margin:0 auto;padding:4px;gap:4px;background:color-mix(in srgb,var(--surface) 80%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border:1px solid var(--line);border-radius:var(--radius-full);box-shadow:var(--shadow);display:flex;z-index:5;touch-action:none;-webkit-user-select:none;user-select:none}
 /* the current tab's highlight, one tab wide (TabBar.tsx): it slides to a tapped tab, and follows a finger dragging it (--x) */
-.navpill{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 4px) / 2 - 4px);border-radius:var(--radius-full);background:color-mix(in srgb,var(--accent) 16%,transparent);transform:translateX(var(--x,calc(var(--at) * (100% + 4px))));transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.navpill{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 4px) / 2 - 4px);border-radius:var(--radius-full);background:color-mix(in srgb,var(--accent) 16%,transparent);transform:translateX(var(--x,calc(var(--at) * (100% + 4px))));transition:transform .3s var(--ease)}
 #nav.dragging .navpill{transition:none}
 #nav[hidden]{display:none}
 #nav button{position:relative;flex:1;min-height:51px;background:none;border:0;border-radius:var(--radius-full);padding:2px 4px;color:var(--muted);font-size:var(--font-sm);font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
@@ -198,24 +229,21 @@ details.info .pad p{margin:0}
 .ibtn svg.dots{fill:currentColor;stroke:none}
 #nav button.lit{color:var(--accent)}
 .backbar{padding:calc(6px + var(--blur-edge)) 12px 0;display:flex;justify-content:space-between}
-.top{display:flex;gap:14px;padding:16px}
-.top .cover{width:96px;flex:none}
-.top .info{flex:1;min-width:0}
-.top h2{font-size:var(--font-lg);line-height:1.15}
-.top .sub{margin-top:6px}
-/* Browse details: a big centered cover, then the title, synopsis, tags and facts full width */
-.hero{display:flex;justify-content:center;padding:8px 16px 16px}
-.hero .cover{width:min(50vw,200px)}
+/* a series page and a Browse result open the same way: a big cover, with the title at its top and what to do level with its foot */
+.top{display:flex;gap:16px;padding:12px 16px}
+.top .cover{width:min(42%,180px);align-self:flex-start;flex:none}
+.top .info{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.top h2{max-width:100%;font-size:var(--font-xl);line-height:1.05;overflow-wrap:break-word}
+.top h2+*{margin-top:auto}
+.top .btn{padding:7px 16px}
 .dtl{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:0 16px 16px}
-.dtl h2{font-size:var(--font-xl);line-height:1.1}
-.dtl .btn{margin-top:8px}
 .trailer{align-self:stretch;margin-top:8px}
 .trailer h3{font-size:var(--font-base);margin:0}
 .trailer .sub{margin:2px 0 0}
 .trailer iframe{display:block;width:100%;aspect-ratio:16/9;margin-top:8px;border:0;border-radius:var(--radius-md);background:var(--line)}
 .tags{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
-.tags li{font-size:var(--font-sm);color:var(--muted);border:1px solid var(--line);border-radius:var(--radius-full);padding:2px 10px}
-.ranks li{color:var(--accent);border-color:var(--accent);font-weight:700}
+.tags li{font-size:var(--font-sm);background:var(--fill);border-radius:var(--radius-full);padding:3px 10px}
+.ranks li{font-weight:700}
 /* More info: a chevron before the label that turns down when open */
 details.info{margin:8px 16px}
 .dtl details.info{margin:0;align-self:stretch}
@@ -230,15 +258,18 @@ details.info[open] summary::before{transform:rotate(90deg)}
 .shelf{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;padding:0 16px 16px}
 .shelf .card{flex:none;width:104px}
 button.more{background:none;border:0;padding:0 2px;min-height:44px;margin:-10px 0 -6px;color:var(--accent);font-weight:700;cursor:pointer}
-.step{display:flex;align-items:center;margin:10px 0 0 -4px}
-.step input{width:78px;height:44px;padding:0;border:4px solid transparent;background-clip:padding-box;box-shadow:inset 0 0 0 1px var(--line);border-radius:calc(var(--radius-md) + 4px);text-align:center;-moz-appearance:textfield;appearance:textfield}
+/* the last chapter read, between − and + in one control. In the body font: 1 and 7 look alike in Bangers */
+.step{display:flex;align-items:center;max-width:100%;margin-top:6px;background:var(--fill);border-radius:var(--radius-full)}
+.step .ibtn{background:none}
+.step input{width:72px;min-width:0;height:44px;padding:0;border:0;background:none;font:700 var(--font-lg)/1 var(--body);text-align:center;-moz-appearance:textfield;appearance:textfield}
 .step input::-webkit-outer-spin-button,.step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .chips{display:flex;padding:0 12px 8px;overflow-x:auto}
-.chip{flex:none;background:var(--surface);border:4px solid transparent;background-clip:padding-box;box-shadow:inset 0 0 0 1px var(--line);border-radius:var(--radius-full);padding:0 12px;min-height:44px;cursor:pointer;color:var(--muted)}
+.tabs+.chips{margin-top:8px}
+.chip{flex:none;background:var(--fill);border:4px solid transparent;background-clip:padding-box;border-radius:var(--radius-full);padding:0 14px;min-height:44px;cursor:pointer;color:var(--text)}
 /* the × and + are drawn, not typed, so they match the text's capitals in size; raised 1.5px because Comic Neue's capitals sit above the middle of their line */
 .chip svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;translate:0 -1.5px}
 .chip.add{display:inline-flex;align-items:center;gap:6px}
-.chip.on{background-color:var(--accent);color:var(--on-accent);box-shadow:none;font-weight:700}
+.chip.on{background-color:var(--text);color:var(--bg);font-weight:700}
 /* a source chip: the name selects it; on the selected one, × on the left hides it. Its buttons reach over the chip's transparent border, so they tap at 44px tall */
 .chip.src{display:inline-flex;align-items:stretch;padding:0;cursor:default}
 .chip.src button{background:none;border:0;border-radius:var(--radius-full);color:inherit;font:inherit;cursor:pointer;margin:-4px 0;padding:0 12px}
@@ -248,7 +279,7 @@ button.more{background:none;border:0;padding:0 2px;min-height:44px;margin:-10px 
 .chip.src .hide + button{padding-left:0}
 .ch{display:flex;justify-content:space-between;gap:12px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:13px 16px;min-height:44px;text-align:left;cursor:pointer}
 .ch span{color:var(--muted);font-size:var(--font-sm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ch.read{opacity:.45}
+.ch.read b{color:var(--muted);font-weight:400}
 .ch[aria-current] b{color:var(--accent)}
 /* Settings: a chapter saved for reading offline, its series over its number and size, with a remove button */
 .dl{display:flex;align-items:center;gap:8px;padding:6px 0 6px 16px;border-top:1px solid var(--line);font-size:var(--font-sm);color:var(--muted)}
@@ -284,13 +315,12 @@ svg.saved{width:18px;height:18px;margin-left:6px;vertical-align:-3px;fill:none;s
 /* the sync code in Settings: it wraps after a dash, so it never widens the drawer */
 .code{margin:0;padding:4px 16px;font:700 var(--font-sm)/1.6 ui-monospace,Menlo,monospace;user-select:all;-webkit-user-select:all}
 /* Settings in rounded cards on the drawer's background, like iOS Settings, each under a small heading */
-.ghead{margin:0;padding:18px 28px 6px;font-size:var(--font-xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ghead{margin:0;padding:20px 28px 8px;font-size:var(--font-base)}
 .group{margin:0 12px 8px;padding:6px 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg)}
 .pad{padding:8px 16px;display:flex;flex-direction:column;gap:10px}
 .pad.end{margin-top:20px}
 /* a screen's main actions as pills sized to their labels, side by side */
 .pad.acts{flex-direction:row;flex-wrap:wrap;align-items:center}
-.acts .btn{border-radius:var(--radius-full);padding:7px 20px}
 .pad .group{margin:0}
 .group.rows{padding:0;overflow:hidden}
 .group.rows>:first-child{border-top:0}
@@ -321,7 +351,7 @@ svg.saved{width:18px;height:18px;margin-left:6px;vertical-align:-3px;fill:none;s
 @keyframes chcredit{from{transform:translateX(10px)}to{transform:translateX(calc(10px - 100%))}}
 /* the side toolbar under the switcher */
 .rtools{position:absolute;right:12px;top:calc(60px + var(--blur-edge) + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:2px;padding:4px;border-radius:12px}
-.rtools .ibtn{background:none;box-shadow:none}
+.rtools .ibtn{background:none}
 /* below the switcher's credit line */
 .rbar:has(.chcredit) .rtools{top:calc(76px + var(--blur-edge) + env(safe-area-inset-top,0px))}
 /* how far through the chapter, a thin line along the top that stays while the controls hide */
@@ -335,7 +365,7 @@ html.standalone .fview.under{padding-top:0}
 .fwrap{flex:1;min-height:0;position:relative;overflow:hidden}
 iframe.frame{--fz:1;position:absolute;top:0;left:0;width:calc(100% / var(--fz));height:calc(100% / var(--fz));transform:scale(var(--fz));transform-origin:0 0;border:0;background:#fff}
 /* shown only while the browser has zoomed the whole app in the reader or site view; kept at normal size in the corner */
-#unzoom{position:fixed;left:0;top:0;transform-origin:0 0;z-index:30;box-shadow:0 4px 16px rgba(0,0,0,.5);transition:opacity .2s}
+#unzoom{position:fixed;left:0;top:0;transform-origin:0 0;z-index:30;box-shadow:var(--shadow);transition:opacity .2s}
 /* scaled back to normal size by TopBar while the browser has zoomed the page; only the fade animates, not the placing */
 .rbar.unzoom{transition:opacity .2s,visibility .2s}
 /* hidden at once while the browser's zoom is changing, so they do not lag behind the fingers; faded back in when it stops */
@@ -361,7 +391,6 @@ iframe.frame{--fz:1;position:absolute;top:0;left:0;width:calc(100% / var(--fz));
 .tprev i:nth-child(3){left:50px;top:10px;width:34px;height:8px;border-radius:var(--radius-full);background:var(--accent)}
 .presets .chip{padding:0 10px;font-size:var(--font-sm)}
 .ch b.nm{font-weight:600;overflow-wrap:anywhere}
-.tag{font-size:var(--font-xs);white-space:nowrap;color:var(--accent);border:1px solid var(--line);border-radius:var(--radius-full);padding:0 7px;margin-left:6px;vertical-align:middle;font-weight:400}
 /* room at the top for the floating controls over the first page */
 #strip{max-width:820px;margin:0 auto;padding-top:60px}
 /* once the pages show, they start at the very top, under the see-through status bar and the floating controls, which a tap or a scroll hides; the loading and failed messages keep the room */
@@ -380,7 +409,7 @@ body:has(#zwrap),#strip:has(#zwrap){padding-top:0}
 .pgmsg p{margin:0}
 .sk i,#pages .pg:not(.done,.failed) img{background:linear-gradient(100deg,var(--surface) 40%,var(--line) 50%,var(--surface) 60%) var(--surface);background-size:300% 100%;animation:shimmer 1.6s linear infinite}
 .sk i{display:block;height:12px;margin:6px 0;border-radius:var(--radius-sm)}
-.sk .res > i{width:52px;height:auto;aspect-ratio:2/3;margin:0;flex:none}
+.sk .res > i{width:56px;height:auto;aspect-ratio:2/3;margin:0;flex:none}
 .sk .res div i:first-child{height:16px;width:60%}
 .sk .res div i:last-child{width:80%}
 .sk .card > i:first-child{height:auto;aspect-ratio:2/3;margin:0}
@@ -426,10 +455,10 @@ html:has(#rcover.on){overflow:hidden}
 html:has(#rcover) :is(.rtrack,#totop){visibility:hidden}
 /* round buttons floating over the reader's pages or the site */
 /* drawn at their full 44px, since nothing sits next to them */
-.ibtn.float{position:fixed;z-index:5;border:1px solid var(--line);border-radius:var(--radius-full);box-shadow:0 4px 16px rgba(0,0,0,.5)}
+.ibtn.float{position:fixed;z-index:5;background-color:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
 #totop{right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 /* the reader's auto scroll controls: ▶/❚❚ − 1× + ×, floating at the bottom left, clear of the back-to-top button */
-#autoscroll{position:fixed;z-index:5;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 4px 16px rgba(0,0,0,.5)}
+#autoscroll{position:fixed;z-index:5;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));box-shadow:var(--shadow)}
 /* system font: Comic Neue draws × very small */
 #autoscroll b{min-width:44px;text-align:center;font:700 var(--font-sm) system-ui,sans-serif}
 #autoscroll svg{width:20px;height:20px;fill:currentColor;vertical-align:middle}
@@ -446,7 +475,7 @@ html:has(#rcover) :is(.rtrack,#totop){visibility:hidden}
 #modal.on{display:flex;animation:fade-in .2s ease-out}
 /* closing: the sheet slides down and the backdrop fades before the sheet unmounts (useSheet in components/Sheet.tsx) */
 #modal.closing{animation:fade-out .2s ease-in forwards;pointer-events:none}
-#modal .sheet{background:var(--bg);border-top:1px solid var(--line);border-radius:var(--radius-lg) var(--radius-lg) 0 0;width:100%;max-height:85%;overflow:auto;padding:18px 0 calc(18px + env(safe-area-inset-bottom,0px));animation:slide-up .25s cubic-bezier(.2,.8,.2,1);box-shadow:0 -4px 24px rgba(0,0,0,.3)}
+#modal .sheet{background:var(--bg);border-top:1px solid var(--line);border-radius:var(--radius-lg) var(--radius-lg) 0 0;width:100%;max-height:85%;overflow:auto;padding:18px 0 calc(18px + env(safe-area-inset-bottom,0px));animation:slide-up .25s var(--ease);box-shadow:0 -4px 24px rgba(0,0,0,.3)}
 #modal.closing .sheet{animation:slide-down .2s ease-in forwards}
 /* a drawer: full height on the right edge, sliding in from the side, as wide as its widest part (the theme cards). Square, like a full-height iPhone sidebar: rounded corners would stay at the screen's top and bottom while its cards scroll past them */
 #modal.side{align-items:stretch;justify-content:flex-end}
@@ -468,7 +497,7 @@ html:has(#rcover) :is(.rtrack,#totop){visibility:hidden}
 .dup-opt.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .dup-opt span{font-size:var(--font-sm);color:var(--muted);overflow-wrap:anywhere}
 /* the toast is frosted like the bottom bar, in the theme's colors; an error gets the theme's danger color on its edge and a ! mark */
-#toast{position:fixed;left:50%;bottom:calc(71px + var(--nav-gap));transform:translateX(-50%);background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);color:var(--text);border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.25);padding:10px 16px;border-radius:var(--radius-lg);font-size:var(--font-sm);font-weight:700;line-height:1.35;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;width:max-content;max-width:min(440px,calc(100% - 42px));box-sizing:border-box;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(71px + var(--nav-gap));transform:translateX(-50%);background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);color:var(--text);border:1px solid var(--line);box-shadow:var(--shadow);padding:10px 16px;border-radius:var(--radius-lg);font-size:var(--font-sm);font-weight:700;line-height:1.35;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;width:max-content;max-width:min(440px,calc(100% - 42px));box-sizing:border-box;text-align:center}
 #toast.error{display:flex;align-items:center;gap:10px;text-align:left;border-color:color-mix(in srgb,var(--danger) 70%,var(--line));background:color-mix(in srgb,color-mix(in srgb,var(--danger) 10%,var(--surface)) 92%,transparent)}
 #toast.error::before{content:'!';flex:none;width:20px;height:20px;border-radius:var(--radius-full);background:var(--danger);color:var(--surface);font:700 var(--font-sm)/20px system-ui,sans-serif;text-align:center}
 #toast.on{opacity:1}
@@ -485,4 +514,4 @@ html:has(#rcover) :is(.rtrack,#totop){visibility:hidden}
 @keyframes slide-out{to{transform:translateX(100%)}}
 @keyframes shimmer{from{background-position:100% 0}to{background-position:0 0}}
 /* sheets still run a near-instant animation so closing finishes */
-@media (prefers-reduced-motion:reduce){.chcredit.long span{flex:initial;min-width:0;margin:0 10px;padding:0;animation:none}.chcredit [aria-hidden]{display:none}#toast,.rbar,#unzoom,#strip,.pvstrip,.navpill,details.info summary::before,.opt input,.opt input::before{transition:none}#showbar,.sk i,#pages img{animation:none}#modal.on,#modal.on .sheet,#modal.closing,#modal.closing .sheet,#rcover.out,#hold,.held .card,.hmenu,#launch.out{animation-duration:1ms}}
+@media (prefers-reduced-motion:reduce){.btn,.chip,.ibtn:not(.whole){transition:none}.chcredit.long span{flex:initial;min-width:0;margin:0 10px;padding:0;animation:none}.chcredit [aria-hidden]{display:none}#toast,.rbar,#unzoom,#strip,.pvstrip,.navpill,details.info summary::before,.opt input,.opt input::before{transition:none}#showbar,.sk i,#pages img{animation:none}#modal.on,#modal.on .sheet,#modal.closing,#modal.closing .sheet,#rcover.out,#hold,.held .card,.hmenu,#launch.out{animation-duration:1ms}}

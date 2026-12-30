@@ -92,7 +92,7 @@ export function SyncSettings() {
         <p className="credit" aria-live="polite">
           {sync.saved
             ? 'You saved this code. If you lose your devices, enter it on a new one to get your library back.'
-            : 'You have not saved this code from this device yet. If you lose every synced device, your synced library cannot be opened without it.'}
+            : 'Code not saved from this device yet. If you lose every synced device, your synced library cannot be opened without it.'}
         </p>
         <div className="rows">
           <button className="main" onClick={copy}>

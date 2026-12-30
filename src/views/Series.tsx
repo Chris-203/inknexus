@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { useApp } from '../context';
 import { About } from '../components/About';
 import { AddSourceSheet } from '../components/AddSourceSheet';
+import { Facts } from '../components/Facts';
 import { LinkMenuSheet } from '../components/LinkMenuSheet';
 import { LinkOpen } from '../components/LinkOpen';
 import { MangaDexSource } from '../components/MangaDexSource';
@@ -23,7 +24,7 @@ import { linkName, stepChapter } from '../lib/links';
 import { continueChapter } from '../lib/preload';
 import { useRanking } from '../lib/ranking';
 import { leftChapter } from '../lib/spots';
-import { removeSeries, setLast, shownSource, sourcesOf } from '../lib/store';
+import { linkIndex, removeSeries, setLast, shownSource, sourcesOf } from '../lib/store';
 import { useSwipe } from '../lib/swipe';
 import type { Series as SeriesT } from '../lib/types';
 import { useLoad } from '../lib/useLoad';
@@ -56,7 +57,7 @@ export function Series({ x, info }: { x: SeriesT; info?: boolean }) {
   const list = cur === 'md' && chs?.status === 'ready' ? chs.list.chapters : [];
   const left = leftChapter(x.id) ?? -1;
   const next = continueChapter(list, shown, left);
-  const i = cur.startsWith('l') ? +cur.slice(1) : -1;
+  const i = linkIndex(cur);
   const l = x.links[i];
   let body: ReactNode;
   if (cur === 'md') body = <MangaDexSource x={x} chs={chs} shown={shown} />;
@@ -114,7 +115,7 @@ export function Series({ x, info }: { x: SeriesT; info?: boolean }) {
       <SourceChips x={x} onAdd={() => setSheet('addsrc')} />
       {!x.md && x.al === null && more?.state === 'done' && !more.value && (
         <div className="pad">
-          {(x.genre || x.author) && <p className="sub">{['Webtoon', x.genre, x.author && `by ${x.author}`].filter(Boolean).join(' · ')}</p>}
+          {(x.genre || x.author) && <Facts list={['Webtoon', x.genre, x.author && `by ${x.author}`]} />}
           <p className="hint">AniList and MangaDex have nothing under this name, so there is no cover or synopsis yet. Webtoon often uses another name.</p>
           <button className="btn ghost" onClick={() => setSheet('addsrc')}>
             Search under another name

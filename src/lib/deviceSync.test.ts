@@ -1,4 +1,4 @@
-import { codeFile, codeFrom, exchange, newCode, syncStatus, type Answer } from './deviceSync';
+import { codeFrom, exchange, newCode, syncStatus, type Answer } from './deviceSync';
 import { noteChanges, toLog, type Merged, type Synced } from './sync';
 import type { Series } from './types';
 
@@ -68,15 +68,8 @@ describe('newCode', () => {
   });
 });
 
-describe('codeFile', () => {
-  it('holds the code as it is entered on another device', () => {
-    const code = newCode();
-    expect(codeFile(code).split('\n')[0]).toBe(`InkNexus sync code: ${code}`);
-  });
-});
-
 /** The device's sync as a page loads it with `kept` saved, on a phone whose share sheet does what `share` does. */
-async function loadSync(kept: object, share: () => Promise<void>) {
+async function loadSync(kept: object, share: (data: ShareData) => Promise<void>) {
   const memory = new Map([['inknexus-sync', JSON.stringify(kept)]]);
   vi.stubGlobal('localStorage', { getItem: (k: string) => memory.get(k) ?? null, setItem: (k: string, v: string) => void memory.set(k, v) });
   vi.stubGlobal('matchMedia', () => ({ matches: true }));
@@ -90,6 +83,14 @@ async function loadSync(kept: object, share: () => Promise<void>) {
 describe('saveCode', () => {
   afterEach(() => vi.unstubAllGlobals());
   const code = 'ABCDE-FGHJK-LMNPQ-RSTUV';
+
+  it('saves a text file with the code', async () => {
+    const files: File[] = [];
+    const { sync } = await loadSync({ code, at: 5 }, async (data) => void files.push(...data.files!));
+    await sync.saveCode();
+    expect(files).toMatchObject([{ name: 'inknexus-sync-code.txt', type: 'text/plain' }]);
+    expect(await files[0]!.text()).toContain(`InkNexus sync code: ${code}\n`);
+  });
 
   it('remembers that the code was saved, until there is a new code', async () => {
     const { sync, kept } = await loadSync({ code, at: 5 }, async () => {});

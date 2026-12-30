@@ -1,3 +1,4 @@
+import { OFFLINE } from '../lib/api';
 import { norm } from '../lib/format';
 import { isWebUrl } from '../lib/links';
 import { bestFits, fit, SURE, type MatchHint } from '../lib/match';
@@ -74,6 +75,8 @@ export function toTrailer(m: AlTrailers): Trailer | null {
   return { title: v.title?.english || v.title?.romaji || '', site: site.name, embed: site.embed.replace('{id}', id), page: site.page.replace('{id}', id) };
 }
 
+const UNEXPECTED = 'AniList sent an unexpected answer, try again later';
+
 /** Send a GraphQL query to AniList and return its `data`. */
 async function query<T>(q: string, variables: Record<string, unknown>): Promise<T> {
   let r: Response;
@@ -84,13 +87,27 @@ async function query<T>(q: string, variables: Record<string, unknown>): Promise<
       body: JSON.stringify({ query: q, variables }),
     });
   } catch {
-    throw new Error('network error; check your connection and try again');
+    throw new Error(OFFLINE);
   }
   if (!r.ok)
     throw new Error(`HTTP ${r.status}: ${r.status === 429 ? 'AniList is rate-limiting, wait a minute and try again' : 'AniList failed, try again later'}`);
   const j: { data?: T } = await r.json();
-  if (!j.data) throw new Error('AniList sent an unexpected answer, try again later');
+  if (!j.data) throw new Error(UNEXPECTED);
   return j.data;
+}
+
+/** The series a query for one page of them gives. */
+async function pageOf(q: string, variables: Record<string, unknown>): Promise<AlMedia[]> {
+  const media = (await query<{ Page?: { media?: AlMedia[] } }>(q, variables)).Page?.media;
+  if (!media) throw new Error(UNEXPECTED);
+  return media;
+}
+
+/** The given fields of AniList series `id`. */
+async function mediaOf<T>(id: number, fields: string): Promise<T> {
+  const data = await query<{ Media?: T | null }>(`query($id:Int){Media(id:$id,type:MANGA){${fields}}}`, { id });
+  if (!data.Media) throw new Error('AniList no longer has this series');
+  return data.Media;
 }
 
 const FIELDS = 'id title{romaji english} synonyms coverImage{large} description(asHtml:false) externalLinks{site url type language}';
@@ -115,11 +132,7 @@ function toResult(m: AlMedia): SearchResult {
 }
 
 export async function search(q: string): Promise<SearchResult[]> {
-  const data = await query<{ Page?: { media?: AlMedia[] } }>(`query($q:String){Page(perPage:15){media(search:$q,type:MANGA,sort:SEARCH_MATCH){${FIELDS}}}}`, {
-    q,
-  });
-  const media = data.Page?.media;
-  if (!media) throw new Error('AniList sent an unexpected answer, try again later');
+  const media = await pageOf(`query($q:String){Page(perPage:15){media(search:$q,type:MANGA,sort:SEARCH_MATCH){${FIELDS}}}}`, { q });
   return media.map(toResult);
 }
 
@@ -153,24 +166,16 @@ export async function matchTitles(titles: string[], hints: (MatchHint | undefine
 
 /** AniList's score and synopsis for each of `ids` it has, by id. All ids go in one request, so keep them to 50. */
 export async function info(ids: number[]): Promise<Map<number, { score: number | null; desc: string }>> {
-  const data = await query<{ Page?: { media?: AlMedia[] } }>(
-    `query($ids:[Int]){Page(perPage:50){media(id_in:$ids,type:MANGA){id averageScore description(asHtml:false)}}}`,
-    { ids },
-  );
-  const media = data.Page?.media;
-  if (!media) throw new Error('AniList sent an unexpected answer, try again later');
+  const media = await pageOf(`query($ids:[Int]){Page(perPage:50){media(id_in:$ids,type:MANGA){id averageScore description(asHtml:false)}}}`, { ids });
   return new Map(media.map((m) => [m.id, { score: m.averageScore || null, desc: plain(m.description) }]));
 }
 
 /** The 20 series trending on AniList this week, safe for work, with their names; only those from `country` (such as 'KR') and with `status` (such as 'FINISHED') when given. */
-export async function trending(country?: string, status?: string): Promise<AlMedia[]> {
-  const data = await query<{ Page?: { media?: AlMedia[] } }>(
+export function trending(country?: string, status?: string): Promise<AlMedia[]> {
+  return pageOf(
     `query($c:CountryCode,$s:MediaStatus){Page(perPage:20){media(type:MANGA,sort:TRENDING_DESC,isAdult:false,countryOfOrigin:$c,status:$s){id title{romaji english} synonyms}}}`,
     { c: country, s: status },
   );
-  const media = data.Page?.media;
-  if (!media) throw new Error('AniList sent an unexpected answer, try again later');
-  return media;
 }
 
 const STATUS: Record<string, string> = {
@@ -203,12 +208,11 @@ export function addDetails(md: Details, al: Details): Details {
 }
 
 export async function details(id: number): Promise<Details> {
-  const data = await query<{ Media?: AlDetails | null }>(
-    `query($id:Int){Media(id:$id,type:MANGA){genres tags{name rank isMediaSpoiler} status chapters startDate{year} averageScore description(asHtml:false) staff(perPage:6,sort:RELEVANCE){edges{role node{name{full}}}}}}`,
-    { id },
+  const m = await mediaOf<AlDetails>(
+    id,
+    'genres tags{name rank isMediaSpoiler} status chapters startDate{year} averageScore description(asHtml:false) staff(perPage:6,sort:RELEVANCE){edges{role node{name{full}}}}',
   );
-  if (!data.Media) throw new Error('AniList no longer has this series');
-  return toDetails(data.Media);
+  return toDetails(m);
 }
 
 export interface AlLikeThis {
@@ -231,12 +235,11 @@ export function toLikeThis(m: AlLikeThis): SearchResult[] {
 
 export async function likeThis(id: number): Promise<SearchResult[]> {
   const f = `type format ${FIELDS}`;
-  const data = await query<{ Media?: AlLikeThis | null }>(
-    `query($id:Int){Media(id:$id,type:MANGA){relations{edges{relationType node{${f}}}} recommendations(sort:RATING_DESC,perPage:10){nodes{rating mediaRecommendation{${f}}}}}}`,
-    { id },
+  const m = await mediaOf<AlLikeThis>(
+    id,
+    `relations{edges{relationType node{${f}}}} recommendations(sort:RATING_DESC,perPage:10){nodes{rating mediaRecommendation{${f}}}}`,
   );
-  if (!data.Media) throw new Error('AniList no longer has this series');
-  return toLikeThis(data.Media);
+  return toLikeThis(m);
 }
 
 /** A series' AniList score, popularity and rankings. AniList's context reads 'highest rated all time' for an all-time place but only 'highest rated' for a year's, so the year is added. */
@@ -248,12 +251,7 @@ export function toRanking(m: AlRanking): Ranking {
 }
 
 export async function ranking(id: number): Promise<Ranking> {
-  const data = await query<{ Media?: AlRanking | null }>(
-    `query($id:Int){Media(id:$id,type:MANGA){averageScore popularity rankings{rank context allTime year}}}`,
-    { id },
-  );
-  if (!data.Media) throw new Error('AniList no longer has this series');
-  return toRanking(data.Media);
+  return toRanking(await mediaOf<AlRanking>(id, 'averageScore popularity rankings{rank context allTime year}'));
 }
 
 /** The trailer for the AniList series `id`, or null when it has none. */

@@ -1,4 +1,5 @@
 import { useApp } from '../context';
+import { BookmarkSteps } from './BookmarkSteps';
 import { Sheet, useSheet } from './Sheet';
 import { useSync } from '../lib/deviceSync';
 import { pastedText } from '../lib/pasteLink';
@@ -17,13 +18,7 @@ export function WebtoonSheet({ onClose }: { onClose: () => void }) {
   const { code } = useSync();
   // Made before Copy is tapped: iPhone Safari only lets a tap copy before anything is waited for.
   const drop = useLoad(code || null, () => dropCode(code));
-  const ready = !code || drop?.state === 'done';
-
-  const copy = () =>
-    navigator.clipboard.writeText(bookmarklet(location.origin, drop?.state === 'done' ? drop.value : '')).then(
-      () => toast('Bookmarklet copied'),
-      () => toast('Could not copy. Allow clipboard access for InkNexus, then tap Copy again', 'error'),
-    );
+  const address = !code ? bookmarklet(location.origin) : drop?.state === 'done' ? bookmarklet(location.origin, drop.value) : '';
 
   const paste = async () => importWebtoon(await pastedText('Paste the list copied from webtoons.com', 'Webtoon list'), toast);
 
@@ -34,13 +29,7 @@ export function WebtoonSheet({ onClose }: { onClose: () => void }) {
         Webtoon has no way for other apps to read your list, so a bookmarklet copies it from webtoons.com. Every title comes in, with no cap.
       </p>
       <ol className="steps">
-        <li>
-          Copy the bookmarklet.
-          <button className="btn ghost sm" disabled={!ready} onClick={() => void copy()}>
-            Copy bookmarklet
-          </button>
-        </li>
-        <li>In Safari, bookmark any page. Edit the bookmark: name it Send to InkNexus and paste over its address.</li>
+        <BookmarkSteps name="Send to InkNexus" address={address} />
         <li>
           Sign in on webtoons.com in Safari, open your Recent list (or Subscribed, if Recent is empty), and tap the bookmark. It scrolls until every title has
           loaded.

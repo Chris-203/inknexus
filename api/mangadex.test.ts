@@ -8,7 +8,7 @@ const MD = 'https://api.mangadex.org';
 const ID = '6fc3bb28-6c67-4345-8088-ec3c856e9b36';
 
 /** Call the relay as a same-site page would, with MangaDex answering `answer`. */
-async function call(url: string, answer: Response) {
+async function call(url: string, answer: Response | Promise<Response>) {
   vi.stubGlobal('fetch', async () => answer);
   const req = { method: 'GET', url: '/api/mangadex?url=' + encodeURIComponent(url), headers: { 'sec-fetch-site': 'same-origin' } };
   const headers: Record<string, string> = {};
@@ -75,5 +75,23 @@ describe('handler', () => {
     expect(r.headers['retry-after']).toBe('30');
     expect((await call(`${MD}/manga/${ID}`, new Response('', { status: 404 }))).headers['cache-control']).toBe('no-store');
     expect((await call(`${MD}/manga`, new Response('', { status: 503 }))).headers['cache-control']).toBe('no-store');
+  });
+
+  it('relays nothing but https URLs on api.mangadex.org', async () => {
+    for (const u of [
+      'http://api.mangadex.org/manga',
+      'https://api.mangadex.org:8443/manga',
+      'https://user:pw@api.mangadex.org/manga',
+      'https://api.mangadex.org.evil.example/manga',
+      'https://uploads.mangadex.org/covers/x.jpg',
+      'not a url',
+      '',
+    ])
+      expect((await call(u, new Response('{}'))).status).toBe(403);
+  });
+
+  it('says when MangaDex did not answer in time', async () => {
+    const late = Promise.reject(new DOMException('late', 'TimeoutError')) as Promise<Response>;
+    expect((await call(`${MD}/manga`, late)).status).toBe(504);
   });
 });

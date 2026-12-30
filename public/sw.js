@@ -1,8 +1,9 @@
 // Service worker: lets InkNexus open without a connection and read chapters saved for offline reading.
 // The page comes from the network whenever it can, so a new version shows on the next launch as before; the copy from
-// the last launch is used only when the network fails. Build files it lists come from the device once kept. MangaDex images come from the chapters saved by
-// src/lib/downloads.ts, the My Series covers kept by src/lib/covers.ts or the other covers kept here when they are there,
-// otherwise through the image relay as usual. Nothing else under /api/ is touched.
+// the last launch is used only when the network fails. Build files it lists come from the device once kept. MangaDex
+// images come from the chapters saved by src/lib/downloads.ts, the My Series covers kept by src/lib/covers.ts or the
+// other covers kept here when they are there, otherwise through the image relay as usual. Nothing else under /api/ is
+// touched.
 
 const APP = 'inknexus-app';
 // Shared with src/lib/downloads.ts and src/lib/covers.ts.
@@ -60,7 +61,9 @@ async function app(e) {
   const page = e.request.mode === 'navigate';
   const cache = await caches.open(APP);
   try {
-    const res = await fetch(e.request);
+    // Going back to the app, or iOS opening it again after closing it, asks for the page from the browser's cache however
+    // old it is, so the page always checks with the network.
+    const res = await fetch(e.request, page ? { cache: 'no-cache' } : undefined);
     if (res.ok) e.waitUntil(page ? keepPage(cache, res.clone()) : cache.put(e.request, res.clone()));
     return res;
   } catch {

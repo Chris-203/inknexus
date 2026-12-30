@@ -2,9 +2,12 @@ import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type Poi
 import { useApp } from '../context';
 import { AddByLinkSheet } from '../components/AddByLinkSheet';
 import { CardFace } from '../components/CardFace';
+import { ChapterBookmarkSheet } from '../components/ChapterBookmarkSheet';
+import { DamagedCopy } from '../components/DamagedCopy';
 import { LibraryBar } from '../components/LibraryBar';
 import { LibraryWelcome } from '../components/LibraryWelcome';
 import { OfflineChapters } from '../components/OfflineChapters';
+import { SearchIcon } from '../components/SearchIcon';
 import { SeriesViews } from '../components/SeriesViews';
 import { Sheet, useDialogFocus, useSheet } from '../components/Sheet';
 import { SyncSettings } from '../components/SyncSettings';
@@ -39,6 +42,7 @@ export function Library() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
   const [webtoonOpen, setWebtoonOpen] = useState(false);
+  const [bookmarkOpen, setBookmarkOpen] = useState(false);
   const [moveOpen, setMoveOpen] = useState(false);
   // The card held open with its menu, and where it sat on screen.
   const [menu, setMenu] = useState<{ x: SeriesT; at: DOMRect } | null>(null);
@@ -76,7 +80,8 @@ export function Library() {
 
   // Holding a card opens its menu, and holding a row starts selecting with it picked.
   const onHold = (x: SeriesT, el: HTMLElement) => {
-    if (view === 'cards') setMenu({ x, at: el.getBoundingClientRect() });
+    // Placed by its cover, which is as wide as a card except in the shelf's big first one.
+    if (view === 'cards') setMenu({ x, at: el.firstElementChild!.getBoundingClientRect() });
     else setPicked([x.id]);
     navigator.vibrate?.(10);
   };
@@ -127,7 +132,7 @@ export function Library() {
     const shown = list.filter((x) => shelfOf(x) === k);
     return (
       <>
-        {k !== 'downloads' && bar(shown)}
+        {k !== 'downloads' && list.length > 0 && bar(shown)}
         {k === 'downloads' ? (
           <OfflineChapters />
         ) : !list.length ? (
@@ -136,19 +141,12 @@ export function Library() {
         ) : !shown.length ? (
           <p className="hint">Nothing in {shelfName(k)} yet. To move series here, hold one on another shelf and tap Move.</p>
         ) : (
-          <SeriesViews shown={shown} picked={picked} press={press} />
+          <SeriesViews shown={shown} lead={k === 'reading'} picked={picked} press={press} />
         )}
       </>
     );
   };
 
-  // A magnifier, on the search button and in the field it opens.
-  const lens = (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="10.5" cy="10.5" r="6.5" />
-      <path d="m15.5 15.5 5 5" />
-    </svg>
-  );
   const settings = (
     <button className="ibtn plain" aria-label="Settings" aria-expanded={settingsOpen} onClick={() => setSettingsOpen(true)}>
       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -164,9 +162,10 @@ export function Library() {
   );
   const sheets = (
     <>
-      {settingsOpen && <SettingsSheet onClose={() => setSettingsOpen(false)} onWebtoon={() => setWebtoonOpen(true)} />}
+      {settingsOpen && <SettingsSheet onClose={() => setSettingsOpen(false)} onWebtoon={() => setWebtoonOpen(true)} onBookmark={() => setBookmarkOpen(true)} />}
       {linkOpen && <AddByLinkSheet onClose={() => setLinkOpen(false)} />}
       {webtoonOpen && <WebtoonSheet onClose={() => setWebtoonOpen(false)} />}
+      {bookmarkOpen && <ChapterBookmarkSheet onClose={() => setBookmarkOpen(false)} />}
       {menu && (
         <HoldMenu at={menu.at} card={<CardFace x={menu.x} />} label={menu.x.title} onClose={() => setMenu(null)}>
           <button onClick={() => navigate({ name: 'series', id: menu.x.id, info: true })}>
@@ -228,7 +227,7 @@ export function Library() {
               }}
             >
               <div className="field">
-                {lens}
+                <SearchIcon />
                 <input
                   type="search"
                   enterKeyHint="search"
@@ -249,7 +248,7 @@ export function Library() {
             <header>
               <h1>My Series</h1>
               <button className="ibtn plain" aria-label="Search My Series" onClick={() => setQ('')}>
-                {lens}
+                <SearchIcon />
               </button>
               {shelf !== 'downloads' && (
                 <button className="ibtn plain" aria-label="Remove series" onClick={() => setPicked([])}>
@@ -362,8 +361,8 @@ function MoveSheet({ from, onMove, onClose }: { from?: Shelf; onMove: (k: Shelf)
   );
 }
 
-/** Settings in a drawer from the right edge, opened from the gear. `onWebtoon` opens the Webtoon import. */
-function SettingsSheet({ onClose, onWebtoon }: { onClose: () => void; onWebtoon: () => void }) {
+/** Settings in a drawer from the right edge, opened from the gear. `onWebtoon` opens the Webtoon import, `onBookmark` the Safari bookmark. */
+function SettingsSheet({ onClose, onWebtoon, onBookmark }: { onClose: () => void; onWebtoon: () => void; onBookmark: () => void }) {
   const sheet = useSheet(onClose);
   const updates = useShowsReadingUpdates();
   return (
@@ -375,6 +374,20 @@ function SettingsSheet({ onClose, onWebtoon }: { onClose: () => void; onWebtoon:
           Show reading updates, like "Chapter 5 marked read" and "Zoom 150%"
           <input type="checkbox" role="switch" checked={updates} onChange={(e) => setShowsReadingUpdates(e.target.checked)} />
         </label>
+      </div>
+      <h3 className="ghead">Safari</h3>
+      <div className="group">
+        <p className="credit">Save the chapter you are reading on a site in Safari with one tap on a bookmark.</p>
+        <div className="rows">
+          <button
+            onClick={() => {
+              onBookmark();
+              sheet.close();
+            }}
+          >
+            Update from Safari
+          </button>
+        </div>
       </div>
       <SyncSettings />
       <BackupSettings close={sheet.close} onWebtoon={onWebtoon} />
@@ -390,6 +403,7 @@ function BackupSettings({ close, onWebtoon }: { close: () => void; onWebtoon: ()
   return (
     <>
       <h3 className="ghead">Backup</h3>
+      <DamagedCopy />
       <div className="group">
         <p className="credit">Each browser keeps its own library. Export a backup file to keep your reading safe or move it to another phone.</p>
         <p className="credit" aria-live="polite">

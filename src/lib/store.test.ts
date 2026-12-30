@@ -1,4 +1,18 @@
-import { getState, joined, lookFrom, mergeSeries, moveLink, removeSeries, replaceState, setShelf, shownSource, sourceFrom, touchSeries } from './store';
+import {
+  getState,
+  isSaved,
+  joined,
+  linkIndex,
+  lookFrom,
+  mergeSeries,
+  moveLink,
+  removeSeries,
+  replaceState,
+  setShelf,
+  shownSource,
+  sourceFrom,
+  touchSeries,
+} from './store';
 import type { Series } from './types';
 
 function series(id: string): Series {
@@ -22,6 +36,24 @@ describe('removeSeries', () => {
   });
 });
 
+describe('isSaved', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('is false after a change storage refused, keeps the change, and is true once one is saved', () => {
+    let full = true;
+    const setItem = () => {
+      if (full) throw new DOMException('full', 'QuotaExceededError');
+    };
+    vi.stubGlobal('localStorage', { getItem: () => null, setItem });
+    removeSeries('b');
+    expect(isSaved()).toBe(false);
+    expect(getState().lib.map((x) => x.id)).toEqual(['a', 'c']);
+    full = false;
+    removeSeries('c');
+    expect(isSaved()).toBe(true);
+  });
+});
+
 describe('touchSeries', () => {
   it('marks only that series as just opened and keeps its last chapter', () => {
     replaceState({ lib: [{ ...series('a'), last: 7 }, series('b')] });
@@ -42,6 +74,12 @@ describe('setShelf', () => {
     setShelf(['a'], 'drop');
     setShelf(['a'], 'reading');
     expect(JSON.stringify(getState().lib[0])).not.toContain('shelf');
+  });
+});
+
+describe('linkIndex', () => {
+  it('gives the place of a link source, and -1 for MangaDex or no source', () => {
+    expect(['l0', 'l12', 'md', ''].map(linkIndex)).toEqual([0, 12, -1, -1]);
   });
 });
 

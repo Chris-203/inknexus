@@ -1,4 +1,4 @@
-import { createDeviceCache } from './deviceCache';
+import { createDeviceCache, loadEntries, saveEntries } from './deviceCache';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -48,5 +48,22 @@ describe('createDeviceCache', () => {
     c.set('a', 4);
     expect(keys()).toEqual(['c', 'a']);
     expect(c.get('b')).toBe(2);
+  });
+});
+
+describe('loadEntries and saveEntries', () => {
+  type Entry = { at: number; n: number };
+  const isEntry = (v: unknown): v is Entry => typeof (v as Entry | null)?.n === 'number';
+
+  it('read back what was saved in its order, leaving out entries that are too old or not valid', () => {
+    storage([]);
+    const now = Date.now();
+    saveEntries('k', [
+      ['b', { at: now, n: 1 }],
+      ['old', { at: now - 2 * DAY, n: 2 }],
+      ['bad', { at: now, n: 'x' }],
+      ['a', { at: now, n: 3 }],
+    ]);
+    expect([...loadEntries('k', isEntry, DAY).keys()]).toEqual(['b', 'a']);
   });
 });

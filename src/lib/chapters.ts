@@ -1,8 +1,9 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { why } from './api';
 import { createChanges } from './changes';
+import { loadEntries, saveEntries } from './deviceCache';
 import { saveData } from './preload';
-import { isObj, readJson, writeJson } from './storage';
+import { isObj } from './storage';
 import type { ChapterList } from './types';
 import { chapters as fetchChapters } from '../sources/mangadex';
 
@@ -23,15 +24,8 @@ function isEntry(v: unknown): v is Entry {
   return isObj(v) && typeof v.at === 'number' && isObj(v.list) && Array.isArray(v.list.chapters) && typeof v.list.listed === 'number';
 }
 
-/** The saved lists younger than a week, from [md, entry] pairs. Anything unreadable is skipped. */
-function loadSaved(): Map<string, Entry> {
-  const saved = readJson(KEY);
-  const pairs = Array.isArray(saved) ? saved.filter((v): v is [string, Entry] => Array.isArray(v) && typeof v[0] === 'string' && isEntry(v[1])) : [];
-  return new Map(pairs.filter(([, e]) => Date.now() - e.at < MAX_AGE));
-}
-
 /** Oldest first, so the last ones are the ones to keep. */
-const cache = loadSaved();
+const cache = loadEntries(KEY, isEntry, MAX_AGE);
 const errors = new Map<string, string>();
 const pending = new Set<string>();
 const changes = createChanges();
@@ -44,12 +38,6 @@ export type ChaptersState = { status: 'loading' } | { status: 'error'; error: st
 function listFor(md: string, age: number): ChapterList | undefined {
   const e = cache.get(md);
   return e && Date.now() - e.at < age ? e.list : undefined;
-}
-
-/** Save the newest lists that fit. When storage is full, drop the oldest until they do. */
-function save() {
-  const keep = [...cache].filter(([, e]) => Date.now() - e.at < MAX_AGE).slice(-KEEP);
-  while (keep.length && !writeJson(KEY, keep)) keep.shift();
 }
 
 /** The chapter list when it was loaded in the last 30 minutes. */
@@ -71,7 +59,7 @@ function fetchList(md: string, keepError: boolean): Promise<void> {
     .then((list) => {
       cache.delete(md);
       cache.set(md, { at: Date.now(), list });
-      save();
+      saveEntries(KEY, [...cache].filter(([, e]) => Date.now() - e.at < MAX_AGE).slice(-KEEP));
     })
     .catch((e) => {
       if (keepError) errors.set(md, why(e));

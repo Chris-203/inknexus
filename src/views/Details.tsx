@@ -21,8 +21,8 @@ import { useLoad } from '../lib/useLoad';
 import * as mangadex from '../sources/mangadex';
 
 /**
- * A Browse result before it is added, laid out like a series page on Webtoon: a big cover, the synopsis, tags and facts,
- * Add to My Series and, on MangaDex, its chapters. A series that starts on MangaDex opens on its Preview tab, the first
+ * A Browse result before it is added, laid out like a series page: a big cover with the title and Add to My Series beside it,
+ * the synopsis, tags and facts and, on MangaDex, its chapters. A series that starts on MangaDex opens on its Preview tab, the first
  * half of its first chapter, and reading a chapter before adding opens a preview of that chapter's first half.
  */
 export function Details({ o }: { o: SearchResult }) {
@@ -109,22 +109,26 @@ export function Details({ o }: { o: SearchResult }) {
           ‹
         </button>
       </div>
-      <div className="hero">{o.cover ? <img className="cover" src={imageSrc(o.cover)} referrerPolicy="same-origin" alt="" /> : <span className="cover" />}</div>
-      <div className="dtl acts">
-        <h2>{o.title}</h2>
+      <div className="top">
+        {o.cover ? <img className="cover" src={imageSrc(o.cover)} referrerPolicy="same-origin" alt="" /> : <span className="cover" />}
+        <div className="info">
+          <h2>{o.title}</h2>
+          {ex ? (
+            <button className="btn" onClick={() => navigate({ name: 'series', id: ex.id })}>
+              Open in My Series
+            </button>
+          ) : (
+            // With a preview to read, adding without reading is the smaller choice.
+            <button className={first ? 'btn ghost' : 'btn'} disabled={adding} onClick={() => void add()}>
+              Add to My Series
+            </button>
+          )}
+        </div>
+      </div>
+      <div className="dtl">
         {/* A row keeps only the start of the synopsis; the details have all of it. */}
         <About desc={d?.desc || o.desc} d={more} on={o.src === 'md' ? 'On MangaDex' : 'On AniList'} english={o.src === 'md'} />
         <MoreInfo r={rank} />
-        {ex ? (
-          <button className="btn" onClick={() => navigate({ name: 'series', id: ex.id })}>
-            Open in My Series
-          </button>
-        ) : (
-          // With a preview to read, adding without reading is the smaller choice.
-          <button className={first ? 'btn ghost' : 'btn'} disabled={adding} onClick={() => void add()}>
-            Add to My Series
-          </button>
-        )}
         <Trailer al={al} />
       </div>
       {first && (

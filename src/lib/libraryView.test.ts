@@ -1,4 +1,4 @@
-import { libraryShelf, libraryView, setLibraryShelf, setLibraryView, shelfName, shelfOf } from './libraryView';
+import { leadOf, libraryShelf, libraryView, setLibraryShelf, setLibraryView, shelfName, shelfOf } from './libraryView';
 
 const memory = new Map<string, string>();
 beforeEach(() => {
@@ -52,5 +52,21 @@ describe('shelf name', () => {
     expect(shelfName('reading')).toBe('Reading');
     expect(shelfName('plan')).toBe('Plan to read');
     expect(shelfName('drop')).toBe('Dropped');
+  });
+});
+
+describe('lead series', () => {
+  const x = { id: 'a', title: 'T', cover: '', md: null, al: null, links: [], last: 0, t: 0 };
+  it('is the first one started, not one just added', () => {
+    const read = { ...x, id: 'b', last: 7 };
+    expect(leadOf([x, read, { ...x, id: 'c', last: 3 }])).toBe(read);
+  });
+  it('counts a first chapter left part way as started', () => {
+    memory.set('inknexus-reader-spots', '{"a":{"n":1,"i":2,"f":0}}');
+    expect(leadOf([x, { ...x, id: 'b', last: 7 }])).toBe(x);
+  });
+  it('is none when nothing is started', () => {
+    expect(leadOf([x])).toBeUndefined();
+    expect(leadOf([])).toBeUndefined();
   });
 });

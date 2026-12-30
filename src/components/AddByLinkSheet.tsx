@@ -30,9 +30,15 @@ export function AddByLinkSheet({ url, onClose }: { url?: string; onClose: () => 
       <h2>Add by link</h2>
       <p className="hint">For any site besides MangaDex and AniList: paste a series or chapter link.</p>
       <form className="stack" onSubmit={onAdd}>
-        <input name="title" aria-label="Title" placeholder="Title" required />
-        <LinkFields urlPlaceholder="https://…" url={url} />
-        <input name="ch" type="number" step="any" min="0" aria-label="Chapter you're on" placeholder="Chapter you're on (optional if the link has one)" />
+        <label className="fld">
+          Title
+          <input name="title" required />
+        </label>
+        <LinkFields url={url} />
+        <label className="fld">
+          Chapter you're on (optional if the link has one)
+          <input name="ch" type="number" step="any" min="0" />
+        </label>
         <button className="btn">Add to My Series</button>
       </form>
     </Sheet>

@@ -7,7 +7,7 @@ import * as anilist from '../sources/anilist';
 import * as mangadex from '../sources/mangadex';
 
 /** How many series the row shows at most. */
-export const MAX = 15;
+const MAX = 15;
 
 export interface LikeThis {
   list: SearchResult[];

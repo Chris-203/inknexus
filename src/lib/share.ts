@@ -1,6 +1,6 @@
 import { mangaUrl } from '../sources/mangadex';
 import { why } from './api';
-import { shownSource } from './store';
+import { linkIndex, shownSource } from './store';
 import type { Series } from './types';
 import type { Toast } from '../context';
 
@@ -8,7 +8,7 @@ import type { Toast } from '../context';
 export function shareUrl(x: Series): string | undefined {
   const k = shownSource(x);
   if (k === 'md') return mangaUrl(x.md!);
-  return k ? x.links[Number(k.slice(1))]?.url : undefined;
+  return x.links[linkIndex(k)]?.url;
 }
 
 /** Share a series' title and page through the share sheet, or copy them where the browser has none. */

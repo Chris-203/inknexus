@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { createChanges } from './changes';
-import { isObj, readJson, writeJson } from './storage';
+import { isObj, readJson, readObj, writeJson } from './storage';
 
 // Per-site settings for link-only sources, kept on this device only (never in the library or backups).
 const BROWSER_KEY = 'inknexus-open-in-browser';
@@ -49,14 +49,12 @@ export function setRunsUnderStatusBar(site: string, on: boolean) {
 
 /** The site view's zoom for a site: 100% unless set. */
 export function getFrameZoom(site: string): number {
-  const all = readJson(ZOOM_KEY);
-  const z = isObj(all) ? all[site] : undefined;
+  const z = readObj(ZOOM_KEY)[site];
   return typeof z === 'number' && ZOOM_STEPS.includes(z) ? z : 1;
 }
 
 export function setFrameZoom(site: string, z: number) {
-  const all = readJson(ZOOM_KEY);
-  writeJson(ZOOM_KEY, { ...(isObj(all) ? all : {}), [site]: z });
+  writeJson(ZOOM_KEY, { ...readObj(ZOOM_KEY), [site]: z });
 }
 
 /** Where the site view's controls sit: on the left or right edge, and `y` of the way down the room they have (0 at the top). */
@@ -64,14 +62,12 @@ export type ControlsSpot = { left: boolean; y: number };
 
 /** Where the site view's controls were moved to on a site: top right unless moved. */
 export function getControlsSpot(site: string): ControlsSpot {
-  const all = readJson(CONTROLS_KEY);
-  const c = isObj(all) ? all[site] : undefined;
+  const c = readObj(CONTROLS_KEY)[site];
   return isObj(c) && typeof c.left === 'boolean' && typeof c.y === 'number' && c.y >= 0 && c.y <= 1 ? { left: c.left, y: c.y } : { left: false, y: 0 };
 }
 
 export function setControlsSpot(site: string, c: ControlsSpot) {
-  const all = readJson(CONTROLS_KEY);
-  writeJson(CONTROLS_KEY, { ...(isObj(all) ? all : {}), [site]: c });
+  writeJson(CONTROLS_KEY, { ...readObj(CONTROLS_KEY), [site]: c });
 }
 
 /** The zoom step `d` steps away from `z` (-1 smaller, 1 bigger), staying within 100%–200%. */
