@@ -23,7 +23,7 @@ import { linkName, stepChapter } from '../lib/links';
 import { continueChapter } from '../lib/preload';
 import { useRanking } from '../lib/ranking';
 import { leftChapter } from '../lib/spots';
-import { removeSeries, setLast, shownSource, sourcesOf } from '../lib/store';
+import { linkIndex, removeSeries, setLast, shownSource, sourcesOf } from '../lib/store';
 import { useSwipe } from '../lib/swipe';
 import type { Series as SeriesT } from '../lib/types';
 import { useLoad } from '../lib/useLoad';
@@ -56,7 +56,7 @@ export function Series({ x, info }: { x: SeriesT; info?: boolean }) {
   const list = cur === 'md' && chs?.status === 'ready' ? chs.list.chapters : [];
   const left = leftChapter(x.id) ?? -1;
   const next = continueChapter(list, shown, left);
-  const i = cur.startsWith('l') ? +cur.slice(1) : -1;
+  const i = linkIndex(cur);
   const l = x.links[i];
   let body: ReactNode;
   if (cur === 'md') body = <MangaDexSource x={x} chs={chs} shown={shown} />;

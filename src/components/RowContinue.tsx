@@ -6,7 +6,7 @@ import { nextWhole } from '../lib/links';
 import { useOpenLink } from '../lib/openLink';
 import { continueChapter } from '../lib/preload';
 import { leftChapter } from '../lib/spots';
-import { shownSource } from '../lib/store';
+import { linkIndex, shownSource } from '../lib/store';
 import type { Link, Series } from '../lib/types';
 
 /**
@@ -20,7 +20,7 @@ export function RowContinue({ x }: { x: Series }) {
   const last = x.last || 0;
   const left = leftChapter(x.id) ?? -1;
   const c = chs?.status === 'ready' ? continueChapter(chs.list.chapters, last, left) : undefined;
-  const i = cur.startsWith('l') ? +cur.slice(1) : -1;
+  const i = linkIndex(cur);
   const l = x.links[i];
   if (c)
     return (

@@ -28,11 +28,10 @@ const HASH = '#webtoon=';
 /**
  * The bookmarklet, run on webtoons.com. It scrolls the page until no more titles load, collects every link to a series
  * or episode with its title, the text of its list item, the genre and author the item shows and whether the page is the
- * Subscribed list, then shows a bar whose
- * button copies the list and, with a `drop` code, leaves it in the drop box (api/webtoon.js) for InkNexus to take on its
- * next visit. Without one, or when the drop box refuses it, it opens `app` with the list. Everything it uses is inside
- * it, since it runs on webtoons.com as source text, and it spells # as a character code because a bookmark address can
- * lose what follows a #.
+ * Subscribed list, then shows a bar whose button copies the list and, with a `drop` code, leaves it in the drop box
+ * (api/webtoon.js) for InkNexus to take on its next visit. Without one, or when the drop box refuses it, it opens `app`
+ * with the list. Everything it uses is inside it, since it runs on webtoons.com as source text, and it spells # as a
+ * character code because a bookmark address can lose what follows a #.
  */
 function sendToInkNexus(app: string, drop: string) {
   const seen = new Map<string, string[]>();

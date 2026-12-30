@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { apiHint, imageSrc } from './api';
+import { imageSrc, relayed } from './api';
 import { createChanges } from './changes';
 import { isObj, readJson, writeJson } from './storage';
 import type { Chapter, Page, Series } from './types';
@@ -140,14 +140,7 @@ async function saveImages(cache: Cache, list: Page[], step: (done: number) => vo
 }
 
 async function saveImage(cache: Cache, src: string): Promise<number> {
-  let r: Response;
-  try {
-    r = await fetch(src, { referrerPolicy: 'same-origin' });
-  } catch {
-    throw new Error('network error; check your connection and try again');
-  }
-  if (!r.ok) throw new Error(`HTTP ${r.status}: ${apiHint(r.status)}`);
-  const blob = await r.blob();
+  const blob = await (await relayed(src)).blob();
   try {
     await cache.put(src, new Response(blob, { headers: { 'Content-Type': blob.type } }));
   } catch (e) {

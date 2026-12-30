@@ -24,18 +24,25 @@ export function apiHint(status: number): string {
   return 'try again later';
 }
 
-/** GET a MangaDex API URL through the relay. Errors say what failed and what to try, and carry the HTTP status. */
-export async function api(url: string): Promise<Response> {
+export const OFFLINE = 'network error; check your connection and try again';
+
+/** GET one of the relays' addresses. Errors say what failed and what to try, and carry the HTTP status. */
+export async function relayed(src: string): Promise<Response> {
   let r: Response;
   try {
     // The page sends no Referer by default. The relay falls back to the Referer on browsers without
     // Sec-Fetch-Site (Safari before 16.4), so send it to our own origin.
-    r = await fetch(`${RELAY}?url=${encodeURIComponent(url)}`, { referrerPolicy: 'same-origin' });
+    r = await fetch(src, { referrerPolicy: 'same-origin' });
   } catch {
-    throw new Error('network error; check your connection and try again');
+    throw new Error(OFFLINE);
   }
   if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status}: ${apiHint(r.status)}`), { status: r.status });
   return r;
+}
+
+/** GET a MangaDex API URL through the relay. Fails as relayed() does. */
+export function api(url: string): Promise<Response> {
+  return relayed(`${RELAY}?url=${encodeURIComponent(url)}`);
 }
 
 export function why(e: unknown): string {

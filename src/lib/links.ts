@@ -1,3 +1,4 @@
+import { isWebtoon } from './match';
 import type { Link } from './types';
 
 export interface ParsedChapterUrl {
@@ -25,7 +26,7 @@ const WORD = '(?:chapter|chap|ch|episode|ep|c)';
 export function parseChUrl(u: string): ParsedChapterUrl | null {
   if (!isWebUrl(u)) return null;
   const o = new URL(u);
-  if (/(^|\.)webtoons\.com$/.test(o.hostname)) return webtoonUrl(o);
+  if (isWebtoon(u)) return webtoonUrl(o);
   const rest = u.slice(o.origin.length);
   const re = new RegExp(String.raw`(?:^|[/\-_=])${WORD}[-_/ .=]?(\d+)(?:[-_.](\d))?(?!\d)`, 'gi');
   let m: RegExpExecArray | null;

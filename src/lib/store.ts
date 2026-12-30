@@ -132,6 +132,11 @@ export function moveLink(id: string, i: number, into: string | null, title: stri
   return into ?? moved.id;
 }
 
+/** Which of a series' links source `k` is, or -1 for MangaDex or no source. */
+export function linkIndex(k: string): number {
+  return k.startsWith('l') ? Number(k.slice(1)) : -1;
+}
+
 /** Hide or show source `k` of a series. Showing it also selects it; hiding clears the selection. */
 export function setHidden(id: string, k: string, h: boolean) {
   updateSeries(id, (x) => ({
