@@ -1,4 +1,4 @@
-import { loadState, newSeries, parseBackup, saveState, STORAGE_KEY, toState, writeJson } from './storage';
+import { loadState, newSeries, parseBackup, readObj, saveState, STORAGE_KEY, toState, writeJson } from './storage';
 
 const MDID = '32d76d19-8a05-4db0-9fc2-e0b0648fe9d0';
 
@@ -127,5 +127,15 @@ describe('storage', () => {
       },
     };
     expect(writeJson('k', [1], full)).toBe(false);
+  });
+});
+
+describe('readObj', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('gives the saved object, or an empty one for anything else', () => {
+    vi.stubGlobal('localStorage', fakeStore({ a: '{"x":1}', list: '[1]', text: '"x"', bad: '{oops' }));
+    expect(readObj('a')).toEqual({ x: 1 });
+    for (const k of ['list', 'text', 'bad', 'none']) expect(readObj(k)).toEqual({});
   });
 });

@@ -2,7 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { statusOf, why } from './api';
 import { createChanges } from './changes';
 import { cachedChapters, isLoadingAhead, subscribeChapters } from './chapters';
-import { isObj, readJson, writeJson } from './storage';
+import { readObj, writeJson } from './storage';
 import type { Latest, Series } from './types';
 import { latest } from '../sources/mangadex';
 
@@ -14,8 +14,7 @@ const KEY = 'inknexus-updates';
 const TTL = 30 * 60 * 1000;
 const CONCURRENCY = 2;
 
-const stored = readJson(KEY);
-const saved: Record<string, Latest> = isObj(stored) ? (stored as Record<string, Latest>) : {};
+const saved = readObj(KEY) as Record<string, Latest>;
 /** When each series was last tried this session, so a failed check is not retried on every render. */
 const tried = new Map<string, number>();
 
