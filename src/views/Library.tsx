@@ -6,6 +6,7 @@ import { ChapterBookmarkSheet } from '../components/ChapterBookmarkSheet';
 import { LibraryBar } from '../components/LibraryBar';
 import { LibraryWelcome } from '../components/LibraryWelcome';
 import { OfflineChapters } from '../components/OfflineChapters';
+import { SearchIcon } from '../components/SearchIcon';
 import { SeriesViews } from '../components/SeriesViews';
 import { Sheet, useDialogFocus, useSheet } from '../components/Sheet';
 import { SyncSettings } from '../components/SyncSettings';
@@ -144,13 +145,6 @@ export function Library() {
     );
   };
 
-  // A magnifier, on the search button and in the field it opens.
-  const lens = (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="10.5" cy="10.5" r="6.5" />
-      <path d="m15.5 15.5 5 5" />
-    </svg>
-  );
   const settings = (
     <button className="ibtn plain" aria-label="Settings" aria-expanded={settingsOpen} onClick={() => setSettingsOpen(true)}>
       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -231,7 +225,7 @@ export function Library() {
               }}
             >
               <div className="field">
-                {lens}
+                <SearchIcon />
                 <input
                   type="search"
                   enterKeyHint="search"
@@ -252,7 +246,7 @@ export function Library() {
             <header>
               <h1>My Series</h1>
               <button className="ibtn plain" aria-label="Search My Series" onClick={() => setQ('')}>
-                {lens}
+                <SearchIcon />
               </button>
               {shelf !== 'downloads' && (
                 <button className="ibtn plain" aria-label="Remove series" onClick={() => setPicked([])}>

@@ -72,7 +72,7 @@ export function Frame({ x, view }: { x: Series; view: Extract<View, { name: 'fra
 
   return (
     <div className={['fview', move.left && 'left', under && 'under'].filter(Boolean).join(' ')} style={move.style}>
-      <TopBar off={!shownAt} over>
+      <TopBar off={!shownAt}>
         <div className="chnav" {...move.panel}>
           {view.ch && l.tpl ? (
             <>
