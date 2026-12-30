@@ -1,6 +1,7 @@
 // What the functions that keep data in Upstash Redis share. Vercel does not deploy files starting with _ as functions.
 
 const { createHash } = require('node:crypto');
+const { timedOut } = require('./_relay');
 
 const TIMEOUT_MS = 10000;
 
@@ -14,6 +15,14 @@ if n > tonumber(ARGV[2]) then return {'limit', redis.call('TTL', KEYS[1])} end
 function hash(s) {
   return createHash('sha256').update(s).digest('hex');
 }
+
+// The code in a request's "Authorization: Bearer <code>", or undefined when it has none that is valid.
+function codeOf(req) {
+  return /^Bearer ([\w-]{20,128})$/.exec(req.headers.authorization || '')?.[1];
+}
+
+// The answer when store() gives null.
+const NOT_SET_UP = [503, 'Sync is not set up: add Upstash Redis to the Vercel project under Storage, connected to this environment'];
 
 // Where Upstash Redis is, from the variables its Vercel integration adds, or null before it is added.
 function store() {
@@ -62,8 +71,7 @@ function rateKey(req) {
 
 // The answer when the store failed or did not answer in time.
 function storeFailed(e) {
-  const timeout = e && (e.name === 'TimeoutError' || e.name === 'AbortError');
-  return timeout ? [504, 'The sync store did not answer in time, try again later'] : [502, 'Could not reach the sync store, try again later'];
+  return timedOut(e) ? [504, 'The sync store did not answer in time, try again later'] : [502, 'Could not reach the sync store, try again later'];
 }
 
-module.exports = { COUNT, hash, store, run, bodyOf, rateKey, storeFailed };
+module.exports = { COUNT, NOT_SET_UP, hash, codeOf, store, run, bodyOf, rateKey, storeFailed };

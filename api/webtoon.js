@@ -11,7 +11,7 @@
 // is told to be copied again. Lists are kept under a hash of the drop code, never the code itself, and never read here.
 
 const { send, sameSite } = require('./_relay');
-const { COUNT, hash, store, run, bodyOf, rateKey, storeFailed } = require('./_store');
+const { COUNT, NOT_SET_UP, hash, codeOf, store, run, bodyOf, rateKey, storeFailed } = require('./_store');
 
 const SITES = ['https://www.webtoons.com', 'https://m.webtoons.com'];
 const MAX_BYTES = 512 * 1024;
@@ -38,10 +38,6 @@ function dropCode(code) {
   return hash(`inknexus-webtoon-drop:${code}`).slice(0, 32);
 }
 
-function codeOf(req) {
-  return /^Bearer ([\w-]{20,128})$/.exec(req.headers.authorization || '')?.[1];
-}
-
 function keysOf(req, drop) {
   const at = hash(drop);
   return [rateKey(req), `webtoon:${at}`, `webtoon-known:${at}`];
@@ -50,7 +46,7 @@ function keysOf(req, drop) {
 // Run a script. Returns its result, or what to answer instead when the store is missing, failing or over the rate limit.
 async function runIn(script, keys, args) {
   const at = store();
-  if (!at) return { refused: [503, 'Sync is not set up: add Upstash Redis to the Vercel project under Storage, connected to this environment'] };
+  if (!at) return { refused: NOT_SET_UP };
   let result;
   try {
     result = await run(at, script, keys, [RATE_SECONDS, RATE_LIMIT, ...args]);
