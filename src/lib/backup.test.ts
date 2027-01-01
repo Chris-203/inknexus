@@ -1,4 +1,4 @@
-import { backupName, backupStatus, lastBackup } from './backup';
+import { backupName, backupStatus, lastBackup, saveFile } from './backup';
 import type { Series } from './types';
 
 const memory = new Map<string, string>();
@@ -28,5 +28,39 @@ describe('backup', () => {
     expect(backupStatus({ lib: [series(now)] }, 0, now)).toBe('Not backed up from this device yet.');
     expect(backupStatus({ lib: [series(now - 1000)] }, now, now)).toBe('Last backed up today.');
     expect(backupStatus({ lib: [series(now)] }, now - 3 * 864e5, now)).toBe('Last backed up 3 days ago. Your reading changed since then.');
+  });
+});
+
+describe('saveFile', () => {
+  const click = vi.fn();
+  /** A browser with or without a touch screen, whose share sheet does what `share` does. */
+  function browser(touch: boolean, share: () => Promise<void>) {
+    click.mockClear();
+    vi.stubGlobal('matchMedia', () => ({ matches: touch }));
+    vi.stubGlobal('navigator', { canShare: () => true, share });
+    vi.stubGlobal('document', { createElement: () => ({ click, remove() {} }), body: { append() {} } });
+  }
+
+  it('shares the file on a phone', async () => {
+    browser(true, async () => {});
+    expect(await saveFile('x', 'x.txt')).toBe(true);
+    expect(click).not.toHaveBeenCalled();
+  });
+  it('says nothing was saved when the share sheet is closed', async () => {
+    browser(true, () => Promise.reject(new DOMException('closed', 'AbortError')));
+    expect(await saveFile('x', 'x.txt')).toBe(false);
+    expect(click).not.toHaveBeenCalled();
+  });
+  it('downloads when sharing fails', async () => {
+    browser(true, () => Promise.reject(new DOMException('refused', 'NotAllowedError')));
+    expect(await saveFile('x', 'x.txt')).toBe(true);
+    expect(click).toHaveBeenCalledOnce();
+  });
+  it('downloads on a computer, without a share menu', async () => {
+    const share = vi.fn(async () => {});
+    browser(false, share);
+    expect(await saveFile('x', 'x.txt')).toBe(true);
+    expect(share).not.toHaveBeenCalled();
+    expect(click).toHaveBeenCalledOnce();
   });
 });

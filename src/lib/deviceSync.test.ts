@@ -68,6 +68,56 @@ describe('newCode', () => {
   });
 });
 
+/** The device's sync as a page loads it with `kept` saved, on a phone whose share sheet does what `share` does. */
+async function loadSync(kept: object, share: (data: ShareData) => Promise<void>) {
+  const memory = new Map([['inknexus-sync', JSON.stringify(kept)]]);
+  vi.stubGlobal('localStorage', { getItem: (k: string) => memory.get(k) ?? null, setItem: (k: string, v: string) => void memory.set(k, v) });
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  vi.stubGlobal('navigator', { canShare: () => true, share });
+  vi.stubGlobal('fetch', () => Promise.reject(new Error('offline')));
+  vi.resetModules();
+  const sync = await import('./deviceSync');
+  return { sync, kept: () => JSON.parse(memory.get('inknexus-sync')!) };
+}
+
+describe('saveCode', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const code = 'ABCDE-FGHJK-LMNPQ-RSTUV';
+
+  it('saves a text file with the code', async () => {
+    const files: File[] = [];
+    const { sync } = await loadSync({ code, at: 5 }, async (data) => void files.push(...data.files!));
+    await sync.saveCode();
+    expect(files).toMatchObject([{ name: 'inknexus-sync-code.txt', type: 'text/plain' }]);
+    expect(await files[0]!.text()).toContain(`InkNexus sync code: ${code}\n`);
+  });
+
+  it('remembers that the code was saved, until there is a new code', async () => {
+    const { sync, kept } = await loadSync({ code, at: 5 }, async () => {});
+    await sync.saveCode();
+    expect(kept()).toMatchObject({ code, at: 5, saved: true });
+    await sync.startSync();
+    expect(kept().code).not.toBe(code);
+    expect(kept().saved).toBe(false);
+  });
+
+  it('does not count a closed share sheet as saved', async () => {
+    const { sync, kept } = await loadSync({ code, at: 5 }, () => Promise.reject(new DOMException('closed', 'AbortError')));
+    await sync.saveCode();
+    expect(kept().saved).toBeUndefined();
+  });
+
+  it('does not count a code replaced while the share sheet was open', async () => {
+    let close = () => {};
+    const { sync, kept } = await loadSync({ code, at: 5 }, () => new Promise((done) => (close = done)));
+    const saving = sync.saveCode();
+    await sync.startSync();
+    close();
+    await saving;
+    expect(kept().saved).toBe(false);
+  });
+});
+
 describe('syncStatus', () => {
   const now = 10 * 60e3;
   it('says when it last synced, or that the first sync is under way', () => {

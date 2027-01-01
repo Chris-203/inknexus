@@ -36,8 +36,8 @@ export function backupStatus(s: State, at: number, now = Date.now()): string {
  * iCloud Drive or Google Drive and AirDrop can send it to another device; elsewhere, or when sharing fails, it
  * downloads. False when the share sheet was closed without saving.
  */
-async function saveFile(text: string, name: string): Promise<boolean> {
-  const file = new File([text], name, { type: 'application/json' });
+export async function saveFile(text: string, name: string, type = 'application/json'): Promise<boolean> {
+  const file = new File([text], name, { type });
   // Desktop browsers that can share files show a share menu with no plain save, so they download instead.
   const share = matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] });
   if (share) {
